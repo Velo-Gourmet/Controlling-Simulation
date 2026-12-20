@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 3 · Zeitliche Abgrenzung &amp; Bewertung (31.12.) – Virtuelle Unternehmenssimulation</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN-TOKENS (EXAKT SYNCHRON ZU INDEX, MODUL 1 & MODUL 2)
+       ========================================================================= */
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-elevated: #162033;
+      --surface-muted: #1e293b;
+      --border: #243045;
+      --border-strong: #334155;
+
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --header-bg: #020617;
+      --header-text: #f8fafc;
+      --header-muted: #94a3b8;
+
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --primary-border: rgba(99, 102, 241, 0.42);
+
+      --success: #10b981;
+      --success-hover: #059669;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(16, 185, 129, 0.38);
+      --success-text: #6ee7b7;
+
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(245, 158, 11, 0.38);
+      --warning-text: #fcd34d;
+
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.38);
+      --danger-text: #fca5a5;
+
+      --t-line: #475569;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.65);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-elevated: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --header-bg: #0f172a;
+      --header-text: #ffffff;
+      --header-muted: #94a3b8;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+
+      --success: #059669;
+      --success-hover: #047857;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #065f46;
+
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --warning-text: #92400e;
+
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+
+      --t-line: #334155;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .num-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       2. STICKY HEADER
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: var(--shadow-md);
+    }
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-info { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .brand-title { margin: 0; font-size: 15.5px; font-weight: 700; color: #ffffff; line-height: 1.2; }
+    .brand-meta { font-size: 12px; color: var(--header-muted); }
+    .header-skr-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.42);
+    }
+    .header-right { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+
+    /* =========================================================================
+       3. BUTTONS & BADGES
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: var(--success-hover); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-muted); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .btn-soft:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-warning-soft { background: var(--warning-soft); color: var(--warning-text); border-color: var(--warning-border); }
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.09);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .btn-ghost-dark:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+    .btn-ghost-dark.active {
+      background: var(--primary);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+    .btn-sm { min-height: 34px; padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+    .btn-xs { min-height: 28px; padding: 3px 8px; font-size: 11.5px; border-radius: 7px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .badge-success { background: var(--success-soft); color: var(--success-text); border-color: var(--success-border); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning-text); border-color: var(--warning-border); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger-text); border-color: var(--danger-border); }
+
+    /* =========================================================================
+       4. LAYOUT, CARDS & ETAPPEN-NAVIGATION
+       ========================================================================= */
+    .container { width: 100%; max-width: 1480px; margin: 0 auto; padding: 18px 14px 68px; flex: 1; }
+    @media (min-width: 640px) { .container { padding: 22px 24px 72px; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { margin: 0; font-size: 16.5px; font-weight: 700; }
+    .card-sub { margin: 3px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      margin: 8px 0 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .etappe-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 860px) { .etappe-tabs { grid-template-columns: repeat(6, 1fr); } }
+
+    .etappe-tab {
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .etappe-tab:hover { border-color: var(--primary); }
+    .etappe-tab.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+    .etappe-tab.done { border-color: var(--success-border); }
+    .etappe-tab-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--primary); }
+    .etappe-tab.done .etappe-tab-top { color: var(--success-text); }
+    .etappe-tab-title { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+
+    /* Aufgaben-Warteschlange */
+    .case-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .case-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .case-chip:hover { border-color: var(--primary); }
+    .case-chip.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .case-chip.solved { background: var(--success-soft); border-color: var(--success-border); color: var(--success-text); }
+    .case-chip.active.solved { background: var(--success); border-color: var(--success); color: #ffffff; }
+
+    /* =========================================================================
+       5. BUCHUNGSMATRIX & FORMULARE
+       ========================================================================= */
+    .case-prompt-box {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--primary-border);
+      margin-bottom: 16px;
+    }
+    .case-prompt-text {
+      margin: 8px 0 0;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 900px) { .matrix-grid { grid-template-columns: 1fr 1fr; } }
+
+    .matrix-side {
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+    .matrix-side.soll { border-top: 3px solid var(--primary); }
+    .matrix-side.haben { border-top: 3px solid var(--success); }
+
+    .matrix-side-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 1fr 125px 34px;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 520px) {
+      .matrix-row { grid-template-columns: 1fr 105px 32px; gap: 5px; }
+    }
+
+    .form-control {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
+
+    .balance-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .balance-bar.ok { background: var(--success-soft); border-color: var(--success-border); color: var(--success-text); }
+    .balance-bar.diff { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning-text); }
+
+    .nobook-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px dashed var(--border-strong);
+      margin-bottom: 14px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nobook-bar input { width: 18px; height: 18px; accent-color: var(--warning); cursor: pointer; }
+    .nobook-bar.checked { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning-text); }
+
+    .info-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.55;
+      margin-top: 12px;
+    }
+    .info-primary { background: var(--primary-soft); border: 1px solid var(--primary-border); color: var(--text); }
+    .info-success { background: var(--success-soft); border: 1px solid var(--success-border); color: var(--success-text); }
+    .info-warning { background: var(--warning-soft); border: 1px solid var(--warning-border); color: var(--warning-text); }
+    .info-danger { background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger-text); }
+
+    .explain-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 820px) { .explain-grid { grid-template-columns: repeat(3, 1fr); } }
+    .explain-card {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .explain-card h4 { margin: 0 0 6px; font-size: 13px; color: var(--primary); }
+    .explain-card.trap h4 { color: var(--warning-text); }
+
+    /* =========================================================================
+       6. INTERAKTIVE BEWERTUNGS-WERKZEUGE (AfA-SPIEGEL, 4-FELDER, EWB/PWB)
+       ========================================================================= */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th.num, td.num { text-align: right; }
+
+    .rap-matrix {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 720px) { .rap-matrix { grid-template-columns: repeat(2, 1fr); } }
+    .rap-cell {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+    }
+    .rap-cell strong { color: var(--primary); }
+
+    .tool-box {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 16px;
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* =========================================================================
+       7. DRAWER (SKR, LIVE-T-KONTEN MIT ?-BUTTONS, MINI-RECHNER) & TOASTS
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .drawer-panel.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 13px 16px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 16px 28px; }
+
+    .acc-nr {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    /* T-Konto im Drawer */
+    .tkonto-card {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .tkonto-head {
+      padding: 7px 10px;
+      background: var(--surface-muted);
+      border-bottom: 2px solid var(--t-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .tkonto-q-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tkonto-q-btn:hover { background: var(--primary); color: #ffffff; }
+    .tkonto-help-box {
+      padding: 8px 10px;
+      background: var(--primary-soft);
+      border-bottom: 1px solid var(--primary-border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .tkonto-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      font-size: 12px;
+    }
+    .tkonto-col { padding: 6px 8px; min-height: 44px; }
+    .tkonto-col:first-child { border-right: 2px solid var(--t-line); }
+    .tkonto-line { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.2); }
+    .tkonto-line:last-child { border-bottom: none; }
+    .tkonto-foot {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 10px; }
+    .calc-btn {
+      min-height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .calc-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      left: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast { padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #ffffff; background: #0f172a; box-shadow: var(--shadow-md); transition: opacity 0.25s ease; }
+    .toast.success { background: var(--success); }
+    .toast.warning { background: var(--warning); }
+    .toast.danger { background: var(--danger); }
+
+    .switch-label { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .switch-label input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       STICKY HEADER
+       ========================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="btn btn-ghost-dark btn-sm">← Cockpit</a>
+        <div class="brand-info">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Modul 3 · Zeitliche Abgrenzung &amp; Bewertung (31.12.)</h1>
+            <span id="hdr-skr-badge" class="header-skr-badge">DATEV SKR 70</span>
+          </div>
+          <div id="hdr-meta" class="brand-meta">Lade Unternehmensdaten...</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-drawer-skr" type="button" class="btn btn-ghost-dark btn-sm" data-action="open-drawer" data-tab="skr">📋 SKR-Plan</button>
+        <button id="btn-drawer-tkonten" type="button" class="btn btn-ghost-dark btn-sm" data-action="open-drawer" data-tab="tkonten">📊 Live-T-Konten</button>
+        <button id="btn-drawer-calc" type="button" class="btn btn-ghost-dark btn-sm" data-action="open-drawer" data-tab="calc">🧮 Rechner</button>
+        <button id="btn-theme" type="button" class="btn btn-ghost-dark btn-sm" data-action="toggle-theme" title="Hell/Dunkel umschalten">☀</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       HAUPTBEREICH
+       ========================================================================= -->
+  <main class="container">
+    <section id="sec-top"></section>
+    <section id="sec-tabs"></section>
+    <section id="sec-workbench"></section>
+    <section id="sec-case"></section>
+  </main>
+
+  <!-- =========================================================================
+       REFERENZ-DRAWER (SKR-PLAN, LIVE-T-KONTEN MIT ?-BUTTONS, MINI-RECHNER)
+       ========================================================================= -->
+  <div id="drawer-backdrop" class="drawer-backdrop" data-action="close-drawer"></div>
+  <aside id="ref-drawer" class="drawer-panel" aria-label="Referenz-Panel">
+    <div class="drawer-head">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-xs btn-secondary" data-action="switch-drawer-tab" data-tab="skr" id="dtab-skr">📋 SKR-Plan</button>
+        <button type="button" class="btn btn-xs btn-secondary" data-action="switch-drawer-tab" data-tab="tkonten" id="dtab-tkonten">📊 Live-T-Konten</button>
+        <button type="button" class="btn btn-xs btn-secondary" data-action="switch-drawer-tab" data-tab="calc" id="dtab-calc">🧮 Rechner</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-xs" data-action="close-drawer">Schließen ✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <script>
+    // =========================================================================
+    // 1. KONSTANTEN, KONTENPLAN (SKR70 / SKR04 / IKR) & PRESETS
+    // =========================================================================
+    const STORAGE_KEY = 'vcorp_sim_state_v2';
+
+    const PRESET_META = {
+      hospitality: { name: 'Hotel & Bistro Bergmannhof GmbH', skr: 'SKR70', skrLabel: 'DATEV SKR 70' },
+      industrie: { name: 'Präzisionsbau Nord GmbH', skr: 'IKR', skrLabel: 'IKR' },
+      handel: { name: 'Hanse Handel GmbH', skr: 'SKR04', skrLabel: 'DATEV SKR 04' },
+      tech: { name: 'CloudWorks Software AG', skr: 'SKR04', skrLabel: 'DATEV SKR 04' }
+    };
+
+    // Semantischer Kontenstamm mit Nummern für SKR70, SKR04 und IKR + ?-Erklärungen
+    const ACCOUNT_DEFS = [
+      // Aktiv - Anlagevermögen
+      { key: 'gebaeude', type: 'Aktiv', group: '0 · Anlagevermögen', nrs: { SKR70: '0240', SKR04: '0240', IKR: '0530' }, name: 'Geschäftsbauten & Grundstücke', help: 'Aktivkonto (AV). Anfangsbestand & Zugänge im Soll, planmäßige/außerplanmäßige Abschreibungen und Abgänge im Haben.' },
+      { key: 'maschinen', type: 'Aktiv', group: '0 · Anlagevermögen', nrs: { SKR70: '0400', SKR04: '0400', IKR: '0700' }, name: 'Technische Anlagen & Maschinen', help: 'Aktivkonto (AV). Hier werden Küchentechnik, Maschinen und Produktionsanlagen aktiviert und über die Nutzungsdauer abgeschrieben.' },
+      { key: 'bga', type: 'Aktiv', group: '0 · Anlagevermögen', nrs: { SKR70: '0500', SKR04: '0650', IKR: '0870' }, name: 'Betriebs- & Geschäftsausstattung (BGA)', help: 'Aktivkonto (AV). Mobiliar, Hoteleinrichtung, Regale und IT-Arbeitsplätze. AfA mindert das Konto im Haben.' },
+      { key: 'fuhrpark', type: 'Aktiv', group: '0 · Anlagevermögen', nrs: { SKR70: '0520', SKR04: '0520', IKR: '0840' }, name: 'Fuhrpark', help: 'Aktivkonto (AV). Betriebliche Pkw und Lieferwagen. Bei unterjährigem Kauf gilt pro rata temporis (monatsgenaue AfA).' },
+      { key: 'gwg', type: 'Aktiv', group: '0 · Anlagevermögen', nrs: { SKR70: '0670', SKR04: '0670', IKR: '0890' }, name: 'Geringwertige Wirtschaftsgüter (GWG)', help: 'Aktivkonto (AV) für selbstständig nutzbare Güter bis 800 € netto (§ 6 Abs. 2 EStG). Werden am 31.12. voll abgeschrieben.' },
+
+      // Aktiv - Umlaufvermögen & Abgrenzung
+      { key: 'vorraete', type: 'Aktiv', group: '1 · Umlaufvermögen & ARAP', nrs: { SKR70: '1000', SKR04: '1140', IKR: '2000' }, name: 'Vorräte / Warenbestand', help: 'Aktivkonto (UV). Zum 31.12. gilt das strenge Niederstwertprinzip (§ 253 Abs. 4 HGB) sowie die Inventurkorrektur.' },
+      { key: 'ford_ll', type: 'Aktiv', group: '1 · Umlaufvermögen & ARAP', nrs: { SKR70: '1200', SKR04: '1200', IKR: '2400' }, name: 'Forderungen a. L. u. L.', help: 'Aktivkonto (UV). Einwandfreie Kundenforderungen (Brutto!). Gefährdete Forderungen werden brutto auf Zweifelhafte umgebucht.' },
+      { key: 'zweif_ford', type: 'Aktiv', group: '1 · Umlaufvermögen & ARAP', nrs: { SKR70: '1240', SKR04: '1240', IKR: '2470' }, name: 'Zweifelhafte Forderungen', help: 'Aktivkonto (UV). Nimmt gefährdete Forderungen zum vollen BRUTTO-Betrag auf. Erst bei endgültigem Ausfall wird USt korrigiert.' },
+      { key: 'sonst_ford', type: 'Aktiv', group: '1 · Umlaufvermögen & ARAP', nrs: { SKR70: '1300', SKR04: '1300', IKR: '2650' }, name: 'Sonstige Forderungen (antizipativ)', help: 'Aktivkonto (UV) für antizipative Abgrenzungen: Ertrag gehört ins alte Jahr, Geldeingang erfolgt erst im neuen Jahr (z. B. Zinsen).' },
+      { key: 'vst19', type: 'Aktiv', group: '1 · Umlaufvermögen & ARAP', nrs: { SKR70: '1406', SKR04: '1406', IKR: '2600' }, name: 'Abziehbare Vorsteuer 19 %', help: 'Aktivkonto (Forderung ggü. Finanzamt). Auch bei einer am 31.12. vorliegenden, noch unbezahlten Stromrechnung abziehbar!' },
+      { key: 'bank', type: 'Aktiv', group: '1 · Umlaufvermögen & ARAP', nrs: { SKR70: '1800', SKR04: '1800', IKR: '2800' }, name: 'Bank', help: 'Aktivkonto (UV). Liquide Mittel. Bei reinen Bewertungs- und Abgrenzungsbuchungen am 31.12. fließt meistens KEIN Geld!' },
+      { key: 'arap', type: 'Aktiv', group: '1 · Umlaufvermögen & ARAP', nrs: { SKR70: '1900', SKR04: '1900', IKR: '2900' }, name: 'Aktiver RAP (ARAP)', help: 'Aktivkonto (§ 250 Abs. 1 HGB): Ausgabe im alten Jahr, Aufwand für eine bestimmte Zeit im neuen Jahr (z. B. Vorausversicherung, Disagio).' },
+
+      // Passiv - Wertberichtigungen, Rückstellungen & Verbindlichkeiten
+      { key: 'ewb', type: 'Passiv', group: '2/3 · Wertber., Rückst. & Verb.', nrs: { SKR70: '1246', SKR04: '1246', IKR: '3670' }, name: 'Einzelwertberichtigungen (EWB)', help: 'Passivisches Korrekturkonto zu Forderungen! Mehrung im Haben (Einstellung), Minderung/Verbrauch im Soll. Immer auf NETTO berechnet.' },
+      { key: 'pwb', type: 'Passiv', group: '2/3 · Wertber., Rückst. & Verb.', nrs: { SKR70: '1248', SKR04: '1248', IKR: '3680' }, name: 'Pauschalwertberichtigungen (PWB)', help: 'Passivisches Korrekturkonto für das allgemeine Ausfallrisiko einwandfreier NETTO-Forderungen. Bestand wird am 31.12. angepasst.' },
+      { key: 'steuer_rst', type: 'Passiv', group: '2/3 · Wertber., Rückst. & Verb.', nrs: { SKR70: '3040', SKR04: '3040', IKR: '3800' }, name: 'Steuerrückstellungen (GewSt/KSt)', help: 'Passivkonto (§ 249 HGB) für noch nicht festgesetzte Abschlusszahlungen betrieblicher Ertragsteuern (z. B. Gewerbesteuer).' },
+      { key: 'sonst_rst', type: 'Passiv', group: '2/3 · Wertber., Rückst. & Verb.', nrs: { SKR70: '3070', SKR04: '3070', IKR: '3900' }, name: 'Sonstige Rückstellungen', help: 'Passivkonto (§ 249 HGB) für ungewisse Verbindlichkeiten (Prozesse, Garantien) oder innerhalb von 3 Monaten nachgeholte Instandhaltung.' },
+      { key: 'verb_ll', type: 'Passiv', group: '2/3 · Wertber., Rückst. & Verb.', nrs: { SKR70: '3300', SKR04: '3300', IKR: '4400' }, name: 'Verbindlichkeiten a. L. u. L.', help: 'Passivkonto (FK). Bei Fremdwährungsverbindlichkeiten gilt am 31.12. das Höchstwert-/Imparitätsprinzip (Erhöhung im Haben!).' },
+      { key: 'sonst_verb', type: 'Passiv', group: '2/3 · Wertber., Rückst. & Verb.', nrs: { SKR70: '3500', SKR04: '3500', IKR: '4890' }, name: 'Sonstige Verbindlichkeiten (antizipativ)', help: 'Passivkonto (FK) für antizipative Posten: Aufwand im alten Jahr, Zahlung im neuen Jahr – aber Höhe & Fälligkeit stehen EXAKT fest!' },
+      { key: 'ust19', type: 'Passiv', group: '2/3 · Wertber., Rückst. & Verb.', nrs: { SKR70: '3806', SKR04: '3806', IKR: '4800' }, name: 'Umsatzsteuer 19 %', help: 'Passivkonto (Schuld ggü. Finanzamt). Bei endgültigem Forderungsausfall mindert sich die USt-Schuld im SOLL (§ 17 UStG).' },
+      { key: 'prap', type: 'Passiv', group: '2/3 · Wertber., Rückst. & Verb.', nrs: { SKR70: '3900', SKR04: '3900', IKR: '4900' }, name: 'Passiver RAP (PRAP)', help: 'Passivkonto (§ 250 Abs. 2 HGB): Einnahme im alten Jahr, Ertrag für eine bestimmte Zeit im neuen Jahr (z. B. vorausbezahlte Miete).' },
+
+      // Erträge
+      { key: 'mietertrag', type: 'Ertrag', group: '4 · Erträge', nrs: { SKR70: '4830', SKR04: '4830', IKR: '5400' }, name: 'Mieterträge (sonst. betr. Erträge)', help: 'Ertragskonto. Bei PRAP-Bildung wird zu viel gebuchter Ertrag im SOLL gekürzt (an PRAP).' },
+      { key: 'ertrag_pwb', type: 'Ertrag', group: '4 · Erträge', nrs: { SKR70: '4925', SKR04: '4925', IKR: '5450' }, name: 'Erträge aus Herabsetzung PWB/EWB', help: 'Ertragskonto (Haben). Entsteht, wenn die am 31.12. neu berechnete PWB niedriger ist als der Vorjahresbestand.' },
+      { key: 'zinsertrag', type: 'Ertrag', group: '4 · Erträge', nrs: { SKR70: '7100', SKR04: '7100', IKR: '5710' }, name: 'Sonstige Zinsen & ähnliche Erträge', help: 'Ertragskonto (Haben). Nimmt auch antizipativ abgegrenzte Zinsen für das laufende Geschäftsjahr auf.' },
+
+      // Aufwendungen
+      { key: 'wareneinsatz', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '5000', SKR04: '5400', IKR: '6000' }, name: 'Wareneinsatz / Materialverbrauch', help: 'Aufwandskonto (Soll). Erfasst den durch Inventur ermittelten Warenverbrauch (AB + Zugänge − EB).' },
+      { key: 'afa_plan', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '6220', SKR04: '6220', IKR: '6520' }, name: 'Planmäßige Abschreibungen (AfA)', help: 'Aufwandskonto (Soll). Verteilt Anschaffungskosten abnutzbarer Sachanlagen über die betriebsgewöhnliche Nutzungsdauer.' },
+      { key: 'afa_ausser', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '6230', SKR04: '6230', IKR: '6530' }, name: 'Außerplanmäßige Abschreibungen auf AV', help: 'Aufwandskonto (Soll). Pflicht bei voraussichtlich dauernder Wertminderung im Anlagevermögen (§ 253 Abs. 3 S. 5 HGB).' },
+      { key: 'afa_gwg', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '6260', SKR04: '6260', IKR: '6540' }, name: 'Sofortabschreibung GWG', help: 'Aufwandskonto (Soll). Vollständige Abschreibung der im Jahr angeschafften GWG bis 800 € netto am 31.12.' },
+      { key: 'afa_uv', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '6280', SKR04: '6280', IKR: '6550' }, name: 'Abschreibungen auf Umlaufvermögen (Vorräte)', help: 'Aufwandskonto (Soll). Für zwingende Abwertungen nach dem strengen Niederstwertprinzip sowie Inventurschwund/Verderb.' },
+      { key: 'energie', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '6325', SKR04: '6325', IKR: '6050' }, name: 'Energiekosten (Strom, Gas, Wasser)', help: 'Aufwandskonto (Soll). Periodengerechte Erfassung der Dezember-Abrechnung über Sonstige Verbindlichkeiten.' },
+      { key: 'versicherung', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '6400', SKR04: '6400', IKR: '6900' }, name: 'Versicherungen & Beiträge', help: 'Aufwandskonto (Soll). Wird bei ARAP-Bildung im HABEN um den auf das Folgejahr entfallenden Anteil entlastet.' },
+      { key: 'reparatur', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '6470', SKR04: '6470', IKR: '6160' }, name: 'Reparatur & Instandhaltung', help: 'Aufwandskonto (Soll). Auch Gegenkonto bei Rückstellung für innerhalb von 3 Monaten nachgeholte Instandhaltung.' },
+      { key: 'sonst_aufw', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '6800', SKR04: '6800', IKR: '6990' }, name: 'Sonstige betriebliche Aufwendungen', help: 'Aufwandskonto (Soll). Sammelkonto u. a. für Prozess- und Schadensersatzrisiken bei Rückstellungsbildung.' },
+      { key: 'wahrungsverlust', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '6880', SKR04: '6880', IKR: '6960' }, name: 'Aufwendungen aus Währungsumrechnung', help: 'Aufwandskonto (Soll). Erfasst Kursverluste aus der Stichtagsbewertung von Fremdwährungsverbindlichkeiten (Imparitätsprinzip).' },
+      { key: 'ford_verlust', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '6930', SKR04: '6930', IKR: '6951' }, name: 'Forderungsverluste (endgültig)', help: 'Aufwandskonto (Soll). Erfasst den endgültigen NETTO-Verlust beim Total- oder Teilausfall einer Kundenforderung.' },
+      { key: 'ewb_pwb_aufw', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '6920', SKR04: '6920', IKR: '6952' }, name: 'Einstellung in EWB / PWB auf Forderungen', help: 'Aufwandskonto (Soll). Erfasst die Wertberichtigung (EWB oder Erhöhung der PWB) – stets auf NETTO-Basis ohne USt-Korrektur.' },
+      { key: 'zinsaufwand', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '7310', SKR04: '7310', IKR: '7510' }, name: 'Zinsen & ähnliche Aufwendungen', help: 'Aufwandskonto (Soll). Nimmt auch die jährliche planmäßige Auflösung eines im ARAP aktivierten Disagios auf.' },
+      { key: 'gewst', type: 'Aufwand', group: '5/6/7 · Aufwendungen', nrs: { SKR70: '7610', SKR04: '7610', IKR: '7700' }, name: 'Gewerbesteuer', help: 'Aufwandskonto (Soll). Betriebliche Ertragsteuer – Abschlusszahlungen werden über Steuerrückstellungen passiviert.' }
+    ];
+
+    // Standard-Anlagenspiegel (6 Anlagen aus Masterplan, inkl. 6/12 pro rata & 1 € Erinnerungswert)
+    const DEFAULT_AFA_ASSETS = [
+      { id: 'ast1', name: 'Geschäftsbauten (Gebäude)', accKey: 'gebaeude', ak: 400000, ndBilanz: 40, months: 12, fullDep: false, wbk: 500000, ndKalk: 40 },
+      { id: 'ast2', name: 'Küchentechnik / Maschinen (Bestand)', accKey: 'maschinen', ak: 120000, ndBilanz: 8, months: 12, fullDep: false, wbk: 160000, ndKalk: 10 },
+      { id: 'ast3', name: 'Kombidämpfer (Neuzugang 01.07.)', accKey: 'maschinen', ak: 24000, ndBilanz: 6, months: 6, fullDep: false, wbk: 30000, ndKalk: 5 },
+      { id: 'ast4', name: 'Lieferwagen B (Bestand Fuhrpark)', accKey: 'fuhrpark', ak: 48000, ndBilanz: 6, months: 12, fullDep: false, wbk: 60000, ndKalk: 8 },
+      { id: 'ast5', name: 'BGA (Mobiliar & Ausstattung)', accKey: 'bga', ak: 100000, ndBilanz: 5, months: 12, fullDep: false, wbk: 120000, ndKalk: 8 },
+      { id: 'ast6', name: 'Espressomaschine (7. Jahr · 1 €)', accKey: 'maschinen', ak: 18000, ndBilanz: 5, months: 12, fullDep: true, wbk: 24000, ndKalk: 8 }
+    ];
+
+    // Vorläufige 31.12.-Startsalden (falls Standalone / ohne Modul 2 SuSa)
+    const DEFAULT_PRECLOSING_BALANCES = {
+      gebaeude: 420000,
+      maschinen: 114000,
+      bga: 72000,
+      fuhrpark: 84000,
+      gwg: 1950,
+      vorraete: 240000,
+      ford_ll: 198730,
+      zweif_ford: 0,
+      sonst_ford: 0,
+      vst19: 18400,
+      bank: 112500,
+      arap: 5000, // Aktiviertes Disagio vom 01.01.
+      ewb: 0,
+      pwb: 2200,
+      steuer_rst: 0,
+      sonst_rst: 15000,
+      verb_ll: 94090.91,
+      sonst_verb: 0,
+      ust19: 52300,
+      prap: 0,
+      mietertrag: 15000,
+      ertrag_pwb: 0,
+      zinsertrag: 2500,
+      wareneinsatz: 0,
+      afa_plan: 0,
+      afa_ausser: 0,
+      afa_gwg: 0,
+      afa_uv: 0,
+      energie: 31000,
+      versicherung: 16400,
+      reparatur: 11200,
+      sonst_aufw: 8500,
+      wahrungsverlust: 0,
+      ford_verlust: 0,
+      ewb_pwb_aufw: 0,
+      zinsaufwand: 14500,
+      gewst: 10500
+    };
+
+    // =========================================================================
+    // 2. ALLE 24 EXAMENS-FÄLLE IN 5 ETAPPEN (EXAKT MATHEMATISCH GEPRÜFT)
+    // =========================================================================
+    const ETAPPEN = [
+      { id: 'A', short: 'Etappe A', title: 'Inventur & Vorräte', icon: '📦', desc: 'Wareneinsatz, Schwund & strenges Niederstwertprinzip (§ 253 Abs. 4 HGB)' },
+      { id: 'B', short: 'Etappe B', title: 'Multi-AfA & AV', icon: '🏗️', desc: 'Anlagenspiegel, Pro-rata-temporis, GWG & außerplanmäßige AfA' },
+      { id: 'C', short: 'Etappe C', title: 'Zeitl. Abgrenzung', icon: '⏱️', desc: 'ARAP, PRAP, antizipative Posten & Disagio-Auflösung' },
+      { id: 'D', short: 'Etappe D', title: 'Forderungen (EWB/PWB)', icon: '⚖️', desc: 'Zweifelhafte (Brutto!), EWB/PWB (Netto!) & Ausfall (§ 17 UStG)' },
+      { id: 'E', short: 'Etappe E', title: 'Rückst. & Devisen', icon: '🛡️', desc: 'Prozess-, Instandhaltungs-, Steuerrückstellungen & Fremdwährung' },
+      { id: 'F', short: 'Abschluss', title: 'SuSa & Übergabe', icon: '🏁', desc: 'Gesamtauswertung, KLR-AfA-Übergabe & Export an Modul 4' }
+    ];
+
+    const CASES = [
+      // --- ETAPPE A: INVENTUR & VORRÄTE ---
+      {
+        id: 'M3-A1', etappe: 'A', tag: 'Inventur · Wareneinsatz',
+        title: 'Bestandsabgleich & Ermittlung des Wareneinsatzes',
+        text: 'Auf dem Vorratskonto stehen zum 31.12. vor der Inventur 240.000,00 € (AB 45.000,00 € + unterjährige Zugänge 195.000,00 €). Die körperliche Inventur ergibt einen ordnungsgemäßen Endbestand von 38.000,00 €. Erfassen Sie den periodischen Verbrauch.',
+        noBooking: false,
+        soll: [{ key: 'wareneinsatz', amount: 202000 }],
+        haben: [{ key: 'vorraete', amount: 202000 }],
+        calc: 'Anfangsbestand (45.000 €) + Zugänge (195.000 €) = 240.000 € verfügbarer Bestand.\nAbzüglich Inventur-Endbestand (38.000 €) = 202.000,00 € Wareneinsatz.',
+        logic: 'Bei bestandsorientierter Buchung (Zugänge auf Aktivkonto Vorräte) wird der Aufwand erst durch die Inventur zum 31.12. über „Wareneinsatz an Vorräte“ gebucht (§ 240 HGB).',
+        trap: 'Niemals den Endbestand (38.000 €) als Aufwand buchen! Im Aufwand steht immer die Differenz (Verbrauch = 202.000 €), damit auf dem Bestandskonto genau 38.000 € als Schlussbestand für das SBK stehen bleiben.'
+      },
+      {
+        id: 'M3-A2', etappe: 'A', tag: 'Inventurdifferenz · Schwund',
+        title: 'Verderb & Bruch im Lager (Inventurdifferenz)',
+        text: 'Bei der Detailzählung des Kühl- und Getränkebestands zeigt sich gegenüber dem Soll-Inventurbestand von 38.000,00 € ein tatsächlicher, verwertbarer Bestand von nur 36.200,00 €. Ursache sind Bruch und Verderb im Wert von 1.800,00 €.',
+        noBooking: false,
+        soll: [{ key: 'afa_uv', amount: 1800 }],
+        haben: [{ key: 'vorraete', amount: 1800 }],
+        calc: 'Sollbestand 38.000,00 € − Istbestand 36.200,00 € = 1.800,00 € Inventurschwund / außerplanmäßige Vorratsabschreibung.',
+        logic: 'Ungewöhnlicher Verderb, Bruch oder Schwund mindert das Umlaufvermögen sofort erfolgswirksam über Abschreibungen auf Umlaufvermögen (Vorräte) an Vorräte.',
+        trap: 'Keine Vorsteuerkorrektur! Bruch und betriebsüblicher Verderb sind kein steuerbarer Umsatz und führen nicht zur Rückzahlung von Vorsteuer.'
+      },
+      {
+        id: 'M3-A3', etappe: 'A', tag: '§ 253 Abs. 4 HGB · Niederstwert',
+        title: 'Vorratsbewertung: Durchschnittspreis vs. Stichtags-Marktpreis',
+        text: 'Ein Sonderposten von 200 Einheiten wurde im Jahr in zwei Chargen beschafft (100 Stk. à 40,00 € und 100 Stk. à 50,00 €) und steht zum gewogenen Durchschnittspreis in den Büchern. Am 31.12. ist der Wiederbeschaffungs-/Marktpreis auf 38,00 €/Stk. gesunken.',
+        noBooking: false,
+        soll: [{ key: 'afa_uv', amount: 1400 }],
+        haben: [{ key: 'vorraete', amount: 1400 }],
+        calc: 'Durchschnittspreis: (100 × 40 € + 100 × 50 €) / 200 = 45,00 €/Stk. → Buchwert = 9.000,00 €.\nStichtagswert: 200 × 38,00 € = 7.600,00 €.\nZwingende Abwertung: 9.000,00 € − 7.600,00 € = 1.400,00 €.',
+        logic: 'Im Umlaufvermögen gilt das STRENGE Niederstwertprinzip (§ 253 Abs. 4 HGB): Selbst bei nur vorübergehender Wertminderung MUSS auf den niedrigeren Börsen- oder Marktpreis abgeschrieben werden.',
+        trap: 'Falle: Erst den gewogenen Durchschnitt sauber berechnen (45 €) und danach den Abschreibungsbetrag (1.400 €) – nicht den neuen Endwert (7.600 €) – buchen!'
+      },
+      {
+        id: 'M3-A4', etappe: 'A', tag: 'Fangfrage · Anschaffungskostenprinzip',
+        title: 'Gestiegener Marktpreis bei gelagerten Vorräten',
+        text: 'Ein Bestand hochwertiger Spezialwaren wurde im Frühjahr für 6.000,00 € eingekauft. Durch knappe Weltmarktangebote liegt der aktuelle Marktpreis am 31.12. bei 8.200,00 €.',
+        noBooking: true,
+        soll: [],
+        haben: [],
+        calc: 'AK = 6.000,00 € vs. Marktpreis = 8.200,00 € → Höchstwert sind die historischen Anschaffungskosten (6.000,00 €). Wertansatz bleibt unverändert.',
+        logic: 'Nach dem Anschaffungskosten- und Realisationsprinzip (§ 253 Abs. 1 S. 1 & § 252 Abs. 1 Nr. 4 HGB) dürfen nicht realisierte Gewinne niemals gebucht werden. Eine Zuschreibung über die AK hinaus ist streng verboten.',
+        trap: 'Klassische Examensfalle! Viele Prüflinge buchen reflexartig „Vorräte an Ertrag 2.200 €“. Richtig ist: Checkbox „Keine Buchung erforderlich“ aktivieren!'
+      },
+
+      // --- ETAPPE B: MULTI-ANLAGEN-AfA & ANLAGEVERMÖGEN ---
+      {
+        id: 'M3-B1', etappe: 'B', tag: 'Multi-Anlagen-AfA · Sammelbuchung',
+        title: 'Planmäßige bilanzielle Jahres-AfA laut Anlagenspiegel',
+        text: 'Buchen Sie die gesamte planmäßige bilanzielle Abschreibung aus dem Anlagenspiegel oben als Sammelbuchung: Gebäude 10.000,00 €, Maschinen/Technik 17.000,00 € (inkl. 6/12 pro rata für Neuzugang 01.07.), Fuhrpark 8.000,00 €, BGA 20.000,00 €. Die voll abgeschriebene Espressomaschine (1 €) läuft weiter.',
+        noBooking: false,
+        soll: [{ key: 'afa_plan', amount: 55000 }],
+        haben: [
+          { key: 'gebaeude', amount: 10000 },
+          { key: 'maschinen', amount: 17000 },
+          { key: 'fuhrpark', amount: 8000 },
+          { key: 'bga', amount: 20000 }
+        ],
+        calc: 'Gebäude 10.000 € + Maschinen (15.000 € Bestand + 2.000 € pro rata 6/12) + Fuhrpark 8.000 € + BGA 20.000 € + Erinnerungswert-Anlage 0 € = 55.000,00 €.',
+        logic: 'Direkte Abschreibung im Anlagevermögen: Das Aufwandskonto „Planmäßige Abschreibungen“ steht im Soll, die einzelnen Sachanlagekonten werden direkt im Haben gemindert.',
+        trap: 'Zwei Fallen in einem Fall: (1) Neuzugang vom 01.07. nur 6/12 (2.000 € statt 4.000 €)! (2) Die auf 1 € abgeschriebene Espressomaschine hat 0 € bilanzielle AfA – ihre 3.000 € kalkulatorische AfA gehören erst in die KLR (Modul 6)!'
+      },
+      {
+        id: 'M3-B2', etappe: 'B', tag: 'Pro rata temporis · Einzelrechnung',
+        title: 'Zeitanteilige AfA für Neuzugang am 14. September',
+        text: 'Zusätzlich wurde am 14.09. ein neuer Elektro-Transporter für 36.000,00 € netto angeschafft (betriebsgewöhnliche Nutzungsdauer 6 Jahre, lineare Abschreibung). Buchen Sie die anteilige Abschreibung bis zum 31.12.',
+        noBooking: false,
+        soll: [{ key: 'afa_plan', amount: 2000 }],
+        haben: [{ key: 'fuhrpark', amount: 2000 }],
+        calc: 'Jahres-AfA: 36.000 € / 6 Jahre = 6.000,00 €/Jahr.\nAngefangener Monat zählt voll: Sep, Okt, Nov, Dez = 4 Monate.\nAnteilige AfA: 6.000 € × 4 / 12 = 2.000,00 €.',
+        logic: 'Nach § 7 Abs. 1 Satz 4 EStG wird im Anschaffungsjahr monatsgenau abgeschrieben (pro rata temporis), wobei der Monat der Anschaffung stets als voller Monat zählt.',
+        trap: 'Nicht nur 3 Monate (Okt–Dez) rechnen! Auch wenn das Fahrzeug erst am 14.09. (oder sogar am 30.09.) geliefert wurde, zählt der September voll mit → 4/12!'
+      },
+      {
+        id: 'M3-B3', etappe: 'B', tag: '§ 6 Abs. 2 EStG · GWG',
+        title: 'Sofortabschreibung Geringwertiger Wirtschaftsgüter (GWG)',
+        text: 'Im November wurden drei mobile Kassenterminals (je 650,00 € netto, insgesamt 1.950,00 €) auf dem Bestandskonto GWG erfasst. Führen Sie zum 31.12. die volle Sofortabschreibung durch.',
+        noBooking: false,
+        soll: [{ key: 'afa_gwg', amount: 1950 }],
+        haben: [{ key: 'gwg', amount: 1950 }],
+        calc: '3 × 650,00 € netto = 1.950,00 €. Da jedes einzelne Gut ≤ 800,00 € netto kostet und selbstständig nutzbar ist, erfolgt die 100-%-Sofortabschreibung (keine pro-rata-Kürzung!).',
+        logic: 'GWG zwischen 250,01 € und 800,00 € netto werden aktiviert und im Jahr der Anschaffung vollständig abgeschrieben (Sofortabschreibung GWG an GWG).',
+        trap: 'Bei GWG gilt KEIN pro rata temporis! Auch bei Kauf im November oder Dezember werden volle 100 % (1.950 €) im selben Jahr abgeschrieben.'
+      },
+      {
+        id: 'M3-B4', etappe: 'B', tag: '§ 253 Abs. 3 S. 5 HGB · Dauernde Wertmind.',
+        title: 'Außerplanmäßige Abschreibung auf ein Grundstück',
+        text: 'Auf einem unbebauten Betriebsgrundstück (Buchwert 90.000,00 €) werden behördlich Altlasten festgestellt. Ein Gutachter bestätigt eine voraussichtlich dauernde Wertminderung auf 68.000,00 €.',
+        noBooking: false,
+        soll: [{ key: 'afa_ausser', amount: 22000 }],
+        haben: [{ key: 'gebaeude', amount: 22000 }],
+        calc: 'Buchwert 90.000,00 € − neuer beizulegender Wert 68.000,00 € = 22.000,00 € außerplanmäßige Abschreibung.',
+        logic: 'Obwohl Grund und Boden nicht planmäßig abgeschrieben wird, besteht bei voraussichtlich DAUERNDER Wertminderung im gesamten Anlagevermögen eine zwingende Abschreibungspflicht (§ 253 Abs. 3 S. 5 HGB).',
+        trap: 'Unbedingt „Außerplanmäßige Abschreibungen auf AV“ wählen – nicht planmäßige AfA! Und nicht von „Grundstück wird nicht abgeschrieben“ täuschen lassen (das gilt nur für planmäßige AfA).'
+      },
+      {
+        id: 'M3-B5', etappe: 'B', tag: 'Fangfrage · Gemildertes Niederstwertprinzip',
+        title: 'Vorübergehende Wertminderung beim Geschäftsgebäude',
+        text: 'Durch eine für 4 Monate angekündigte Straßenbaustelle direkt vor dem Eingang schätzt ein Makler den aktuellen Verkehrswert des Gebäudes vorübergehend um 15.000,00 € niedriger ein. Nach Bauende ist der alte Wert wiederhergestellt.',
+        noBooking: true,
+        soll: [],
+        haben: [],
+        calc: 'Wertminderung = vorübergehend, Anlagegut = Sachanlagevermögen → Abschreibungsverbot (0,00 €).',
+        logic: 'Im Anlagevermögen gilt das GEMILDERTE Niederstwertprinzip (§ 253 Abs. 3 S. 5–6 HGB): Bei nur vorübergehender Wertminderung herrscht für Sachanlagen ein striktes Abschreibungsverbot (ein Wahlrecht existiert nur bei Finanzanlagen!).',
+        trap: 'Der entscheidende Unterschied zu Etappe A: Im Umlaufvermögen hätte man abschreiben MÜSSEN, im Sachanlagevermögen DARF man nicht abschreiben → Keine Buchung!'
+      },
+
+      // --- ETAPPE C: ZEITLICHE ABGRENZUNG (31.12.) ---
+      {
+        id: 'M3-C1', etappe: 'C', tag: 'Transitorisch · ARAP',
+        title: 'Bildung Aktiver Rechnungsabgrenzungsposten (Jahresversicherung)',
+        text: 'Am 01.10. wurde die Jahresprämie der Betriebsversicherung in Höhe von 8.000,00 € (USt-frei) für den Zeitraum 01.10. bis 30.09. des Folgejahres überwiesen und vollständig als Versicherungsaufwand gebucht. Grenzen Sie zum 31.12. ab.',
+        noBooking: false,
+        soll: [{ key: 'arap', amount: 6000 }],
+        haben: [{ key: 'versicherung', amount: 6000 }],
+        calc: 'Ins alte Jahr gehören 3 Monate (Okt, Nov, Dez) = 2.000,00 €.\nIns neue Jahr gehören 9 Monate (Jan–Sep) = 8.000 € × 9 / 12 = 6.000,00 €.',
+        logic: 'Ausgabe im alten Jahr, Aufwand für eine bestimmte Zeit nach dem Stichtag = Aktiver RAP (§ 250 Abs. 1 HGB). Der Aufwand wird im Haben um 6.000 € entlastet.',
+        trap: 'Immer fragen: Was wurde unterjährig gebucht? Da alle 8.000 € schon im Aufwand standen, müssen die 9 Monate fürs FOLGEJAHR (6.000 €) rausgebucht werden – nicht die 3 Monate (2.000 €)!'
+      },
+      {
+        id: 'M3-C2', etappe: 'C', tag: 'Transitorisch · PRAP',
+        title: 'Bildung Passiver Rechnungsabgrenzungsposten (Mietvorauszahlung)',
+        text: 'Der gewerbliche Mieter eines Nebengebäudes hat am 28.12. bereits die Kaltmiete für das gesamte 1. Quartal des Folgejahres (3.000,00 €, steuerfrei) überwiesen. Der Betrag wurde beim Eingang auf Mieterträge gebucht.',
+        noBooking: false,
+        soll: [{ key: 'mietertrag', amount: 3000 }],
+        haben: [{ key: 'prap', amount: 3000 }],
+        calc: 'Der gesamte Zeitraum (Jan–März) liegt im Folgejahr → 3/3 = 3.000,00 € müssen vollständig passiv abgegrenzt werden.',
+        logic: 'Einnahme vor dem Bilanzstichtag, Ertrag für eine bestimmte Zeit danach = Passiver RAP (§ 250 Abs. 2 HGB). Das Ertragskonto wird im Soll korrigiert.',
+        trap: 'Kein Bankkonto anfassen! Das Geld ist schon am 28.12. geflossen; am 31.12. erfolgt nur die erfolgsmindernde Umbuchung von Mieterträge an PRAP.'
+      },
+      {
+        id: 'M3-C3', etappe: 'C', tag: 'Antizipativ · Sonstige Verbindlichkeit + VSt',
+        title: 'Noch nicht bezahlte Dezember-Stromrechnung (exakter Beleg)',
+        text: 'Am 31.12. liegt die exakte Abrechnung der Stadtwerke für den Dezember-Stromverbrauch vor: 2.400,00 € netto zzgl. 19 % USt (456,00 €). Die Abbuchung erfolgt erst am 15.01. des Folgejahres.',
+        noBooking: false,
+        soll: [
+          { key: 'energie', amount: 2400 },
+          { key: 'vst19', amount: 456 }
+        ],
+        haben: [{ key: 'sonst_verb', amount: 2856 }],
+        calc: 'Netto-Aufwand: 2.400,00 € + 19 % VSt (456,00 €) = 2.856,00 € Brutto-Verbindlichkeit.',
+        logic: 'Aufwand gehört ins alte Jahr, Zahlung erst im neuen Jahr = antizipativer Passivposten (Sonstige Verbindlichkeiten). Da Leistung erbracht und Rechnung vorliegt, ist die Vorsteuer bereits im alten Jahr abziehbar!',
+        trap: 'Doppel-Falle! (1) Keine Rückstellung bilden, weil Höhe (2.856 €) und Fälligkeit (15.01.) EXAKT feststehen! (2) Vorsteuer nicht vergessen!'
+      },
+      {
+        id: 'M3-C4', etappe: 'C', tag: 'Antizipativ · Sonstige Forderung',
+        title: 'Abgrenzung ausstehender Festgeldzinsen für Q4',
+        text: 'Für ein betriebliches Festgeldkonto stehen dem Unternehmen für die Monate Oktober bis Dezember vertraglich 1.250,00 € Guthabenzinsen zu. Die Bank schreibt den Betrag erst am 02.01. des Folgejahres gut.',
+        noBooking: false,
+        soll: [{ key: 'sonst_ford', amount: 1250 }],
+        haben: [{ key: 'zinsertrag', amount: 1250 }],
+        calc: 'Zinsanspruch für Q4 (Okt–Dez) = 1.250,00 € (Zinsen sind umsatzsteuerfrei).',
+        logic: 'Ertrag gehört wirtschaftlich ins alte Jahr, Zahlung erst im neuen Jahr = antizipativer Aktivposten (Sonstige Forderungen an Zinserträge).',
+        trap: 'Niemals mit ARAP verwechseln! Beim ARAP ist das Geld schon geflossen; hier wartet das Unternehmen noch auf das Geld → Sonstige Forderungen!'
+      },
+      {
+        id: 'M3-C5', etappe: 'C', tag: '§ 250 Abs. 3 HGB · Disagio',
+        title: 'Planmäßige Jahresauflösung eines aktivierten Disagios',
+        text: 'Am 01.01. wurde bei Aufnahme eines 5-jährigen Bankdarlehens ein Disagio (Damnum) von 5.000,00 € im ARAP aktiviert. Erfassen Sie die zeitanteilige Auflösung für das erste Laufzeitjahr zum 31.12.',
+        noBooking: false,
+        soll: [{ key: 'zinsaufwand', amount: 1000 }],
+        haben: [{ key: 'arap', amount: 1000 }],
+        calc: 'Aktiviertes Disagio 5.000,00 € / 5 Jahre Laufzeit = 1.000,00 € Zinsaufwand pro Jahr.',
+        logic: 'Wird das Wahlrecht zur Aktivierung eines Disagios im ARAP genutzt (§ 250 Abs. 3 HGB), muss es planmäßig über die Laufzeit in den Zinsaufwand abgeschrieben werden.',
+        trap: 'Nicht auf „Planmäßige AfA“ buchen! Ein Disagio ist wirtschaftlich eine Zinsvorauszahlung und gehört daher zwingend ins Konto Zinsaufwendungen.'
+      },
+
+      // --- ETAPPE D: FORDERUNGSBEWERTUNG (EWB / PWB / AUSFALL) ---
+      {
+        id: 'M3-D1', etappe: 'D', tag: 'Kette 1/4 · Zweifelhafte (BRUTTO!)',
+        title: 'Umbuchung einer insolvenzgefährdeten Kundenforderung',
+        text: 'Über das Vermögen des Großkunden „Event-Agentur Blitz GmbH“ wird im Dezember ein vorläufiges Insolvenzverfahren eröffnet. Die offene Rechnung aus dem laufenden Jahr beträgt 14.280,00 € brutto (inkl. 19 % USt). Buchen Sie die Forderung zunächst um.',
+        noBooking: false,
+        soll: [{ key: 'zweif_ford', amount: 14280 }],
+        haben: [{ key: 'ford_ll', amount: 14280 }],
+        calc: 'Voller Rechnungsbetrag (BRUTTO) = 14.280,00 €. (Netto wäre 12.000 €, wird aber erst in Schritt 2 für die EWB benötigt!)',
+        logic: 'Reiner Aktivtausch zur sauberen Trennung einwandfreier und gefährdeter Forderungen: Zweifelhafte Forderungen an Forderungen a. L. u. L. – immer zum vollen Bruttobetrag!',
+        trap: 'Todesfalle im Examen: Bei der Umbuchung auf Zweifelhafte darf die Umsatzsteuer NICHT korrigiert werden, weil der Ausfall noch nicht endgültig feststeht!'
+      },
+      {
+        id: 'M3-D2', etappe: 'D', tag: 'Kette 2/4 · Einzelwertberichtigung (NETTO!)',
+        title: 'Bildung der Einzelwertberichtigung (60 % Ausfallquote)',
+        text: 'Der Insolvenzverwalter der „Event-Agentur Blitz GmbH“ (Forderung 14.280,00 € brutto inkl. 19 % USt) kündigt an, dass voraussichtlich 60 % der Forderung verloren sind (erwartete Quote: 40 %). Bilden Sie die indirekte EWB zum 31.12.',
+        noBooking: false,
+        soll: [{ key: 'ewb_pwb_aufw', amount: 7200 }],
+        haben: [{ key: 'ewb', amount: 7200 }],
+        calc: '1. Nettobetrag: 14.280,00 € / 1,19 = 12.000,00 €.\n2. Erwarteter Ausfall (60 %): 12.000,00 € × 0,60 = 7.200,00 €.',
+        logic: 'Vorsichtsprinzip: Drohende Forderungsverluste werden zum 31.12. über die EWB vorweggenommen – aber stets nur vom NETTO-Betrag, weil die USt im tatsächlichen Ausfallfall vom Finanzamt erstattet wird.',
+        trap: 'Zwei klassische Fehler vermeiden: (1) Niemals 60 % von 14.280 € (Brutto) rechnen! (2) Genau lesen: 40 % Quote bedeutet 60 % Ausfall – nicht verwechseln!'
+      },
+      {
+        id: 'M3-D3', etappe: 'D', tag: 'Kette 3/4 · Totalausfall (§ 17 UStG)',
+        title: 'Endgültiger Forderungsausfall inkl. Umsatzsteuerkorrektur',
+        text: 'Ein anderer Kunde (offene Rechnung 5.950,00 € brutto inkl. 19 % USt, bisher nicht wertberichtigt) ist zahlungsunfähig; das Insolvenzverfahren wurde mangels Masse endgültig eingestellt. Buchen Sie den Totalausfall.',
+        noBooking: false,
+        soll: [
+          { key: 'ford_verlust', amount: 5000 },
+          { key: 'ust19', amount: 950 }
+        ],
+        haben: [{ key: 'ford_ll', amount: 5950 }],
+        calc: 'Netto-Forderungsverlust: 5.950,00 € / 1,19 = 5.000,00 €.\nUSt-Korrektur (19 %): 5.950,00 € − 5.000,00 € = 950,00 €.',
+        logic: 'Steht die Uneinbringlichkeit ENDGÜLTIG fest, darf die abgeführte Umsatzsteuer nach § 17 Abs. 2 Nr. 1 UStG berichtigt werden (USt im Soll mindern!).',
+        trap: 'Die USt-Korrektur ist NUR beim endgültigen Ausfall erlaubt – niemals bei einer bloßen EWB oder PWB!'
+      },
+      {
+        id: 'M3-D4', etappe: 'D', tag: 'Kette 4a · PWB-Erhöhung (NETTO!)',
+        title: 'Anpassung der Pauschalwertberichtigung (Erhöhung)',
+        text: 'Nach Ausbuchung der zweifelhaften und ausgefallenen Posten verbleiben einwandfreie Forderungen von 178.500,00 € brutto (alle 19 % USt). Das allgemeine Ausfallrisiko beträgt 2 %. Der Vorjahresbestand auf dem Konto PWB liegt bei 2.200,00 €.',
+        noBooking: false,
+        soll: [{ key: 'ewb_pwb_aufw', amount: 800 }],
+        haben: [{ key: 'pwb', amount: 800 }],
+        calc: '1. Einwandfreie Netto-Forderungen: 178.500,00 € / 1,19 = 150.000,00 €.\n2. Neue Ziel-PWB (2 %): 150.000,00 € × 0,02 = 3.000,00 €.\n3. Erhöhungsbedarf: 3.000,00 € − 2.200,00 € (Altbestand) = 800,00 €.',
+        logic: 'Die PWB wird nicht jedes Jahr neu in voller Höhe gebucht, sondern nur um die Differenz zum Vorjahresbestand angepasst (hier: Aufstockung um 800,00 €).',
+        trap: 'Typische Prüfungsfalle: Immer den Vorjahresbestand (2.200 €) abziehen! Wer 3.000 € bucht, hat am Ende 5.200 € auf dem PWB-Konto stehen.'
+      },
+      {
+        id: 'M3-D5', etappe: 'D', tag: 'Kette 4b · PWB-Herabsetzung (Ertrag)',
+        title: 'Gegenprobe: Herabsetzung einer überdotierten PWB',
+        text: 'Sonderfall zum Einüben der Gegenrichtung: Der ermittelte neue PWB-Bedarf zum 31.12. beträgt 3.000,00 €, der bisherige Bestand auf dem Konto PWB liegt jedoch noch bei 3.600,00 €. Passen Sie das Konto an.',
+        noBooking: false,
+        soll: [{ key: 'pwb', amount: 600 }],
+        haben: [{ key: 'ertrag_pwb', amount: 600 }],
+        calc: 'Altbestand PWB 3.600,00 € − neuer Zielbestand 3.000,00 € = 600,00 € Herabsetzung (Ertrag).',
+        logic: 'Sinkt der Bestand einwandfreier Forderungen, ist die PWB zu hoch. Die überschüssige Wertberichtigung wird im Soll abgebaut und gewinnerhöhend auf „Erträge aus Herabsetzung PWB“ gebucht.',
+        trap: 'Niemals das Aufwandskonto im Haben korrigieren (Saldierungsverbot § 246 Abs. 2 HGB)! Eine Herabsetzung ist immer ein eigener Ertrag.'
+      },
+
+      // --- ETAPPE E: RÜCKSTELLUNGEN & FREMDWÄHRUNG ---
+      {
+        id: 'M3-E1', etappe: 'E', tag: '§ 249 Abs. 1 HGB · Ungewisse Verb.',
+        title: 'Rückstellung für schwebendes Schadensersatzverfahren',
+        text: 'Ein Gast fordert wegen eines Glatteissturzes im Eingangsbereich Schadensersatz. Das Verfahren läuft noch; der Rechtsanwalt beziffert das realistische Zahlungs- und Prozessrisiko zum 31.12. auf 9.000,00 €.',
+        noBooking: false,
+        soll: [{ key: 'sonst_aufw', amount: 9000 }],
+        haben: [{ key: 'sonst_rst', amount: 9000 }],
+        calc: 'Geschätzter Erfüllungsbetrag laut Anwalt = 9.000,00 €.',
+        logic: 'Besteht am Bilanzstichtag eine dem Grunde oder der Höhe nach ungewisse Verpflichtung mit Ursache im alten Jahr, besteht Passivierungspflicht über Rückstellungen (§ 249 Abs. 1 S. 1 HGB).',
+        trap: 'Keine Vorsteuer buchen! Rückstellungen werden grundsätzlich ohne Vorsteuer gebildet, da noch keine Rechnung mit ausgewiesener USt vorliegt.'
+      },
+      {
+        id: 'M3-E2', etappe: 'E', tag: '§ 249 Abs. 1 S. 2 HGB · 3-Monats-Regel',
+        title: 'Rückstellung für unterlassene Instandhaltung (Nachholung im Feb.)',
+        text: 'Eine dringend fällige Wartung und Reparatur der Lüftungsanlage (Kostenvoranschlag: 4.500,00 € netto) konnte im Dezember nicht mehr stattfinden und ist verbindlich für den 18. Februar des Folgejahres angesetzt.',
+        noBooking: false,
+        soll: [{ key: 'reparatur', amount: 4500 }],
+        haben: [{ key: 'sonst_rst', amount: 4500 }],
+        calc: 'Geschätzter Netto-Reparaturaufwand = 4.500,00 € (Nachholung innerhalb der ersten 3 Monate = Jan/Feb/März).',
+        logic: 'Unterlassene Instandhaltung des Geschäftsjahres, die innerhalb von 3 Monaten im Folgejahr nachgeholt wird, unterliegt der strengen Rückstellungspflicht (§ 249 Abs. 1 S. 2 Nr. 1 HGB).',
+        trap: 'Auch wenn ein Kostenvoranschlag mit USt vorläge: Rückstellung immer nur zum NETTO-Betrag bilden, da die Vorsteuer erst bei tatsächlicher Ausführung und Rechnung im Februar entsteht.'
+      },
+      {
+        id: 'M3-E3', etappe: 'E', tag: 'Fangfrage · Instandhaltung nach > 3 Monaten',
+        title: 'Unterlassene Renovierung mit Nachholung erst im Mai',
+        text: 'Eine im Herbst verschobene Fassaden- und Terrassenrenovierung (geschätzt 12.000,00 €) wird wetterbedingt erst im Mai des Folgejahres durchgeführt. Prüfen Sie die Bilanzierung zum 31.12.',
+        noBooking: true,
+        soll: [],
+        haben: [],
+        calc: 'Nachholung im Mai = Monat 5 (> 3 Monate nach Bilanzstichtag) → striktes Passivierungsverbot!',
+        logic: 'Nach § 249 Abs. 1 S. 2 Nr. 1 i. V. m. Abs. 2 HGB dürfen Rückstellungen für unterlassene Instandhaltung NUR gebildet werden, wenn sie in den ersten 3 Monaten nachgeholt werden. Ab Monat 4 gilt ein absolutes Verbot.',
+        trap: 'Lieblings-Fangfrage in Bilanzierungsprüfungen! Vor dem BilMoG gab es ein Wahlrecht für Monat 4–12 – das ist längst abgeschafft → Keine Buchung!'
+      },
+      {
+        id: 'M3-E4', etappe: 'E', tag: 'Steuerrückstellung · Gewerbesteuer',
+        title: 'Rückstellung für Gewerbesteuer-Abschlusszahlung',
+        text: 'Die vorläufige steuerliche Gewinnermittlung ergibt eine voraussichtliche Jahres-Gewerbesteuer von 14.200,00 €. Im laufenden Jahr wurden bereits 10.500,00 € Gewerbesteuer-Vorauszahlungen gebucht. Bilden Sie die Rückstellung.',
+        noBooking: false,
+        soll: [{ key: 'gewst', amount: 3700 }],
+        haben: [{ key: 'steuer_rst', amount: 3700 }],
+        calc: 'Gesamt-Gewerbesteuer 14.200,00 € − geleistete Vorauszahlungen 10.500,00 € = 3.700,00 € erwartete Nachzahlung.',
+        logic: 'Da der endgültige Gewerbesteuerbescheid erst im Folgejahr ergeht, wird die offene Abschlusszahlung als Steuerrückstellung (Gewerbesteuer an Steuerrückstellungen) erfasst.',
+        trap: 'Nicht die vollen 14.200 € buchen! Die 10.500 € Vorauszahlungen stehen bereits im Aufwandskonto Gewerbesteuer – gebucht wird nur die offene Differenz (3.700 €).'
+      },
+      {
+        id: 'M3-E5', etappe: 'E', tag: '§ 256a HGB · Fremdwährung (Höchstwert)',
+        title: 'Stichtagsbewertung einer USD-Lieferantenverbindlichkeit',
+        text: 'Im November wurde eine offene US-Lieferantenrechnung über 10.000 USD zum damaligen Kurs (1 € = 1,10 USD) mit 9.090,91 € eingebucht. Am 31.12. fällt der Euro auf den Stichtagskurs 1 € = 1,00 USD (Restlaufzeit: 2 Monate). Bewerten Sie die Verbindlichkeit.',
+        noBooking: false,
+        soll: [{ key: 'wahrungsverlust', amount: 909.09 }],
+        haben: [{ key: 'verb_ll', amount: 909.09 }],
+        calc: 'Einbuchungswert: 10.000 USD / 1,10 = 9.090,91 €.\nStichtagswert am 31.12.: 10.000 USD / 1,00 = 10.000,00 €.\nErhöhung der Schuld (Kursverlust): 10.000,00 € − 9.090,91 € = 909,09 €.',
+        logic: 'Bei Verbindlichkeiten gilt das Höchstwert- und Imparitätsprinzip (§ 252 Abs. 1 Nr. 4 & § 256a HGB): Steigt der Euro-Betrag einer Fremdwährungsschuld am Stichtag, muss der drohende Kursverlust sofort aufwandswirksam zugeschrieben werden.',
+        trap: 'Gegenrichtung merken: Wäre der Euro gestiegen (Schuld sinkt), dürfte der nicht realisierte Gewinn nur bei Restlaufzeit ≤ 1 Jahr (§ 256a S. 2 HGB) ausgewiesen werden – bei > 1 Jahr gilt strenges Realisationsprinzip (Verbot)!'
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & STORAGE (ANDROID-SICHER)
+    // =========================================================================
+    let simState = null;
+
+    let app = {
+      theme: 'dark',
+      skr: 'SKR70',
+      skrLabel: 'DATEV SKR 70',
+      companyName: 'Hotel & Bistro Bergmannhof GmbH',
+      fiscalYear: 2026,
+      industryKey: 'hospitality',
+
+      activeEtappe: 'A',
+      activeCaseId: 'M3-A1',
+      skrDrill: false,
+
+      // Aktuelle Matrix-Eingaben
+      sollRows: [{ key: '', amount: '' }],
+      habenRows: [{ key: '', amount: '' }],
+      noBookingChecked: false,
+      feedback: null,
+      showSolution: false,
+      showExplain: false,
+
+      // Gelöste Fälle & Fehler
+      solvedIds: {}, // caseId -> true
+      mistakes: 0,
+
+      // Interaktive Werkzeuge State
+      afaAssets: JSON.parse(JSON.stringify(DEFAULT_AFA_ASSETS)),
+      vorratCalc: { q1: 100, p1: 40, q2: 100, p2: 50, market: 38 },
+      fordCalc: { grossDoubtful: 14280, ewbRate: 60, grossGood: 178500, pwbRate: 2, pwbOld: 2200 },
+
+      // Drawer & Rechner
+      drawerOpen: false,
+      drawerTab: 'skr',
+      skrFilter: '',
+      tkFilter: '',
+      openHelpKeys: {},
+      calcExpr: '',
+      calcResult: '0',
+
+      // Startsalden vor Modul 3
+      baseBalances: { ...DEFAULT_PRECLOSING_BALANCES },
+      exportedToM4: false
+    };
+
+    function safeLoadSim() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSaveSim(obj) {
+      try {
+        obj.updatedAt = new Date().toISOString();
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 4. HILFSFUNKTIONEN & KONTEN-LOOKUP
+    // =========================================================================
+    function fmtEur(v) {
+      const n = Number(v);
+      if (!isFinite(n)) return '—';
+      return new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + ' €';
+    }
+
+    function parseDE(str) {
+      if (str === null || str === undefined) return NaN;
+      let s = String(str).trim().replace(/[€\s]/g, '');
+      if (!s) return NaN;
+      if (s.includes('.') && s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+      else if (s.includes(',')) s = s.replace(',', '.');
+      else if (s.includes('.')) {
+        const parts = s.split('.');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) s = s.replace(/\./g, '');
+      }
+      const n = Number(s);
+      return isFinite(n) ? n : NaN;
+    }
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toast-wrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function getAcc(key) {
+      return ACCOUNT_DEFS.find(a => a.key === key) || null;
+    }
+
+    function getAccNr(key) {
+      const a = getAcc(key);
+      if (!a) return '????';
+      return a.nrs[app.skr] || a.nrs.SKR70;
+    }
+
+    function getAccLabel(key, respectDrill = false) {
+      const a = getAcc(key);
+      if (!a) return '';
+      const nr = getAccNr(key);
+      if (respectDrill && app.skrDrill) return `${nr} (${a.type})`;
+      return `${nr} – ${a.name}`;
+    }
+
+    function getCaseById(id) {
+      return CASES.find(c => c.id === id) || CASES[0];
+    }
+
+    function getCasesByEtappe(etappeId) {
+      return CASES.filter(c => c.etappe === etappeId);
+    }
+
+    function getSolvedCount() {
+      return Object.keys(app.solvedIds).length;
+    }
+
+    // Berechnet Live-T-Konten (Startsalden + alle gelösten Modul-3-Buchungen)
+    function computeLiveLedger() {
+      const ledger = {};
+      ACCOUNT_DEFS.forEach(a => {
+        const start = Number(app.baseBalances[a.key] || 0);
+        const isSollSide = (a.type === 'Aktiv' || a.type === 'Aufwand');
+        ledger[a.key] = {
+          acc: a,
+          nr: a.nrs[app.skr] || a.nrs.SKR70,
+          soll: start > 0 && isSollSide ? [{ label: 'Vorl. Saldo', amount: start }] : [],
+          haben: start > 0 && !isSollSide ? [{ label: 'Vorl. Saldo', amount: start }] : []
+        };
+      });
+
+      CASES.forEach(c => {
+        if (!app.solvedIds[c.id] || c.noBooking) return;
+        c.soll.forEach(s => {
+          if (ledger[s.key]) ledger[s.key].soll.push({ label: c.id, amount: s.amount });
+        });
+        c.haben.forEach(h => {
+          if (ledger[h.key]) ledger[h.key].haben.push({ label: c.id, amount: h.amount });
+        });
+      });
+
+      Object.values(ledger).forEach(entry => {
+        entry.sumSoll = entry.soll.reduce((acc, x) => acc + x.amount, 0);
+        entry.sumHaben = entry.haben.reduce((acc, x) => acc + x.amount, 0);
+        entry.saldo = Math.round((entry.sumSoll - entry.sumHaben) * 100) / 100;
+      });
+
+      return ledger;
+    }
+
+    // Berechnet Multi-Anlagen-AfA-Spiegel
+    function computeAfaSummary() {
+      let sumAk = 0, sumBilanz = 0, sumWbk = 0, sumKalk = 0, invalidCount = 0;
+      const rows = app.afaAssets.map(a => {
+        const ak = Number(a.ak) || 0;
+        const wbk = Number(a.wbk) || 0;
+        const ndB = Math.max(1, Number(a.ndBilanz) || 1);
+        const ndK = Math.max(1, Number(a.ndKalk) || 1);
+        const months = Math.min(12, Math.max(1, Number(a.months) || 12));
+        const bilanzAfa = a.fullDep ? 0 : Math.round(((ak / ndB) * (months / 12)) * 100) / 100;
+        const kalkAfa = Math.round(((wbk / ndK) * (months / 12)) * 100) / 100;
+        const wbkInvalid = wbk < ak;
+        if (wbkInvalid) invalidCount++;
+        sumAk += ak; sumBilanz += bilanzAfa; sumWbk += wbk; sumKalk += kalkAfa;
+        return {
+          ...a,
+          bilanzAfa,
+          kalkAfa,
+          wbkInvalid,
+          klrType: a.fullDep ? 'Zusatzkosten' : 'Anderskosten'
+        };
+      });
+      return {
+        rows,
+        sumAk,
+        sumBilanz: Math.round(sumBilanz * 100) / 100,
+        sumWbk,
+        sumKalk: Math.round(sumKalk * 100) / 100,
+        diffKalkBilanz: Math.round((sumKalk - sumBilanz) * 100) / 100,
+        invalidCount
+      };
+    }
+
+    // =========================================================================
+    // 5. PERSISTENZ IN vcorp_sim_state_v2 (PROGRESS + EXPORT AN MODUL 4 & 6)
+    // =========================================================================
+    function saveProgressQuiet() {
+      const current = safeLoadSim() || {
+        version: 2,
+        theme: app.theme,
+        mode: 'full-run',
+        completedStages: [],
+        company: {
+          name: app.companyName,
+          industryKey: app.industryKey,
+          fiscalYear: app.fiscalYear,
+          skr: app.skr
+        }
+      };
+      current.theme = app.theme;
+      current.stage3Bewertung = {
+        solvedIds: Object.keys(app.solvedIds),
+        solvedCount: getSolvedCount(),
+        totalCases: CASES.length,
+        mistakes: app.mistakes,
+        completed: getSolvedCount() === CASES.length || app.exportedToM4,
+        afaSummary: computeAfaSummary(),
+        updatedAt: new Date().toISOString()
+      };
+      safeSaveSim(current);
+    }
+
+    function exportToModul4() {
+      const ledger = computeLiveLedger();
+      const susa = Object.values(ledger).map(e => ({
+        key: e.acc.key,
+        nr: e.nr,
+        name: e.acc.name,
+        type: e.acc.type,
+        sumSoll: Math.round(e.sumSoll * 100) / 100,
+        sumHaben: Math.round(e.sumHaben * 100) / 100,
+        saldoSoll: e.saldo > 0 ? Math.round(e.saldo * 100) / 100 : 0,
+        saldoHaben: e.saldo < 0 ? Math.round(Math.abs(e.saldo) * 100) / 100 : 0
+      })).filter(x => x.sumSoll > 0 || x.sumHaben > 0);
+
+      const current = safeLoadSim() || {
+        version: 2,
+        theme: app.theme,
+        mode: 'full-run',
+        completedStages: [],
+        company: {
+          name: app.companyName,
+          industryKey: app.industryKey,
+          fiscalYear: app.fiscalYear,
+          skr: app.skr
+        }
+      };
+      if (!Array.isArray(current.completedStages)) current.completedStages = [];
+      if (!current.completedStages.includes('modul3')) current.completedStages.push('modul3');
+
+      current.stage3Bewertung = {
+        completed: true,
+        exportedAt: new Date().toISOString(),
+        solvedIds: Object.keys(app.solvedIds),
+        solvedCount: getSolvedCount(),
+        totalCases: CASES.length,
+        mistakes: app.mistakes,
+        afaSummary: computeAfaSummary(),
+        susaAfterValuation: susa
+      };
+      current.susa = susa;
+
+      app.exportedToM4 = true;
+      const ok = safeSaveSim(current);
+      if (ok) {
+        showToast('Bewertung, Anlagenspiegel & bereinigte SuSa an Modul 4 & 6 übergeben!', 'success');
+      } else {
+        showToast('Hinweis: Lokaler Speicher im Browser blockiert (Sandbox).', 'warning');
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. RENDERING
+    // =========================================================================
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', app.theme);
+      const btn = document.getElementById('btn-theme');
+      if (btn) btn.textContent = app.theme === 'dark' ? '☀' : '☾';
+    }
+
+    function renderHeader() {
+      applyTheme();
+      document.getElementById('hdr-skr-badge').textContent = app.skrLabel;
+      const syncTag = simState && (simState.stage1Ebk || simState.susa) ? ' · ✓ Sync aktiv' : '';
+      document.getElementById('hdr-meta').textContent = `${app.companyName} · Stichtag 31.12.${app.fiscalYear} · ${getSolvedCount()}/${CASES.length} gelöst${syncTag}`;
+    }
+
+    function renderTop() {
+      const solved = getSolvedCount();
+      const total = CASES.length;
+      const pct = Math.round((solved / total) * 100);
+
+      document.getElementById('sec-top').innerHTML = `
+        <div class="card" style="padding:14px 18px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-size:14.5px; font-weight:700;">Vorbereitende Abschlussbuchungen zum 31.12.${app.fiscalYear} (Examens-Härte)</div>
+              <div style="font-size:12.5px; color:var(--text-muted);">Inventur &amp; Niederstwert, Multi-Anlagen-AfA, zeitliche Abgrenzung, EWB/PWB-Kette, Rückstellungen &amp; Fremdwährung.</div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+              <label class="switch-label" title="Blendet Kontonamen in den Dropdowns aus, um SKR-Nummern zu trainieren">
+                <input type="checkbox" ${app.skrDrill ? 'checked' : ''} data-action="toggle-drill" />
+                <span>🎯 SKR-Nummern-Drill</span>
+              </label>
+              <span class="badge badge-primary num-mono">${solved} / ${total} (${pct} %)</span>
+              <span class="badge ${app.mistakes === 0 ? 'badge-success' : 'badge-warning'} num-mono">Fehler: ${app.mistakes}</span>
+            </div>
+          </div>
+          <div class="progress-track" style="margin-bottom:0;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+        </div>
+      `;
+    }
+
+    function renderTabs() {
+      document.getElementById('sec-tabs').innerHTML = `
+        <div class="etappe-tabs">
+          ${ETAPPEN.map(et => {
+            const list = getCasesByEtappe(et.id);
+            const doneCount = list.filter(c => app.solvedIds[c.id]).length;
+            const isDone = list.length > 0 && doneCount === list.length;
+            const isActive = app.activeEtappe === et.id;
+            return `
+              <button type="button" class="etappe-tab ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" data-action="select-etappe" data-etappe="${et.id}">
+                <div class="etappe-tab-top">
+                  <span>${et.icon} ${escHtml(et.short)}</span>
+                  <span class="num-mono">${list.length ? `${doneCount}/${list.length}` : (app.exportedToM4 ? '✓' : 'SuSa')}</span>
+                </div>
+                <div class="etappe-tab-title">${escHtml(et.title)}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // Interaktive Werkbänke passend zur aktiven Etappe
+    function renderWorkbench() {
+      const el = document.getElementById('sec-workbench');
+      const et = app.activeEtappe;
+
+      if (et === 'A') {
+        const vc = app.vorratCalc;
+        const totalQty = (Number(vc.q1) || 0) + (Number(vc.q2) || 0);
+        const totalCost = (Number(vc.q1) || 0) * (Number(vc.p1) || 0) + (Number(vc.q2) || 0) * (Number(vc.p2) || 0);
+        const avgPrice = totalQty > 0 ? totalCost / totalQty : 0;
+        const marketTotal = totalQty * (Number(vc.market) || 0);
+        const writeDown = Math.max(0, totalCost - marketTotal);
+        el.innerHTML = `
+          <details class="card" style="padding:14px 18px;" open>
+            <summary style="cursor:pointer; font-weight:700; font-size:14.5px;">📐 Interaktiver Vorrats- &amp; Niederstwert-Rechner (§ 253 Abs. 4 HGB)</summary>
+            <p style="margin:6px 0 10px; font-size:12.5px; color:var(--text-muted);">Prüfe gewogenen Durchschnittspreis gegen den Stichtags-Marktpreis (strenges Niederstwertprinzip im Umlaufvermögen).</p>
+            <div class="tool-grid">
+              <div><label style="font-size:11.5px; color:var(--text-muted);">Charge 1 (Menge)</label><input type="number" class="form-control num-mono" data-vcalc="q1" value="${vc.q1}" /></div>
+              <div><label style="font-size:11.5px; color:var(--text-muted);">Charge 1 (€/Stk.)</label><input type="number" step="0.01" class="form-control num-mono" data-vcalc="p1" value="${vc.p1}" /></div>
+              <div><label style="font-size:11.5px; color:var(--text-muted);">Charge 2 (Menge)</label><input type="number" class="form-control num-mono" data-vcalc="q2" value="${vc.q2}" /></div>
+              <div><label style="font-size:11.5px; color:var(--text-muted);">Charge 2 (€/Stk.)</label><input type="number" step="0.01" class="form-control num-mono" data-vcalc="p2" value="${vc.p2}" /></div>
+              <div><label style="font-size:11.5px; color:var(--text-muted);">Marktpreis 31.12. (€)</label><input type="number" step="0.01" class="form-control num-mono" data-vcalc="market" value="${vc.market}" /></div>
+            </div>
+            <div class="info-box ${writeDown > 0 ? 'info-warning' : 'info-success'}" style="display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between;">
+              <span>Ø-Preis: <strong class="num-mono">${fmtEur(avgPrice)}</strong> (Buchwert <strong class="num-mono">${fmtEur(totalCost)}</strong>)</span>
+              <span>Stichtagswert: <strong class="num-mono">${fmtEur(marketTotal)}</strong></span>
+              <span>${writeDown > 0 ? `⚠️ Zwingende Abwertung: <strong class="num-mono">${fmtEur(writeDown)}</strong>` : `✓ Marktpreis ≥ AK → Keine Zuschreibung (Anschaffungskostenprinzip!)`}</span>
+            </div>
+          </details>
+        `;
+      } else if (et === 'B') {
+        const afa = computeAfaSummary();
+        el.innerHTML = `
+          <details class="card" style="padding:14px 18px;" open>
+            <summary style="cursor:pointer; font-weight:700; font-size:14.5px;">🏗️ Multi-Anlagen-AfA-Spiegel &amp; KLR-Brücke (Bilanzielle vs. Kalkulatorische AfA)</summary>
+            <p style="margin:6px 0 12px; font-size:12.5px; color:var(--text-muted);">
+              Beachte Anlage 3 (<strong>6/12 pro rata temporis</strong>) und Anlage 6 (<strong>1 € Erinnerungswert</strong> → 0 € bilanzielle AfA, aber 3.000 € kalkulatorische Zusatzkosten für Modul 6!). WBK muss immer ≥ AK sein.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Anlagegut</th>
+                    <th class="num">Hist. AK</th>
+                    <th class="num">ND (Bil.)</th>
+                    <th class="num">Monate</th>
+                    <th class="num">Bilanz-AfA</th>
+                    <th class="num">WBK (≥ AK)</th>
+                    <th class="num">ND (KLR)</th>
+                    <th class="num">Kalk. AfA</th>
+                    <th>KLR-Art</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${afa.rows.map((r, idx) => `
+                    <tr>
+                      <td><strong>${escHtml(r.name)}</strong></td>
+                      <td class="num num-mono">${fmtEur(r.ak)}</td>
+                      <td class="num num-mono">${r.fullDep ? 'abgeschr.' : r.ndBilanz + ' J.'}</td>
+                      <td class="num num-mono">${r.months}/12</td>
+                      <td class="num num-mono" style="font-weight:700; color:var(--primary);">${fmtEur(r.bilanzAfa)}</td>
+                      <td class="num">
+                        <input type="number" class="form-control num-mono" style="min-height:30px; padding:3px 6px; width:108px; text-align:right; ${r.wbkInvalid ? 'border-color:var(--danger);' : ''}"
+                          data-afa-idx="${idx}" data-afa-field="wbk" value="${r.wbk}" />
+                      </td>
+                      <td class="num">
+                        <input type="number" min="1" max="60" class="form-control num-mono" style="min-height:30px; padding:3px 6px; width:64px; text-align:right;"
+                          data-afa-idx="${idx}" data-afa-field="ndKalk" value="${r.ndKalk}" />
+                      </td>
+                      <td class="num num-mono" style="font-weight:700; color:var(--success-text);">${fmtEur(r.kalkAfa)}</td>
+                      <td><span class="badge ${r.fullDep ? 'badge-warning' : 'badge-primary'}">${escHtml(r.klrType)}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+                <tfoot>
+                  <tr style="background:var(--surface-muted); font-weight:700;">
+                    <td>Summe Anlagenspiegel</td>
+                    <td class="num num-mono">${fmtEur(afa.sumAk)}</td>
+                    <td colspan="2"></td>
+                    <td class="num num-mono" style="color:var(--primary);">${fmtEur(afa.sumBilanz)}</td>
+                    <td class="num num-mono">${fmtEur(afa.sumWbk)}</td>
+                    <td></td>
+                    <td class="num num-mono" style="color:var(--success-text);">${fmtEur(afa.sumKalk)}</td>
+                    <td class="num-mono">Δ ${afa.diffKalkBilanz >= 0 ? '+' : ''}${fmtEur(afa.diffKalkBilanz)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            ${afa.invalidCount > 0 ? `<div class="info-box info-danger">⚠️ Validierung: Mindestens ein Wiederbeschaffungswert (WBK) liegt unter den historischen Anschaffungskosten (AK)!</div>` : ''}
+          </details>
+        `;
+      } else if (et === 'C') {
+        el.innerHTML = `
+          <details class="card" style="padding:14px 18px;" open>
+            <summary style="cursor:pointer; font-weight:700; font-size:14.5px;">🧭 4-Felder-Matrix: Zeitliche Abgrenzung (Transitorisch vs. Antizipativ)</summary>
+            <div class="rap-matrix" style="margin-top:12px; margin-bottom:0;">
+              <div class="rap-cell">
+                <strong>1. ARAP (Transitorisch · Aktiv)</strong><br/>
+                Zahlung <em>altes Jahr</em> → Aufwand <em>neues Jahr</em> (z. B. vorausbezahlte Jahresversicherung, Disagio).<br/>
+                Buchung 31.12.: <code>ARAP an Aufwand</code>
+              </div>
+              <div class="rap-cell">
+                <strong>2. PRAP (Transitorisch · Passiv)</strong><br/>
+                Zahlung <em>altes Jahr</em> → Ertrag <em>neues Jahr</em> (z. B. im Dez. erhaltene Miete für Q1 Folgejahr).<br/>
+                Buchung 31.12.: <code>Ertrag an PRAP</code>
+              </div>
+              <div class="rap-cell">
+                <strong>3. Sonstige Forderungen (Antizipativ · Aktiv)</strong><br/>
+                Ertrag <em>altes Jahr</em> → Zahlung <em>neues Jahr</em> (z. B. Zinsgutschrift erst am 02.01.).<br/>
+                Buchung 31.12.: <code>Sonst. Ford. an Ertrag</code>
+              </div>
+              <div class="rap-cell">
+                <strong>4. Sonstige Verbindlichkeiten (Antizipativ · Passiv)</strong><br/>
+                Aufwand <em>altes Jahr</em> → Zahlung <em>neues Jahr</em>, Höhe &amp; Fälligkeit <strong>exakt bekannt</strong> (z. B. Dez.-Stromrechnung).<br/>
+                Buchung 31.12.: <code>Aufwand (+ VSt) an Sonst. Verb.</code>
+              </div>
+            </div>
+          </details>
+        `;
+      } else if (et === 'D') {
+        const fc = app.fordCalc;
+        const netDoubt = (Number(fc.grossDoubtful) || 0) / 1.19;
+        const ewbAmt = netDoubt * ((Number(fc.ewbRate) || 0) / 100);
+        const netGood = (Number(fc.grossGood) || 0) / 1.19;
+        const pwbTarget = netGood * ((Number(fc.pwbRate) || 0) / 100);
+        const pwbDiff = pwbTarget - (Number(fc.pwbOld) || 0);
+
+        el.innerHTML = `
+          <details class="card" style="padding:14px 18px;" open>
+            <summary style="cursor:pointer; font-weight:700; font-size:14.5px;">⚖️ Forderungs-, EWB- &amp; PWB-Rechner (Brutto → Netto-Regel!)</summary>
+            <p style="margin:6px 0 10px; font-size:12.5px; color:var(--text-muted);">
+              Goldene Klausurregel: Umbuchung auf Zweifelhafte = <strong>BRUTTO</strong> · Berechnung von EWB &amp; PWB = immer <strong>NETTO (/ 1,19)</strong> · USt-Korrektur erst bei <strong>endgültigem Ausfall</strong>!
+            </p>
+            <div class="tool-grid">
+              <div><label style="font-size:11.5px; color:var(--text-muted);">Zweifelhafte Brutto (€)</label><input type="number" step="0.01" class="form-control num-mono" data-fcalc="grossDoubtful" value="${fc.grossDoubtful}" /></div>
+              <div><label style="font-size:11.5px; color:var(--text-muted);">Ausfall-Satz EWB (%)</label><input type="number" step="1" class="form-control num-mono" data-fcalc="ewbRate" value="${fc.ewbRate}" /></div>
+              <div><label style="font-size:11.5px; color:var(--text-muted);">Einwandfreie Brutto (€)</label><input type="number" step="0.01" class="form-control num-mono" data-fcalc="grossGood" value="${fc.grossGood}" /></div>
+              <div><label style="font-size:11.5px; color:var(--text-muted);">PWB-Satz (%)</label><input type="number" step="0.5" class="form-control num-mono" data-fcalc="pwbRate" value="${fc.pwbRate}" /></div>
+              <div><label style="font-size:11.5px; color:var(--text-muted);">Altbestand PWB (€)</label><input type="number" step="0.01" class="form-control num-mono" data-fcalc="pwbOld" value="${fc.pwbOld}" /></div>
+            </div>
+            <div class="info-box info-primary" style="display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between;">
+              <span>Zweif. Netto: <strong class="num-mono">${fmtEur(netDoubt)}</strong> → EWB: <strong class="num-mono">${fmtEur(ewbAmt)}</strong></span>
+              <span>Einw. Netto: <strong class="num-mono">${fmtEur(netGood)}</strong> → Ziel-PWB: <strong class="num-mono">${fmtEur(pwbTarget)}</strong></span>
+              <span>PWB-Anpassung: <strong class="num-mono">${pwbDiff >= 0 ? 'Erhöhung +' + fmtEur(pwbDiff) : 'Herabsetzung ' + fmtEur(pwbDiff)}</strong></span>
+            </div>
+          </details>
+        `;
+      } else if (et === 'E') {
+        el.innerHTML = `
+          <details class="card" style="padding:14px 18px;">
+            <summary style="cursor:pointer; font-weight:700; font-size:14.5px;">🛡️ Merkhilfe: Rückstellungen (§ 249 HGB) vs. Fremdwährung (§ 256a HGB)</summary>
+            <div class="rap-matrix" style="margin-top:10px; margin-bottom:0;">
+              <div class="rap-cell">
+                <strong>Rückstellungs-Pflicht vs. Verbot</strong><br/>
+                • Ungewisse Verbindlichkeiten (Prozess, Garantie, GewSt) → <strong>Pflicht</strong><br/>
+                • Unterlassene Instandhaltung (Nachholung Monat 1–3) → <strong>Pflicht</strong><br/>
+                • Unterlassene Instandhaltung (Nachholung ab Monat 4) → <strong>Verbot!</strong>
+              </div>
+              <div class="rap-cell">
+                <strong>Fremdwährung am 31.12. (§ 256a HGB)</strong><br/>
+                • Verbindlichkeit steigt (Euro fällt) → <strong>Aufwand buchen!</strong> (Höchstwertprinzip)<br/>
+                • Verbindlichkeit sinkt (Euro steigt): bei Restlaufzeit &gt; 1 J. <strong>Verbot</strong> (Realisationsprinzip), bei ≤ 1 J. Gewinn erfassbar.
+              </div>
+            </div>
+          </details>
+        `;
+      } else {
+        el.innerHTML = '';
+      }
+    }
+
+    function buildAccountOptionsHtml(selectedKey) {
+      const groups = {};
+      ACCOUNT_DEFS.forEach(a => {
+        if (!groups[a.group]) groups[a.group] = [];
+        groups[a.group].push(a);
+      });
+      let html = `<option value="">— Konto wählen —</option>`;
+      Object.keys(groups).forEach(g => {
+        html += `<optgroup label="${escHtml(g)}">`;
+        groups[g].forEach(a => {
+          const sel = a.key === selectedKey ? 'selected' : '';
+          html += `<option value="${a.key}" ${sel}>${escHtml(getAccLabel(a.key, true))}</option>`;
+        });
+        html += `</optgroup>`;
+      });
+      return html;
+    }
+
+    function renderCaseArea() {
+      const el = document.getElementById('sec-case');
+
+      // Etappe F: Abschluss & Übergabe an Modul 4
+      if (app.activeEtappe === 'F') {
+        const ledger = computeLiveLedger();
+        const afa = computeAfaSummary();
+        const rows = Object.values(ledger).filter(e => e.sumSoll > 0 || e.sumHaben > 0);
+        const solved = getSolvedCount();
+
+        el.innerHTML = `
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">🏁 Abschluss-Check &amp; bereinigte SuSa zum 31.12.${app.fiscalYear}</h2>
+                <p class="card-sub">Prüfe deine aktualisierten T-Konten-Salden nach Bewertung und übergib die Daten direkt an Modul 4 (GuV &amp; SBK) und Modul 6 (KLR-AfA).</p>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                ${solved < CASES.length ? `<button type="button" class="btn btn-secondary btn-sm" data-action="solve-all-express">⚡ Alle restlichen Fälle vorbefüllen (Express)</button>` : ''}
+                <button type="button" class="btn btn-success" data-action="export-m4">💾 Bewertung abschließen &amp; an Modul 4 übergeben</button>
+              </div>
+            </div>
+
+            <div class="info-box ${app.exportedToM4 ? 'info-success' : 'info-primary'}" style="margin-top:0; margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <strong>Status:</strong> ${solved} von ${CASES.length} Bewertungsfällen gelöst · Bilanzielle AfA: <strong class="num-mono">${fmtEur(afa.sumBilanz)}</strong> · Kalkulatorische AfA (für KLR): <strong class="num-mono">${fmtEur(afa.sumKalk)}</strong>
+                ${app.exportedToM4 ? '<br/>✅ Daten erfolgreich in <code>vcorp_sim_state_v2</code> gespeichert!' : ''}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a href="index.html" class="btn btn-secondary btn-sm">← Zurück zum Cockpit</a>
+                <a href="modul4.html" class="btn btn-primary btn-sm">Weiter zu Modul 4 (GuV &amp; SBK) →</a>
+              </div>
+            </div>
+
+            <h3 style="margin:0 0 10px; font-size:15px;">📊 Bereinigte Summen- und Saldenliste (SuSa nach Bewertung)</h3>
+            <div class="table-wrap" style="max-height:460px; overflow-y:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Konto</th>
+                    <th>Bezeichnung</th>
+                    <th>Art</th>
+                    <th class="num">Summe Soll</th>
+                    <th class="num">Summe Haben</th>
+                    <th class="num">Saldo Soll</th>
+                    <th class="num">Saldo Haben</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(e => `
+                    <tr>
+                      <td class="num-mono"><span class="acc-nr">${e.nr}</span></td>
+                      <td>${escHtml(e.acc.name)}</td>
+                      <td><span class="badge">${escHtml(e.acc.type)}</span></td>
+                      <td class="num num-mono">${fmtEur(e.sumSoll)}</td>
+                      <td class="num num-mono">${fmtEur(e.sumHaben)}</td>
+                      <td class="num num-mono" style="color:var(--primary); font-weight:700;">${e.saldo > 0 ? fmtEur(e.saldo) : '—'}</td>
+                      <td class="num num-mono" style="color:var(--success-text); font-weight:700;">${e.saldo < 0 ? fmtEur(Math.abs(e.saldo)) : '—'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const etInfo = ETAPPEN.find(x => x.id === app.activeEtappe) || ETAPPEN[0];
+      const etCases = getCasesByEtappe(app.activeEtappe);
+      let c = getCaseById(app.activeCaseId);
+      if (c.etappe !== app.activeEtappe && etCases.length) {
+        c = etCases[0];
+        app.activeCaseId = c.id;
+      }
+
+      const isSolved = !!app.solvedIds[c.id];
+      const sumSoll = app.sollRows.reduce((s, r) => s + (isNaN(parseDE(r.amount)) ? 0 : parseDE(r.amount)), 0);
+      const sumHaben = app.habenRows.reduce((s, r) => s + (isNaN(parseDE(r.amount)) ? 0 : parseDE(r.amount)), 0);
+      const diff = Math.round((sumSoll - sumHaben) * 100) / 100;
+      const isBalanced = !app.noBookingChecked && sumSoll > 0 && Math.abs(diff) <= 0.01;
+
+      el.innerHTML = `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">${etInfo.icon} ${escHtml(etInfo.short)}: ${escHtml(etInfo.title)}</h2>
+              <p class="card-sub">${escHtml(etInfo.desc)}</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-xs" data-action="solve-etappe-express" data-etappe="${etInfo.id}">
+              ⚡ Etappe vorbefüllen
+            </button>
+          </div>
+
+          <!-- Fall-Auswahl -->
+          <div class="case-chips">
+            ${etCases.map(item => `
+              <button type="button" class="case-chip ${item.id === c.id ? 'active' : ''} ${app.solvedIds[item.id] ? 'solved' : ''}" data-action="select-case" data-case-id="${item.id}">
+                <span>${app.solvedIds[item.id] ? '✓' : '•'}</span>
+                <span class="num-mono">${item.id}</span>
+                <span>${escHtml(item.tag)}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Aufgabenstellung -->
+          <div class="case-prompt-box">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="badge badge-primary num-mono">${c.id}</span>
+                <span class="badge">${escHtml(c.tag)}</span>
+                ${isSolved ? '<span class="badge badge-success">✓ Gelöst &amp; auf T-Konten gebucht</span>' : ''}
+              </div>
+              <span style="font-size:12px; color:var(--text-muted);">31.12.${app.fiscalYear}</span>
+            </div>
+            <h3 style="margin:8px 0 0; font-size:16px;">${escHtml(c.title)}</h3>
+            <p class="case-prompt-text">${escHtml(c.text)}</p>
+          </div>
+
+          <!-- Keine-Buchung-Option (für HGB-Verbots-Fangfragen) -->
+          <label class="nobook-bar ${app.noBookingChecked ? 'checked' : ''}">
+            <input type="checkbox" ${app.noBookingChecked ? 'checked' : ''} data-action="toggle-nobook" />
+            <span>🚫 Keine Buchung erforderlich (Anschaffungskosten-, Realisations- oder Passivierungsverbot nach HGB)</span>
+          </label>
+
+          <!-- Dynamische Soll/Haben-Buchungsmatrix -->
+          <div class="matrix-grid" style="${app.noBookingChecked ? 'opacity:0.45; pointer-events:none;' : ''}">
+            <div class="matrix-side soll">
+              <div class="matrix-side-head">
+                <span style="color:var(--primary);">SOLL-Konten</span>
+                <button type="button" class="btn btn-soft btn-xs" data-action="add-row" data-side="soll">+ Soll-Konto</button>
+              </div>
+              ${app.sollRows.map((r, i) => `
+                <div class="matrix-row">
+                  <select class="form-control" data-row-side="soll" data-row-idx="${i}" data-row-field="key">
+                    ${buildAccountOptionsHtml(r.key)}
+                  </select>
+                  <input type="text" inputmode="decimal" class="form-control num-mono" placeholder="Betrag €" value="${escHtml(r.amount)}"
+                    data-row-side="soll" data-row-idx="${i}" data-row-field="amount" />
+                  <button type="button" class="btn btn-secondary btn-xs" style="min-height:36px; padding:0;" title="Zeile entfernen"
+                    ${app.sollRows.length <= 1 ? 'disabled' : ''} data-action="remove-row" data-side="soll" data-idx="${i}">✕</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="matrix-side haben">
+              <div class="matrix-side-head">
+                <span style="color:var(--success-text);">an HABEN-Konten</span>
+                <button type="button" class="btn btn-soft btn-xs" data-action="add-row" data-side="haben">+ Haben-Konto</button>
+              </div>
+              ${app.habenRows.map((r, i) => `
+                <div class="matrix-row">
+                  <select class="form-control" data-row-side="haben" data-row-idx="${i}" data-row-field="key">
+                    ${buildAccountOptionsHtml(r.key)}
+                  </select>
+                  <input type="text" inputmode="decimal" class="form-control num-mono" placeholder="Betrag €" value="${escHtml(r.amount)}"
+                    data-row-side="haben" data-row-idx="${i}" data-row-field="amount" />
+                  <button type="button" class="btn btn-secondary btn-xs" style="min-height:36px; padding:0;" title="Zeile entfernen"
+                    ${app.habenRows.length <= 1 ? 'disabled' : ''} data-action="remove-row" data-side="haben" data-idx="${i}">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Soll-Haben-Waage -->
+          <div class="balance-bar ${app.noBookingChecked ? '' : (isBalanced ? 'ok' : (sumSoll > 0 || sumHaben > 0 ? 'diff' : ''))}">
+            <span>Summe Soll: <strong class="num-mono">${fmtEur(sumSoll)}</strong></span>
+            <span>Summe Haben: <strong class="num-mono">${fmtEur(sumHaben)}</strong></span>
+            <span>${app.noBookingChecked
+              ? '🚫 Als „Keine Buchung“ markiert'
+              : (isBalanced ? '✓ Waage ausgeglichen (Soll = Haben)' : `Differenz: ${fmtEur(Math.abs(diff))}`)}</span>
+          </div>
+
+          <!-- Aktionsleiste -->
+          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="btn btn-primary" data-action="check-case">✓ Buchung prüfen &amp; buchen</button>
+              <button type="button" class="btn btn-secondary" data-action="toggle-solution">👁️ ${app.showSolution ? 'Musterlösung ausblenden' : 'Musterlösung'}</button>
+              <button type="button" class="btn btn-warning-soft" data-action="toggle-explain">💡 ${app.showExplain ? 'Erklärung ausblenden' : 'Erklärung &amp; Falle'}</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" data-action="prev-case">← Vorheriger</button>
+              <button type="button" class="btn btn-success btn-sm" data-action="next-case">Nächster Fall →</button>
+            </div>
+          </div>
+
+          <!-- Feedback -->
+          ${app.feedback ? `
+            <div class="info-box ${app.feedback.ok ? 'info-success' : 'info-danger'}">
+              ${app.feedback.msg}
+            </div>
+          ` : ''}
+
+          <!-- Musterlösung -->
+          ${app.showSolution ? `
+            <div class="info-box info-primary">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                <strong>✅ Musterlösung (${app.skrLabel}):</strong>
+                <button type="button" class="btn btn-soft btn-xs" data-action="apply-solution">↘ In Buchungsmatrix übernehmen</button>
+              </div>
+              ${c.noBooking
+                ? `<div><strong>🚫 Keine Buchung erforderlich!</strong> (Checkbox aktivieren)</div>`
+                : `
+                  <div style="display:grid; grid-template-columns:1fr; gap:6px; font-size:13px;">
+                    <div><strong>Soll:</strong> ${c.soll.map(x => `<span class="acc-nr">${getAccNr(x.key)}</span> ${escHtml(getAcc(x.key).name)} (<span class="num-mono">${fmtEur(x.amount)}</span>)`).join(' &nbsp;+&nbsp; ')}</div>
+                    <div><strong>an Haben:</strong> ${c.haben.map(x => `<span class="acc-nr">${getAccNr(x.key)}</span> ${escHtml(getAcc(x.key).name)} (<span class="num-mono">${fmtEur(x.amount)}</span>)`).join(' &nbsp;+&nbsp; ')}</div>
+                  </div>
+                `
+              }
+            </div>
+          ` : ''}
+
+          <!-- 3-teilige Erklärung -->
+          ${app.showExplain ? `
+            <div class="explain-grid">
+              <div class="explain-card">
+                <h4>🧮 1. Rechenweg</h4>
+                <div style="white-space:pre-line;">${escHtml(c.calc)}</div>
+              </div>
+              <div class="explain-card">
+                <h4>⚖️ 2. HGB-Regel &amp; Buchungslogik</h4>
+                <div>${escHtml(c.logic)}</div>
+              </div>
+              <div class="explain-card trap">
+                <h4>⚠️ 3. Typische Prüfungsfalle</h4>
+                <div>${escHtml(c.trap)}</div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. DRAWER RENDERING (SKR-PLAN, LIVE-T-KONTEN MIT ?-BUTTONS, RECHNER)
+    // =========================================================================
+    function renderDrawer() {
+      const body = document.getElementById('drawer-body');
+      ['skr', 'tkonten', 'calc'].forEach(t => {
+        const b = document.getElementById('dtab-' + t);
+        if (b) {
+          b.className = 'btn btn-xs ' + (app.drawerTab === t ? 'btn-primary' : 'btn-secondary');
+        }
+      });
+
+      if (app.drawerTab === 'skr') {
+        const q = app.skrFilter.trim().toLowerCase();
+        const filtered = ACCOUNT_DEFS.filter(a => {
+          const nr = (a.nrs[app.skr] || a.nrs.SKR70).toLowerCase();
+          return !q || nr.includes(q) || a.name.toLowerCase().includes(q) || a.type.toLowerCase().includes(q) || a.help.toLowerCase().includes(q);
+        });
+        body.innerHTML = `
+          <div style="margin-bottom:10px;">
+            <input id="inp-skr-search" type="text" class="form-control" placeholder="SKR-Nummer, Kontoname oder Stichwort suchen..." value="${escHtml(app.skrFilter)}" />
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Kontenrahmen: <strong>${escHtml(app.skrLabel)}</strong> · ${filtered.length} Konten</div>
+          ${filtered.map(a => {
+            const nr = a.nrs[app.skr] || a.nrs.SKR70;
+            return `
+              <div style="padding:9px 10px; border:1px solid var(--border); border-radius:9px; background:var(--surface-elevated); margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                  <strong><span class="acc-nr">${nr}</span> ${escHtml(a.name)}</strong>
+                  <span class="badge">${escHtml(a.type)}</span>
+                </div>
+                <div style="font-size:12px; color:var(--text-secondary);">${escHtml(a.help)}</div>
+              </div>
+            `;
+          }).join('')}
+        `;
+      } else if (app.drawerTab === 'tkonten') {
+        const ledger = computeLiveLedger();
+        const q = app.tkFilter.trim().toLowerCase();
+        const list = Object.values(ledger).filter(e =>
+          (e.sumSoll > 0 || e.sumHaben > 0) &&
+          (!q || e.nr.toLowerCase().includes(q) || e.acc.name.toLowerCase().includes(q) || e.acc.type.toLowerCase().includes(q))
+        );
+        body.innerHTML = `
+          <div style="margin-bottom:10px;">
+            <input id="inp-tk-search" type="text" class="form-control" placeholder="T-Konto filtern (z. B. EWB, ARAP, 6220)..." value="${escHtml(app.tkFilter)}" />
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+            Tippe auf <strong>?</strong> hinter einem Konto für die Kurz-Erklärung. Alle gelösten Bewertungsfälle werden live eingebucht.
+          </div>
+          ${list.map(e => {
+            const helpOpen = !!app.openHelpKeys[e.acc.key];
+            return `
+              <div class="tkonto-card">
+                <div class="tkonto-head">
+                  <span><span class="acc-nr">${e.nr}</span> ${escHtml(e.acc.name)}</span>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="badge">${escHtml(e.acc.type)}</span>
+                    <button type="button" class="tkonto-q-btn" data-action="toggle-tk-help" data-key="${e.acc.key}" title="Konto-Erklärung anzeigen">?</button>
+                  </div>
+                </div>
+                ${helpOpen ? `<div class="tkonto-help-box"><strong>${escHtml(e.acc.type)}konto:</strong> ${escHtml(e.acc.help)}</div>` : ''}
+                <div class="tkonto-body">
+                  <div class="tkonto-col">
+                    <div style="font-size:10.5px; color:var(--primary); font-weight:700; margin-bottom:3px;">Soll</div>
+                    ${e.soll.map(x => `<div class="tkonto-line"><span>${escHtml(x.label)}</span><span class="num-mono">${fmtEur(x.amount)}</span></div>`).join('') || '<span style="color:var(--text-muted);">—</span>'}
+                  </div>
+                  <div class="tkonto-col">
+                    <div style="font-size:10.5px; color:var(--success-text); font-weight:700; margin-bottom:3px;">Haben</div>
+                    ${e.haben.map(x => `<div class="tkonto-line"><span>${escHtml(x.label)}</span><span class="num-mono">${fmtEur(x.amount)}</span></div>`).join('') || '<span style="color:var(--text-muted);">—</span>'}
+                  </div>
+                </div>
+                <div class="tkonto-foot">
+                  <span>Aktueller Saldo:</span>
+                  <span class="num-mono" style="color:${e.saldo >= 0 ? 'var(--primary)' : 'var(--success-text)'};">
+                    ${e.saldo >= 0 ? 'Soll ' + fmtEur(e.saldo) : 'Haben ' + fmtEur(Math.abs(e.saldo))}
+                  </span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="tool-box">
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Prüfungs-Mini-Rechner (inkl. USt- &amp; Zeitanteil-Tasten)</div>
+            <input id="inp-calc-expr" type="text" class="form-control num-mono" style="font-size:17px; font-weight:700; text-align:right; margin-bottom:6px;"
+              value="${escHtml(app.calcExpr)}" placeholder="z. B. 14280 / 1.19 * 0.6" />
+            <div style="text-align:right; font-size:20px; font-weight:800; color:var(--success-text);" class="num-mono">= ${escHtml(app.calcResult)}</div>
+
+            <div class="calc-grid">
+              <button type="button" class="calc-btn" data-action="calc-op" data-val="/1.19">÷ 1,19</button>
+              <button type="button" class="calc-btn" data-action="calc-op" data-val="*0.19">× 19 %</button>
+              <button type="button" class="calc-btn" data-action="calc-op" data-val="/1.07">÷ 1,07</button>
+              <button type="button" class="calc-btn" data-action="calc-op" data-val="*0.02">× 2 %</button>
+
+              <button type="button" class="calc-btn" data-action="calc-op" data-val="*9/12">× 9/12</button>
+              <button type="button" class="calc-btn" data-action="calc-op" data-val="*6/12">× 6/12</button>
+              <button type="button" class="calc-btn" data-action="calc-op" data-val="*4/12">× 4/12</button>
+              <button type="button" class="calc-btn" data-action="calc-op" data-val="*0.6">× 60 %</button>
+
+              <button type="button" class="calc-btn" data-action="calc-clear">C</button>
+              <button type="button" class="calc-btn" data-action="calc-op" data-val="+">+</button>
+              <button type="button" class="calc-btn" data-action="calc-op" data-val="-">−</button>
+              <button type="button" class="calc-btn" style="background:var(--primary); color:#fff;" data-action="calc-eval">=</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderTop();
+      renderTabs();
+      renderWorkbench();
+      renderCaseArea();
+      if (app.drawerOpen) renderDrawer();
+    }
+
+    // =========================================================================
+    // 8. PRÜFLOGIK FÜR BUCHUNGSSÄTZE
+    // =========================================================================
+    function aggregateSides(rows) {
+      const map = {};
+      for (const r of rows) {
+        if (!r.key) continue;
+        const val = parseDE(r.amount);
+        if (isNaN(val) || val <= 0) return null;
+        map[r.key] = Math.round(((map[r.key] || 0) + val) * 100) / 100;
+      }
+      return map;
+    }
+
+    function mapsEqual(a, b) {
+      const ka = Object.keys(a);
+      const kb = Object.keys(b);
+      if (ka.length !== kb.length) return false;
+      return ka.every(k => b[k] !== undefined && Math.abs(a[k] - b[k]) <= 0.02);
+    }
+
+    function checkCurrentCase() {
+      const c = getCaseById(app.activeCaseId);
+
+      // Fall: Keine Buchung erforderlich
+      if (c.noBooking) {
+        if (app.noBookingChecked) {
+          app.solvedIds[c.id] = true;
+          app.feedback = { ok: true, msg: `✓ Volltreffer! HGB-Falle erkannt – für ${c.id} darf tatsächlich keine Buchung vorgenommen werden.` };
+          showToast(`${c.id} korrekt als Fangfrage erkannt!`, 'success');
+          saveProgressQuiet();
+        } else {
+          app.mistakes++;
+          app.feedback = { ok: false, msg: `✗ Achtung, Prüfungsfalle! Prüfe genau die HGB-Bilanzierungsregeln (Anschaffungskosten-, Realisations- oder Passivierungsverbot) oder nutze „💡 Erklärung & Falle“.` };
+        }
+        renderAll();
+        return;
+      }
+
+      if (app.noBookingChecked) {
+        app.mistakes++;
+        app.feedback = { ok: false, msg: `✗ Hier liegt eine echte Buchungspflicht zum 31.12. vor! Nimm den Haken bei „Keine Buchung“ wieder raus.` };
+        renderAll();
+        return;
+      }
+
+      const userSoll = aggregateSides(app.sollRows);
+      const userHaben = aggregateSides(app.habenRows);
+      if (!userSoll || !userHaben || !Object.keys(userSoll).length || !Object.keys(userHaben).length) {
+        app.feedback = { ok: false, msg: `Bitte wähle mindestens ein Soll- und ein Haben-Konto mit gültigem Betrag (> 0 €) aus.` };
+        renderAll();
+        return;
+      }
+
+      const expSoll = {};
+      c.soll.forEach(x => { expSoll[x.key] = Math.round(((expSoll[x.key] || 0) + x.amount) * 100) / 100; });
+      const expHaben = {};
+      c.haben.forEach(x => { expHaben[x.key] = Math.round(((expHaben[x.key] || 0) + x.amount) * 100) / 100; });
+
+      const sollOk = mapsEqual(userSoll, expSoll);
+      const habenOk = mapsEqual(userHaben, expHaben);
+
+      if (sollOk && habenOk) {
+        app.solvedIds[c.id] = true;
+        app.feedback = { ok: true, msg: `✓ Perfekt! ${c.id} ist fachlich & rechnerisch komplett richtig und wurde live auf deine T-Konten gebucht.` };
+        showToast(`Gebucht: ${c.id}`, 'success');
+        saveProgressQuiet();
+      } else {
+        app.mistakes++;
+        let hint = '';
+        if (!sollOk && habenOk) hint = 'Deine Haben-Seite stimmt bereits – prüfe Konto oder Betrag im SOLL.';
+        else if (sollOk && !habenOk) hint = 'Deine Soll-Seite stimmt bereits – prüfe Konto oder Betrag im HABEN.';
+        else hint = 'Prüfe Kontenwahl (inkl. Brutto vs. Netto / Anzahl Zeilen) und Beträge auf beiden Seiten.';
+        app.feedback = { ok: false, msg: `✗ Noch nicht ganz richtig. ${hint}` };
+      }
+      renderAll();
+    }
+
+    function resetMatrixForCase(caseId) {
+      app.activeCaseId = caseId;
+      const c = getCaseById(caseId);
+      app.activeEtappe = c.etappe;
+      app.feedback = null;
+      app.showSolution = false;
+      app.showExplain = false;
+
+      if (app.solvedIds[c.id]) {
+        app.noBookingChecked = !!c.noBooking;
+        app.sollRows = c.soll.length ? c.soll.map(x => ({ key: x.key, amount: String(x.amount).replace('.', ',') })) : [{ key: '', amount: '' }];
+        app.habenRows = c.haben.length ? c.haben.map(x => ({ key: x.key, amount: String(x.amount).replace('.', ',') })) : [{ key: '', amount: '' }];
+      } else {
+        app.noBookingChecked = false;
+        app.sollRows = [{ key: '', amount: '' }];
+        app.habenRows = [{ key: '', amount: '' }];
+      }
+    }
+
+    function evalCalcExpression() {
+      try {
+        const cleaned = String(app.calcExpr || '').replace(/,/g, '.').replace(/[^0-9+\-*/().\s]/g, '');
+        if (!cleaned.trim()) { app.calcResult = '0'; return; }
+        const val = Function('"use strict"; return (' + cleaned + ')')();
+        if (typeof val === 'number' && isFinite(val)) {
+          app.calcResult = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
+        } else {
+          app.calcResult = 'Fehler';
+        }
+      } catch (e) {
+        app.calcResult = 'Fehler';
+      }
+    }
+
+    // =========================================================================
+    // 9. EVENT-DELEGATION (100 % ANDROID- & TOUCH-SICHER)
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-action]');
+      if (!t) return;
+      const act = t.getAttribute('data-action');
+
+      if (act === 'toggle-theme') {
+        app.theme = app.theme === 'dark' ? 'light' : 'dark';
+        saveProgressQuiet();
+        renderHeader();
+      } else if (act === 'open-drawer') {
+        app.drawerTab = t.getAttribute('data-tab') || 'skr';
+        app.drawerOpen = true;
+        document.getElementById('ref-drawer').classList.add('open');
+        document.getElementById('drawer-backdrop').classList.add('open');
+        renderDrawer();
+      } else if (act === 'close-drawer') {
+        app.drawerOpen = false;
+        document.getElementById('ref-drawer').classList.remove('open');
+        document.getElementById('drawer-backdrop').classList.remove('open');
+      } else if (act === 'switch-drawer-tab') {
+        app.drawerTab = t.getAttribute('data-tab') || 'skr';
+        renderDrawer();
+      } else if (act === 'select-etappe') {
+        const et = t.getAttribute('data-etappe');
+        app.activeEtappe = et;
+        const list = getCasesByEtappe(et);
+        if (list.length) {
+          const firstOpen = list.find(x => !app.solvedIds[x.id]) || list[0];
+          resetMatrixForCase(firstOpen.id);
+        }
+        renderAll();
+      } else if (act === 'select-case') {
+        resetMatrixForCase(t.getAttribute('data-case-id'));
+        renderAll();
+      } else if (act === 'add-row') {
+        const side = t.getAttribute('data-side');
+        if (side === 'soll') app.sollRows.push({ key: '', amount: '' });
+        else app.habenRows.push({ key: '', amount: '' });
+        renderCaseArea();
+      } else if (act === 'remove-row') {
+        const side = t.getAttribute('data-side');
+        const idx = parseInt(t.getAttribute('data-idx'), 10);
+        if (side === 'soll' && app.sollRows.length > 1) app.sollRows.splice(idx, 1);
+        if (side === 'haben' && app.habenRows.length > 1) app.habenRows.splice(idx, 1);
+        renderCaseArea();
+      } else if (act === 'check-case') {
+        checkCurrentCase();
+      } else if (act === 'toggle-solution') {
+        app.showSolution = !app.showSolution;
+        renderCaseArea();
+      } else if (act === 'toggle-explain') {
+        app.showExplain = !app.showExplain;
+        renderCaseArea();
+      } else if (act === 'apply-solution') {
+        const c = getCaseById(app.activeCaseId);
+        app.noBookingChecked = !!c.noBooking;
+        app.sollRows = c.soll.length ? c.soll.map(x => ({ key: x.key, amount: String(x.amount).replace('.', ',') })) : [{ key: '', amount: '' }];
+        app.habenRows = c.haben.length ? c.haben.map(x => ({ key: x.key, amount: String(x.amount).replace('.', ',') })) : [{ key: '', amount: '' }];
+        renderCaseArea();
+      } else if (act === 'prev-case' || act === 'next-case') {
+        const idx = CASES.findIndex(x => x.id === app.activeCaseId);
+        if (act === 'next-case') {
+          if (idx >= 0 && idx < CASES.length - 1) resetMatrixForCase(CASES[idx + 1].id);
+          else app.activeEtappe = 'F';
+        } else {
+          if (idx > 0) resetMatrixForCase(CASES[idx - 1].id);
+        }
+        renderAll();
+      } else if (act === 'solve-etappe-express') {
+        const et = t.getAttribute('data-etappe');
+        getCasesByEtappe(et).forEach(c => { app.solvedIds[c.id] = true; });
+        saveProgressQuiet();
+        resetMatrixForCase(app.activeCaseId);
+        showToast(`Etappe ${et} vollständig mit Musterlösungen vorgebucht!`, 'success');
+        renderAll();
+      } else if (act === 'solve-all-express') {
+        CASES.forEach(c => { app.solvedIds[c.id] = true; });
+        saveProgressQuiet();
+        showToast('Alle 24 Bewertungsfälle vorbefüllt!', 'success');
+        renderAll();
+      } else if (act === 'export-m4') {
+        exportToModul4();
+      } else if (act === 'toggle-tk-help') {
+        const key = t.getAttribute('data-key');
+        app.openHelpKeys[key] = !app.openHelpKeys[key];
+        renderDrawer();
+      } else if (act === 'calc-op') {
+        app.calcExpr = String(app.calcExpr || '') + (t.getAttribute('data-val') || '');
+        evalCalcExpression();
+        renderDrawer();
+      } else if (act === 'calc-clear') {
+        app.calcExpr = '';
+        app.calcResult = '0';
+        renderDrawer();
+      } else if (act === 'calc-eval') {
+        evalCalcExpression();
+        renderDrawer();
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      const el = e.target;
+      if (!el) return;
+      if (el.getAttribute('data-action') === 'toggle-drill') {
+        app.skrDrill = el.checked;
+        renderCaseArea();
+      } else if (el.getAttribute('data-action') === 'toggle-nobook') {
+        app.noBookingChecked = el.checked;
+        renderCaseArea();
+      } else if (el.hasAttribute('data-row-side')) {
+        const side = el.getAttribute('data-row-side');
+        const idx = parseInt(el.getAttribute('data-row-idx'), 10);
+        const field = el.getAttribute('data-row-field');
+        const arr = side === 'soll' ? app.sollRows : app.habenRows;
+        if (arr[idx]) arr[idx][field] = el.value;
+        renderCaseArea();
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (!el) return;
+      if (el.hasAttribute('data-row-side') && el.getAttribute('data-row-field') === 'amount') {
+        const side = el.getAttribute('data-row-side');
+        const idx = parseInt(el.getAttribute('data-row-idx'), 10);
+        const arr = side === 'soll' ? app.sollRows : app.habenRows;
+        if (arr[idx]) arr[idx].amount = el.value;
+        // Nur Balance-Leiste leicht aktualisieren ohne Fokusverlust
+        const sumSoll = app.sollRows.reduce((s, r) => s + (isNaN(parseDE(r.amount)) ? 0 : parseDE(r.amount)), 0);
+        const sumHaben = app.habenRows.reduce((s, r) => s + (isNaN(parseDE(r.amount)) ? 0 : parseDE(r.amount)), 0);
+        const diff = Math.round((sumSoll - sumHaben) * 100) / 100;
+        const bar = document.querySelector('.balance-bar');
+        if (bar && !app.noBookingChecked) {
+          const ok = sumSoll > 0 && Math.abs(diff) <= 0.01;
+          bar.className = 'balance-bar ' + (ok ? 'ok' : (sumSoll > 0 || sumHaben > 0 ? 'diff' : ''));
+          bar.innerHTML = `
+            <span>Summe Soll: <strong class="num-mono">${fmtEur(sumSoll)}</strong></span>
+            <span>Summe Haben: <strong class="num-mono">${fmtEur(sumHaben)}</strong></span>
+            <span>${ok ? '✓ Waage ausgeglichen (Soll = Haben)' : `Differenz: ${fmtEur(Math.abs(diff))}`}</span>
+          `;
+        }
+      } else if (el.hasAttribute('data-vcalc')) {
+        const key = el.getAttribute('data-vcalc');
+        app.vorratCalc[key] = el.value;
+        renderWorkbench();
+        const ref = document.querySelector(`[data-vcalc="${key}"]`);
+        if (ref) { ref.focus(); }
+      } else if (el.hasAttribute('data-fcalc')) {
+        const key = el.getAttribute('data-fcalc');
+        app.fordCalc[key] = el.value;
+        renderWorkbench();
+        const ref = document.querySelector(`[data-fcalc="${key}"]`);
+        if (ref) { ref.focus(); }
+      } else if (el.hasAttribute('data-afa-idx')) {
+        const idx = parseInt(el.getAttribute('data-afa-idx'), 10);
+        const field = el.getAttribute('data-afa-field');
+        if (app.afaAssets[idx]) app.afaAssets[idx][field] = Number(el.value);
+        renderWorkbench();
+        const ref = document.querySelector(`[data-afa-idx="${idx}"][data-afa-field="${field}"]`);
+        if (ref) { ref.focus(); }
+      } else if (el.id === 'inp-skr-search') {
+        app.skrFilter = el.value;
+        const pos = el.selectionStart;
+        renderDrawer();
+        const inp = document.getElementById('inp-skr-search');
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      } else if (el.id === 'inp-tk-search') {
+        app.tkFilter = el.value;
+        const pos = el.selectionStart;
+        renderDrawer();
+        const inp = document.getElementById('inp-tk-search');
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      } else if (el.id === 'inp-calc-expr') {
+        app.calcExpr = el.value;
+        evalCalcExpression();
+        const resEl = el.nextElementSibling;
+        if (resEl) resEl.textContent = '= ' + app.calcResult;
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && app.drawerOpen) {
+        app.drawerOpen = false;
+        document.getElementById('ref-drawer').classList.remove('open');
+        document.getElementById('drawer-backdrop').classList.remove('open');
+      }
+    });
+
+    // =========================================================================
+    // 10. INITIALISIERUNG
+    // =========================================================================
+    function initApp() {
+      simState = safeLoadSim();
+      if (simState) {
+        if (simState.theme) app.theme = simState.theme;
+        if (simState.company) {
+          app.industryKey = PRESET_META[simState.company.industryKey] ? simState.company.industryKey : 'hospitality';
+          const meta = PRESET_META[app.industryKey];
+          app.companyName = simState.company.name || meta.name;
+          app.fiscalYear = Number(simState.company.fiscalYear) || 2026;
+          app.skr = simState.company.skr || meta.skr;
+          app.skrLabel = meta.skrLabel;
+        }
+        // Vorhandene gelöste Modul-3-Fälle laden
+        if (simState.stage3Bewertung && Array.isArray(simState.stage3Bewertung.solvedIds)) {
+          simState.stage3Bewertung.solvedIds.forEach(id => { app.solvedIds[id] = true; });
+          app.mistakes = Number(simState.stage3Bewertung.mistakes || 0);
+          app.exportedToM4 = !!simState.stage3Bewertung.completed;
+        }
+      }
+      resetMatrixForCase('M3-A1');
+      renderAll();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
