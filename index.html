@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CFO-Cockpit · Virtuelle Unternehmenssimulation (ReWe &amp; Controlling)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-elevated: #162033;
+      --surface-muted: #1e293b;
+      --border: #243045;
+      --border-strong: #334155;
+
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --header-bg: #020617;
+      --header-text: #f8fafc;
+      --header-muted: #94a3b8;
+
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --primary-border: rgba(99, 102, 241, 0.42);
+
+      --success: #10b981;
+      --success-hover: #059669;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(16, 185, 129, 0.38);
+      --success-text: #6ee7b7;
+
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(245, 158, 11, 0.38);
+      --warning-text: #fcd34d;
+
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.38);
+      --danger-text: #fca5a5;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.65);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-elevated: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --header-bg: #0f172a;
+      --header-text: #ffffff;
+      --header-muted: #94a3b8;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+
+      --success: #059669;
+      --success-hover: #047857;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #065f46;
+
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --warning-text: #92400e;
+
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .num-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 11px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-block { display: flex; align-items: center; gap: 11px; }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      box-shadow: 0 3px 10px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .brand-title { margin: 0; font-size: 16px; font-weight: 700; color: #ffffff; line-height: 1.2; }
+    .brand-meta { font-size: 12px; color: var(--header-muted); margin-top: 2px; }
+    .header-skr-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.42);
+    }
+    .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:disabled, .btn.disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: var(--success-hover); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-muted); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .btn-soft:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.09);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .btn-ghost-dark:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+
+    .btn-sm { min-height: 34px; padding: 5px 11px; font-size: 12.5px; border-radius: 8px; }
+    .btn-xs { min-height: 28px; padding: 3px 9px; font-size: 11.5px; border-radius: 7px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .badge-success { background: var(--success-soft); color: var(--success-text); border-color: var(--success-border); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning-text); border-color: var(--warning-border); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger-text); border-color: var(--danger-border); }
+
+    .container { width: 100%; max-width: 1440px; margin: 0 auto; padding: 20px 16px 64px; flex: 1; }
+    @media (min-width: 640px) { .container { padding: 24px 24px 68px; } }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(16, 185, 129, 0.11));
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-title { margin: 4px 0 4px; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
+    .hero-sub { margin: 0; font-size: 13.5px; color: var(--text-secondary); max-width: 680px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+    @media (min-width: 960px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: var(--text); }
+    .kpi-note { font-size: 11.5px; color: var(--text-secondary); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-title { margin: 0; font-size: 16.5px; font-weight: 700; }
+    .card-sub { margin: 3px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    .setup-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 900px) { .setup-grid { grid-template-columns: 1.4fr 1fr; } }
+
+    .preset-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .preset-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .preset-card {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .preset-card:hover { border-color: var(--primary); }
+    .preset-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
+    }
+    .preset-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13.5px; font-weight: 700; }
+    .preset-meta { font-size: 11.5px; color: var(--text-muted); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 120px; gap: 10px; margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .form-control {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
+
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mode-pill {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-pill:hover { border-color: var(--primary); }
+    .mode-pill.active { border-color: var(--primary); background: var(--primary-soft); }
+    .mode-pill-title { font-size: 13px; font-weight: 700; }
+    .mode-pill-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .progress-bar-wrap { margin: 6px 0 18px; }
+    .progress-track { width: 100%; height: 9px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); border-radius: 999px; transition: width 0.3s ease; }
+
+    .pipeline-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .pipeline-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1180px) { .pipeline-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .stage-card {
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .stage-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .stage-card.is-done { border-color: var(--success-border); background: linear-gradient(180deg, var(--success-soft), var(--surface-elevated)); }
+    .stage-card.is-active { border-color: var(--primary-border); box-shadow: 0 0 0 1px var(--primary-border); }
+    .stage-card.is-planned { opacity: 0.78; }
+
+    .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .stage-num { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); }
+    .stage-title { margin: 0 0 5px; font-size: 15.5px; font-weight: 700; color: var(--text); }
+    .stage-desc { margin: 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+    .stage-meta-box { padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
+    .stage-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .drawer-panel.open { transform: translateX(0); }
+
+    .drawer-head { padding: 14px 16px; background: var(--surface-elevated); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 16px; font-size: 13px; }
+
+    .info-box { padding: 12px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+    .info-primary { background: var(--primary-soft); border: 1px solid var(--primary-border); color: var(--text); }
+    .info-success { background: var(--success-soft); border: 1px solid var(--success-border); color: var(--success-text); }
+    .info-warning { background: var(--warning-soft); border: 1px solid var(--warning-border); color: var(--warning-text); }
+
+    .code-list {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.64);
+      backdrop-filter: blur(2px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      left: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast { padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #ffffff; background: #0f172a; box-shadow: var(--shadow-md); transition: opacity 0.25s ease; }
+    .toast.success { background: var(--success); }
+    .toast.warning { background: var(--warning); }
+    .toast.danger { background: var(--danger); }
+
+    .footer-note { text-align: center; font-size: 12px; color: var(--text-muted); padding: 16px; border-top: 1px solid var(--border); background: var(--surface); }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-logo" aria-hidden="true">📊</div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">CFO-Cockpit · Unternehmenssimulation</h1>
+            <span id="hdr-skr-badge" class="header-skr-badge">DATEV SKR 70</span>
+          </div>
+          <div id="hdr-meta" class="brand-meta">Hotel &amp; Bistro Bergmannhof GmbH · GJ 2026</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost-dark btn-sm" data-action="open-drawer">
+          📚 Referenz &amp; Dateien
+        </button>
+        <button type="button" class="btn btn-ghost-dark btn-sm" data-action="export-json" title="Spielstand als JSON sichern (Desktop ↔ Tablet)">
+          ⬇ Savegame
+        </button>
+        <button type="button" class="btn btn-ghost-dark btn-sm" data-action="trigger-import" title="Gesicherten JSON-Spielstand laden">
+          ⬆ Laden
+        </button>
+        <input id="inp-import-json" type="file" accept=".json,application/json" style="display:none;" />
+        <button id="btn-theme" type="button" class="btn btn-ghost-dark btn-sm" data-action="toggle-theme" title="Hell/Dunkel umschalten">
+          ☀
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="sec-hero"></section>
+    <section id="sec-kpis" aria-label="Kennzahlen-Überblick"></section>
+    <section id="sec-setup" class="card"></section>
+    <section id="sec-pipeline" class="card"></section>
+  </main>
+
+  <footer class="footer-note">
+    Virtuelle Unternehmenssimulation (ReWe, Jahresabschluss &amp; Controlling) · 100 % Offline &amp; GitHub-Pages-kompatibel · Datenspeicher: <code class="num-mono">vcorp_sim_state_v2</code>
+  </footer>
+
+  <div id="drawer-backdrop" class="drawer-backdrop" data-action="close-drawer"></div>
+  <aside id="ref-drawer" class="drawer-panel" aria-label="Referenz und Systemstatus">
+    <div class="drawer-head">
+      <div>
+        <div style="font-size:15px; font-weight:700;">📚 Referenz &amp; GitHub-Verknüpfung</div>
+        <div style="font-size:11.5px; color:var(--text-muted);">Dateinamen (modul1–modul7), Speicherstatus &amp; Hilfe</div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-xs" data-action="close-drawer">Schließen ✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <div id="confirm-modal" class="modal-backdrop" data-action="close-confirm-backdrop">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <h3 id="confirm-title" style="margin:0 0 8px; font-size:17px;">Simulation zurücksetzen?</h3>
+      <p id="confirm-text" style="margin:0 0 16px; font-size:13.5px; color:var(--text-secondary);">
+        Alle gespeicherten EBK-Stände, Buchungen und SuSa-Daten im lokalen Speicher werden gelöscht. Tipp: Lade dir vorher ein JSON-Savegame herunter!
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="close-confirm">Abbrechen</button>
+        <button type="button" class="btn btn-danger btn-sm" data-action="confirm-reset">Ja, komplett zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <script>
+    const STORAGE_KEY = 'vcorp_sim_state_v2';
+
+    const PRESETS = {
+      hospitality: {
+        key: 'hospitality',
+        icon: '🏨',
+        name: 'Hotel & Bistro Bergmannhof GmbH',
+        industryLabel: 'Hotel & Hospitality-Gruppe GmbH',
+        skr: 'SKR70',
+        skrLabel: 'DATEV SKR 70',
+        ebkNr: '9000',
+        startBalanceSum: 600000,
+        startEk: 265000,
+        startLiquid: 109000,
+        accountsCount: 16
+      },
+      industrie: {
+        key: 'industrie',
+        icon: '🏭',
+        name: 'Präzisionsbau Nord GmbH',
+        industryLabel: 'Industrie & Maschinenbau GmbH',
+        skr: 'IKR',
+        skrLabel: 'IKR',
+        ebkNr: '8000',
+        startBalanceSum: 1000000,
+        startEk: 450000,
+        startLiquid: 72000,
+        accountsCount: 17
+      },
+      handel: {
+        key: 'handel',
+        icon: '📦',
+        name: 'Hanse Handel GmbH',
+        industryLabel: 'Groß- & Einzelhandels-GmbH',
+        skr: 'SKR04',
+        skrLabel: 'DATEV SKR 04',
+        ebkNr: '9000',
+        startBalanceSum: 600000,
+        startEk: 223000,
+        startLiquid: 73000,
+        accountsCount: 15
+      },
+      tech: {
+        key: 'tech',
+        icon: '💻',
+        name: 'CloudWorks Software AG',
+        industryLabel: 'Tech- & Software-AG',
+        skr: 'SKR04',
+        skrLabel: 'DATEV SKR 04',
+        ebkNr: '9000',
+        startBalanceSum: 500000,
+        startEk: 255000,
+        startLiquid: 110000,
+        accountsCount: 14
+      }
+    };
+
+    const MODULE_FILES = {
+      m1: 'modul1.html',
+      m2: 'modul2.html',
+      m3: 'modul3.html',
+      m4: 'modul4.html',
+      m5: 'modul5.html',
+      m6: 'modul6.html',
+      m7: 'modul7.html'
+    };
+
+    let storageAvailable = true;
+
+    function safeLoadState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (err) {
+        storageAvailable = false;
+        return null;
+      }
+    }
+
+    function safeSaveState(obj) {
+      try {
+        obj.updatedAt = new Date().toISOString();
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+        storageAvailable = true;
+        return true;
+      } catch (err) {
+        storageAvailable = false;
+        return false;
+      }
+    }
+
+    function createDefaultState(presetKey = 'hospitality') {
+      const p = PRESETS[presetKey] || PRESETS.hospitality;
+      return {
+        version: 2,
+        theme: 'dark',
+        mode: 'full-run',
+        completedStages: [],
+        updatedAt: new Date().toISOString(),
+        company: {
+          name: p.name,
+          industryKey: p.key,
+          industryLabel: p.industryLabel,
+          fiscalYear: 2026,
+          skr: p.skr
+        }
+      };
+    }
+
+    let state = null;
+
+    function fmtEur(v) {
+      const n = Number(v);
+      if (!isFinite(n)) return '—';
+      return new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' €';
+    }
+
+    function fmtPct(v) {
+      const n = Number(v);
+      if (!isFinite(n)) return '—';
+      return new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + ' %';
+    }
+
+    function escHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toast-wrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 260);
+      }, 3000);
+    }
+
+    function getCurrentPreset() {
+      const key = (state && state.company && PRESETS[state.company.industryKey])
+        ? state.company.industryKey
+        : 'hospitality';
+      return PRESETS[key];
+    }
+
+    function getStatusSummary() {
+      const ebk = state.stage1Ebk || null;
+      const ebkDone = !!(ebk && ebk.completed);
+
+      const fibu = state.stage1Fibu || state.stage1Buchungen || state.stage1_fibu || null;
+      const fibuSolved = fibu
+        ? (Number(fibu.solvedCount) || (Array.isArray(fibu.solvedIds) ? fibu.solvedIds.length : (fibu.solved ? Object.keys(fibu.solved).length : 0)))
+        : 0;
+      const fibuTotal = fibu && Number(fibu.totalCases) ? Number(fibu.totalCases) : 62;
+      const fibuDone = !!(fibu && (fibu.completed || fibu.susaExported || (fibuSolved >= fibuTotal && fibuTotal > 0)));
+      const hasSusa = !!(state.susa || (fibu && (fibu.susa || fibu.susaExported)));
+      const st3 = state.stage3Bewertung || null;
+      const m3Solved = st3 ? (Number(st3.solvedCount) || (Array.isArray(st3.solvedIds) ? st3.solvedIds.length : 0)) : 0;
+      const m3Total = st3 && Number(st3.totalCases) ? Number(st3.totalCases) : 24;
+      const m3Done = !!(st3 && st3.completed);
+
+      const p = getCurrentPreset();
+
+      let balanceSum = p.startBalanceSum;
+      let ekVal = p.startEk;
+      let liquidVal = p.startLiquid;
+
+      if (ebkDone && Array.isArray(ebk.aktiva) && Array.isArray(ebk.passiva)) {
+        balanceSum = Number(ebk.totalSum) || ebk.aktiva.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+        const ekAccs = ebk.passiva.filter(x =>
+          /kapital|rücklag|gewinnvortrag|eigenkapital/i.test(x.name) || /^29|^30|^32|^33/.test(String(x.nr))
+        );
+        if (ekAccs.length) ekVal = ekAccs.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        const liqAccs = ebk.aktiva.filter(x => /bank|kasse/i.test(x.name));
+        if (liqAccs.length) liquidVal = liqAccs.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      }
+
+      const ekQuote = balanceSum > 0 ? (ekVal / balanceSum) * 100 : 0;
+
+      let completedSteps = 0;
+      if (ebkDone) completedSteps++;
+      if (fibuDone) completedSteps++;
+      const completedArr = Array.isArray(state.completedStages) ? state.completedStages : [];
+      if (m3Done) completedSteps++;
+      ['modul4', 'modul5', 'modul6', 'modul7'].forEach(k => {
+        if (completedArr.includes(k)) completedSteps++;
+      });
+
+      const pct = Math.round((completedSteps / 7) * 100);
+
+      let nextAction = {
+        badge: 'Start bereit · Modul 1',
+        title: 'Eröffnungsbilanzkonto (EBK) zum 01.01. erstellen',
+        desc: 'Übertrage das Vorjahres-SBK (inkl. ARAP & PRAP) per Buchungssatz ins EBK und eröffne alle Bestandskonten.',
+        ctaLabel: 'Modul 1 (EBK) starten →',
+        href: MODULE_FILES.m1
+      };
+
+      if (ebkDone && !fibuDone) {
+        nextAction = {
+          badge: fibuSolved > 0 ? `In Arbeit · ${fibuSolved}/${fibuTotal} Fälle gelöst` : 'Bereit · Modul 2',
+          title: 'Laufende Buchhaltung & Examens-Ketten buchen',
+          desc: 'Starte mit den Pflicht-Auflösungen zum Jahreswechsel (ARAP/PRAP, antizipative Posten) und meistere alle 62 prüfungsnahen Geschäftsvorfälle.',
+          ctaLabel: fibuSolved > 0 ? 'Modul 2 fortsetzen →' : 'Modul 2 starten →',
+          href: MODULE_FILES.m2
+        };
+      } else if (ebkDone && fibuDone && !m3Done) {
+        nextAction = {
+          badge: m3Solved > 0 ? `Modul 3 in Arbeit · ${m3Solved}/${m3Total} Fälle` : 'Bereit · Modul 3 (31.12.)',
+          title: 'Zeitliche Abgrenzung & Bewertung zum 31.12. durchführen',
+          desc: 'Inventur, Multi-Anlagen-AfA, neue ARAP/PRAP, EWB/PWB-Forderungskette, Rückstellungen & Fremdwährung buchen.',
+          ctaLabel: m3Solved > 0 ? 'Modul 3 fortsetzen →' : 'Modul 3 starten →',
+          href: MODULE_FILES.m3
+        };
+      } else if (m3Done) {
+        nextAction = {
+          badge: 'Module 1–3 komplett · Bereit für Modul 4',
+          title: 'Abschlussbewertung & bereinigte SuSa gespeichert!',
+          desc: 'Alle 31.12.-Bewertungen und der Anlagenspiegel sind bereit für GuV & SBK (Modul 4) und KLR (Modul 6).',
+          ctaLabel: 'Modul 3 ansehen / wiederholen →',
+          href: MODULE_FILES.m3
+        };
+      }
+
+      return {
+        ebkDone,
+        ebkMistakes: ebk ? Number(ebk.mistakes || 0) : 0,
+        fibuDone,
+        fibuSolved,
+        fibuTotal,
+        hasSusa,
+        m3Solved,
+        m3Total,
+        m3Done,
+        balanceSum,
+        ekVal,
+        ekQuote,
+        liquidVal,
+        completedSteps,
+        pct,
+        nextAction
+      };
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+      const btn = document.getElementById('btn-theme');
+      if (btn) btn.textContent = state.theme === 'dark' ? '☀' : '☾';
+    }
+
+    function renderHeader() {
+      applyTheme();
+      const p = getCurrentPreset();
+      document.getElementById('hdr-skr-badge').textContent = p.skrLabel;
+      document.getElementById('hdr-meta').textContent = `${state.company.name} · GJ ${state.company.fiscalYear} · ${state.mode === 'sandbox' ? 'Trainingsmodus' : 'Simulationsmodus A–Z'}`;
+    }
+
+    function renderHero(summary) {
+      const el = document.getElementById('sec-hero');
+      const a = summary.nextAction;
+      el.innerHTML = `
+        <div class="hero-banner">
+          <div>
+            <span class="badge badge-primary">${escHtml(a.badge)}</span>
+            <h2 class="hero-title">${escHtml(a.title)}</h2>
+            <p class="hero-sub">${escHtml(a.desc)}</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="${a.href}" class="btn btn-primary">${escHtml(a.ctaLabel)}</a>
+            ${!summary.ebkDone ? `<a href="${MODULE_FILES.m2}" class="btn btn-secondary">Direkt zu Modul 2 (Buchungen)</a>` : ''}
+          </div>
+        </div>
+        ${!storageAvailable ? `
+          <div class="info-box info-warning">
+            <strong>Hinweis (Lokaler Speicher eingeschränkt):</strong> Dein Browser blockiert gerade den Zugriff auf <code>localStorage</code>. Nutze GitHub Pages (<code>https://</code>) oder die <strong>Savegame-Buttons</strong> oben rechts.
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderKpis(summary) {
+      const el = document.getElementById('sec-kpis');
+      const ratingLabel = summary.ekQuote >= 35 ? 'A (Sehr solide)' : (summary.ekQuote >= 25 ? 'B+ (Solide)' : 'B (Ausbaufähig)');
+      const ratingColor = summary.ekQuote >= 35 ? 'var(--success-text)' : (summary.ekQuote >= 25 ? 'var(--primary)' : 'var(--warning-text)');
+
+      el.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Bilanzsumme (01.01.)</span>
+            <span class="kpi-value num-mono">${fmtEur(summary.balanceSum)}</span>
+            <span class="kpi-note">${summary.ebkDone ? '✓ Aus gespeichertem EBK' : 'Vorjahres-SBK Startwert'}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Eigenkapital &amp; Quote</span>
+            <span class="kpi-value num-mono">${fmtEur(summary.ekVal)}</span>
+            <span class="kpi-note">EK-Quote: <strong class="num-mono">${fmtPct(summary.ekQuote)}</strong></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Liquide Mittel</span>
+            <span class="kpi-value num-mono">${fmtEur(summary.liquidVal)}</span>
+            <span class="kpi-note">Bank + Kasse (Startbestand)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Modul 2 Fortschritt</span>
+            <span class="kpi-value num-mono">${summary.fibuSolved} / ${summary.fibuTotal}</span>
+            <span class="kpi-note">EBK: ${summary.ebkDone ? '✓ Erledigt' : 'Offen'} · SuSa: ${summary.hasSusa ? '✓ Bereit' : 'Offen'}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Basis-Bonität</span>
+            <span class="kpi-value" style="font-size:17px; color:${ratingColor};">${ratingLabel}</span>
+            <span class="kpi-note">Kontenrahmen: <strong>${escHtml(getCurrentPreset().skrLabel)}</strong></span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSetup() {
+      const el = document.getElementById('sec-setup');
+      const activeKey = state.company.industryKey || 'hospitality';
+
+      el.innerHTML = `
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🏢 Unternehmen, Branche &amp; Arbeitsmodus</h2>
+            <p class="card-sub">Alle Einstellungen werden sofort in <code class="num-mono">${STORAGE_KEY}</code> gesichert und automatisch von Modul 1 &amp; Modul 2 übernommen.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-xs" data-action="open-confirm">
+            ↺ Simulation zurücksetzen
+          </button>
+        </div>
+
+        <div class="setup-grid">
+          <div>
+            <div class="form-label" style="margin-bottom:8px;">Branche &amp; Kontenrahmen wählen</div>
+            <div class="preset-grid">
+              ${Object.values(PRESETS).map(p => `
+                <button type="button" class="preset-card ${activeKey === p.key ? 'active' : ''}" data-action="select-preset" data-preset="${p.key}">
+                  <div class="preset-top">
+                    <span>${p.icon} ${escHtml(p.name)}</span>
+                    <span class="badge ${activeKey === p.key ? 'badge-primary' : ''}">${escHtml(p.skrLabel)}</span>
+                  </div>
+                  <div class="preset-meta">${escHtml(p.industryLabel)} · Bilanzsumme <span class="num-mono">${fmtEur(p.startBalanceSum)}</span></div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div>
+              <div class="form-row">
+                <div>
+                  <label class="form-label" for="inp-company-name">Firmenname (individuell anpassbar)</label>
+                  <input id="inp-company-name" type="text" class="form-control" value="${escHtml(state.company.name)}" />
+                </div>
+                <div>
+                  <label class="form-label" for="inp-fiscal-year">Geschäftsjahr</label>
+                  <input id="inp-fiscal-year" type="number" min="2020" max="2035" class="form-control num-mono" value="${escHtml(state.company.fiscalYear)}" />
+                </div>
+              </div>
+
+              <div class="form-label" style="margin-bottom:6px;">Arbeitsmodus</div>
+              <div class="mode-switch">
+                <button type="button" class="mode-pill ${state.mode === 'full-run' ? 'active' : ''}" data-action="set-mode" data-mode="full-run">
+                  <div class="mode-pill-title">🧭 Simulation (A–Z)</div>
+                  <div class="mode-pill-desc">Schrittweise von Modul 1 bis Modul 7.</div>
+                </button>
+                <button type="button" class="mode-pill ${state.mode === 'sandbox' ? 'active' : ''}" data-action="set-mode" data-mode="sandbox">
+                  <div class="mode-pill-title">⚡ Trainingsmodus</div>
+                  <div class="mode-pill-desc">Alle verfügbaren Module direkt &amp; frei anspringbar.</div>
+                </button>
+              </div>
+            </div>
+
+            <div style="font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span>Letzte Speicherung: <strong class="num-mono">${formatTimestamp(state.updatedAt)}</strong></span>
+              <span class="badge badge-success">Synchronisiert</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function formatTimestamp(iso) {
+      if (!iso) return '—';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+      } catch (e) {
+        return '—';
+      }
+    }
+
+    function renderPipeline(summary) {
+      const el = document.getElementById('sec-pipeline');
+      const isSandbox = state.mode === 'sandbox';
+
+      const stages = [
+        {
+          code: 'Modul 1',
+          title: 'EBK-Eröffnung (01.01.)',
+          desc: 'Vorjahres-SBK prüfen (Saldo-Test), Eröffnungsbuchungssätze inkl. ARAP/PRAP & Erfolgskonten-Fallen bilden und EBK T-Konto erstellen.',
+          status: summary.ebkDone ? 'done' : 'active',
+          badgeText: summary.ebkDone ? '✓ Abgeschlossen' : '● Startbereit',
+          badgeClass: summary.ebkDone ? 'badge-success' : 'badge-primary',
+          meta: summary.ebkDone
+            ? `Datei: ${MODULE_FILES.m1} · Bilanzsumme ${fmtEur(summary.balanceSum)} · Fehler: ${summary.ebkMistakes}`
+            : `Datei: ${MODULE_FILES.m1} · 3 Modi (Examen, Sammel, Schnellstart)`,
+          href: MODULE_FILES.m1,
+          btnLabel: summary.ebkDone ? 'Modul 1 ansehen / wiederholen' : 'Modul 1 (EBK) öffnen →',
+          btnClass: summary.ebkDone ? 'btn-secondary' : 'btn-primary',
+          locked: false
+        },
+        {
+          code: 'Modul 2',
+          title: 'Laufende Buchhaltung (62 Examens-Fälle)',
+          desc: 'Auflösung ARAP/PRAP, 8 mehrteilige Ketten (Anzahlungen, Angebotsvergleich, Lohn+Sachbezüge, 4 Dienstwagen-Varianten, Anlagenabgang, Voucher, EU-Erwerb) & Live-T-Konten.',
+          status: summary.fibuDone ? 'done' : (summary.ebkDone || isSandbox ? 'active' : 'locked'),
+          badgeText: summary.fibuDone
+            ? '✓ Abgeschlossen'
+            : (summary.fibuSolved > 0 ? `⏳ ${summary.fibuSolved}/${summary.fibuTotal} gelöst` : (summary.ebkDone || isSandbox ? '● Bereit' : '🔒 Nach Modul 1')),
+          badgeClass: summary.fibuDone ? 'badge-success' : (summary.fibuSolved > 0 ? 'badge-warning' : (summary.ebkDone || isSandbox ? 'badge-primary' : '')),
+          meta: `Datei: ${MODULE_FILES.m2} · Live-T-Konten, ?-Erklärungen & SuSa-Export`,
+          href: MODULE_FILES.m2,
+          btnLabel: summary.fibuSolved > 0 ? 'Modul 2 fortsetzen →' : 'Modul 2 (Buchungen) öffnen →',
+          btnClass: summary.ebkDone ? 'btn-primary' : 'btn-soft',
+          locked: !summary.ebkDone && !isSandbox
+        },
+        {
+          code: 'Modul 3',
+          title: 'Zeitliche Abgrenzung & Bewertung (31.12.)',
+          desc: '24 Examens-Fälle + 3 Rechner: Inventur & Niederstwert, Multi-Anlagen-AfA (inkl. KLR-Brücke), ARAP/PRAP, EWB/PWB-Kette, Rückstellungen & Fremdwährung.',
+          status: summary.m3Done ? 'done' : (summary.fibuDone || isSandbox ? 'active' : 'locked'),
+          badgeText: summary.m3Done ? '✓ Abgeschlossen' : (summary.m3Solved > 0 ? `⏳ ${summary.m3Solved}/${summary.m3Total} gelöst` : (summary.fibuDone || isSandbox ? '● Bereit' : '🔒 Nach Modul 2')),
+          badgeClass: summary.m3Done ? 'badge-success' : (summary.m3Solved > 0 ? 'badge-warning' : (summary.fibuDone || isSandbox ? 'badge-primary' : '')),
+          meta: `Datei: ${MODULE_FILES.m3} · AfA-Spiegel, EWB/PWB-Rechner & SuSa-Export`,
+          href: MODULE_FILES.m3,
+          btnLabel: summary.m3Solved > 0 ? 'Modul 3 fortsetzen →' : 'Modul 3 (31.12.) öffnen →',
+          btnClass: summary.m3Done ? 'btn-secondary' : 'btn-primary',
+          locked: !summary.fibuDone && !isSandbox
+        },
+        {
+          code: 'Modul 4',
+          title: 'GuV, Steuern & Schlussbilanz (SBK)',
+          desc: 'Saldieren aller T-Konten, Abschluss über GuV, Berechnung von Gewerbesteuer & Gewinnverwendung sowie Erstellung des fertigen SBK zum 31.12.',
+          status: 'planned',
+          badgeText: 'Geplant',
+          badgeClass: '',
+          meta: `Geplante Datei: ${MODULE_FILES.m4}`,
+          href: null,
+          btnLabel: 'In Vorbereitung',
+          btnClass: 'btn-secondary',
+          locked: true
+        },
+        {
+          code: 'Modul 5',
+          title: 'Bilanzanalyse, Cashflow & Kennzahlen',
+          desc: 'Vorjahresvergleich, Strukturbilanz, Bewegungsbilanz, operativer Cashflow, Statik- & Rentabilitätskennzahlen (ROS, GKR, EKR, Leverage-Check).',
+          status: 'active',
+          badgeText: 'Verknüpft',
+          badgeClass: 'badge-primary',
+          meta: `Datei: ${MODULE_FILES.m5} (deine Bilanzanalyse-App)`,
+          href: MODULE_FILES.m5,
+          btnLabel: 'Modul 5 (Analyse) öffnen →',
+          btnClass: 'btn-secondary',
+          locked: false
+        },
+        {
+          code: 'Modul 6',
+          title: 'Sachliche Abgrenzung & KLR-Werkstatt',
+          desc: '8-Spalten-Ergebnistabelle (RK I → RK II inkl. kalkulatorischer Kosten), BAB, Zuschlagskalkulation, mehrstufiger Deckungsbeitrag & Break-Even.',
+          status: 'planned',
+          badgeText: 'Geplant',
+          badgeClass: '',
+          meta: `Geplante Datei: ${MODULE_FILES.m6}`,
+          href: null,
+          btnLabel: 'In Vorbereitung',
+          btnClass: 'btn-secondary',
+          locked: true
+        },
+        {
+          code: 'Modul 7',
+          title: 'Controlling, Investition & Jahreswechsel',
+          desc: 'Investitionsrechnung (NPV/Kostenvergleich), Darlehens-/Tilgungspläne, Skonto vs. Kontokorrent, Liquiditätsplan & Übergabe ins Folgejahr.',
+          status: 'planned',
+          badgeText: 'Geplant',
+          badgeClass: '',
+          meta: `Geplante Datei: ${MODULE_FILES.m7}`,
+          href: null,
+          btnLabel: 'In Vorbereitung',
+          btnClass: 'btn-secondary',
+          locked: true
+        }
+      ];
+
+      el.innerHTML = `
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🗺️ Master-Ablauf des Geschäftsjahres (Module 1–7)</h2>
+            <p class="card-sub">Vom Vorjahres-SBK über Buchführung und HGB-Jahresabschluss bis zu Bilanzanalyse, KLR und strategischem Controlling.</p>
+          </div>
+          <span class="badge badge-primary num-mono">${summary.completedSteps} / 7 Module abgeschlossen (${summary.pct} %)</span>
+        </div>
+
+        <div class="progress-bar-wrap">
+          <div class="progress-track"><div class="progress-fill" style="width:${Math.max(summary.pct, summary.ebkDone ? 14 : 4)}%;"></div></div>
+        </div>
+
+        <div class="pipeline-grid">
+          ${stages.map(st => `
+            <article class="stage-card ${st.status === 'done' ? 'is-done' : ''} ${st.status === 'active' ? 'is-active' : ''} ${st.status === 'planned' ? 'is-planned' : ''}">
+              <div>
+                <div class="stage-top">
+                  <span class="stage-num">${escHtml(st.code)}</span>
+                  <span class="badge ${st.badgeClass}">${escHtml(st.badgeText)}</span>
+                </div>
+                <h3 class="stage-title">${escHtml(st.title)}</h3>
+                <p class="stage-desc">${escHtml(st.desc)}</p>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="stage-meta-box">${escHtml(st.meta)}</div>
+                <div class="stage-actions">
+                  ${st.href && !st.locked
+                    ? `<a href="${st.href}" class="btn ${st.btnClass} btn-sm" style="width:100%;">${escHtml(st.btnLabel)}</a>`
+                    : `<button type="button" class="btn ${st.btnClass} btn-sm" style="width:100%;" disabled>${escHtml(st.locked && st.href ? 'Vorheriges Modul abschließen (oder Trainingsmodus wählen)' : st.btnLabel)}</button>`
+                  }
+                </div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderDrawer() {
+      const body = document.getElementById('drawer-body');
+      const summary = getStatusSummary();
+      const p = getCurrentPreset();
+
+      body.innerHTML = `
+        <div class="info-box info-primary">
+          <strong>GitHub-Pages Dateistruktur (exakte Schreibweise!):</strong><br/>
+          Lege alle HTML-Dateien kleingeschrieben ohne Leerzeichen direkt ins Hauptverzeichnis (<code>root</code>) deines GitHub-Repositories:
+        </div>
+
+        <div class="code-list">
+          / (Repository-Hauptordner)<br/>
+          ├── <strong>index.html</strong> &nbsp;← Startmodul (Cockpit)<br/>
+          ├── <strong>modul1.html</strong> &nbsp;← EBK-Eröffnung (01.01.)<br/>
+          ├── <strong>modul2.html</strong> &nbsp;← Laufende Buchhaltung (62 Fälle)<br/>
+          ├── <strong>modul3.html</strong> &nbsp;← Abgrenzung &amp; Bewertung (31.12.)<br/>
+          ├── <strong>modul4.html</strong> &nbsp;← GuV, Steuern &amp; SBK<br/>
+          ├── <strong>modul5.html</strong> &nbsp;← Bilanzanalyse &amp; Cashflow<br/>
+          ├── <strong>modul6.html</strong> &nbsp;← KLR-Werkstatt<br/>
+          └── <strong>modul7.html</strong> &nbsp;← Controlling &amp; Jahreswechsel
+        </div>
+
+        <h4 style="margin:14px 0 8px; font-size:13.5px;">💾 Live-Speicherstatus (<code class="num-mono">${STORAGE_KEY}</code>)</h4>
+        <div class="stage-meta-box" style="margin-bottom:14px; line-height:1.7;">
+          <div>Speicher-Zugriff: <strong>${storageAvailable ? '✅ Aktiv (localStorage)' : '⚠️ Eingeschränkt'}</strong></div>
+          <div>Aktives Unternehmen: <strong>${escHtml(state.company.name)}</strong></div>
+          <div>Kontenrahmen: <strong>${escHtml(p.skrLabel)} (EBK ${p.ebkNr})</strong></div>
+          <div>Modul 1 (EBK): <strong>${summary.ebkDone ? '✅ Gespeichert (' + fmtEur(summary.balanceSum) + ')' : '⬜ Noch offen'}</strong></div>
+          <div>Modul 2 (Buchungen): <strong>${summary.fibuSolved} / ${summary.fibuTotal} gelöst</strong></div>
+          <div>SuSa für Modul 3: <strong>${summary.hasSusa ? '✅ Übergeben' : '⬜ Noch offen'}</strong></div>
+        </div>
+
+        <h4 style="margin:14px 0 8px; font-size:13.5px;">📱 Tipp für Desktop ↔ Tablet / Android</h4>
+        <p style="margin:0 0 12px; color:var(--text-secondary);">
+          Klicke oben auf <strong>⬇ Savegame</strong>, um deinen gesamten Stand als <code>.json</code>-Datei zu exportieren. Auf einem anderen Gerät kannst du sie über <strong>⬆ Laden</strong> wieder einlesen.
+        </p>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" data-action="export-json">⬇ Savegame exportieren</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="trigger-import">⬆ Savegame importieren</button>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const summary = getStatusSummary();
+      renderHeader();
+      renderHero(summary);
+      renderKpis(summary);
+      renderSetup();
+      renderPipeline(summary);
+      if (document.getElementById('ref-drawer').classList.contains('open')) {
+        renderDrawer();
+      }
+    }
+
+    function exportSavegame() {
+      try {
+        const json = JSON.stringify(state, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeName = (state.company.industryKey || 'sim') + '_' + (state.company.fiscalYear || 2026);
+        a.href = url;
+        a.download = `vcorp_savegame_${safeName}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Savegame als JSON heruntergeladen!', 'success');
+      } catch (err) {
+        showToast('Export fehlgeschlagen.', 'danger');
+      }
+    }
+
+    function handleImportFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || ''));
+          if (!parsed || typeof parsed !== 'object' || !parsed.company) {
+            throw new Error('Ungültiges Savegame-Format');
+          }
+          state = parsed;
+          safeSaveState(state);
+          renderAll();
+          showToast('Savegame erfolgreich geladen!', 'success');
+        } catch (err) {
+          showToast('Datei ist kein gültiges vcorp-Savegame.', 'danger');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openDrawer() {
+      renderDrawer();
+      document.getElementById('ref-drawer').classList.add('open');
+      document.getElementById('drawer-backdrop').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('ref-drawer').classList.remove('open');
+      document.getElementById('drawer-backdrop').classList.remove('open');
+    }
+
+    function openConfirmModal() { document.getElementById('confirm-modal').classList.add('open'); }
+    function closeConfirmModal() { document.getElementById('confirm-modal').classList.remove('open'); }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const action = target.getAttribute('data-action');
+
+      if (action === 'toggle-theme') {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        safeSaveState(state);
+        renderHeader();
+      } else if (action === 'open-drawer') {
+        openDrawer();
+      } else if (action === 'close-drawer') {
+        closeDrawer();
+      } else if (action === 'export-json') {
+        exportSavegame();
+      } else if (action === 'trigger-import') {
+        document.getElementById('inp-import-json')?.click();
+      } else if (action === 'select-preset') {
+        const key = target.getAttribute('data-preset');
+        const p = PRESETS[key];
+        if (!p) return;
+        state.company.industryKey = p.key;
+        state.company.industryLabel = p.industryLabel;
+        state.company.name = p.name;
+        state.company.skr = p.skr;
+        safeSaveState(state);
+        showToast(`Unternehmen gewechselt: ${p.name} (${p.skrLabel})`, 'success');
+        renderAll();
+      } else if (action === 'set-mode') {
+        const mode = target.getAttribute('data-mode');
+        state.mode = mode === 'sandbox' ? 'sandbox' : 'full-run';
+        safeSaveState(state);
+        showToast(state.mode === 'sandbox' ? 'Trainingsmodus aktiviert: Alle Module freigeschaltet!' : 'Simulationsmodus (A–Z) aktiv.', 'info');
+        renderAll();
+      } else if (action === 'open-confirm') {
+        openConfirmModal();
+      } else if (action === 'close-confirm') {
+        closeConfirmModal();
+      } else if (action === 'close-confirm-backdrop') {
+        if (e.target === target) closeConfirmModal();
+      } else if (action === 'confirm-reset') {
+        const keepTheme = state.theme || 'dark';
+        const keepKey = (state.company && state.company.industryKey) || 'hospitality';
+        state = createDefaultState(keepKey);
+        state.theme = keepTheme;
+        safeSaveState(state);
+        closeConfirmModal();
+        showToast('Simulation komplett zurückgesetzt.', 'warning');
+        renderAll();
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'inp-company-name') {
+        state.company.name = e.target.value.trim() || getCurrentPreset().name;
+        safeSaveState(state);
+        renderHeader();
+      } else if (e.target && e.target.id === 'inp-fiscal-year') {
+        const y = parseInt(e.target.value, 10);
+        if (y >= 2020 && y <= 2035) {
+          state.company.fiscalYear = y;
+          safeSaveState(state);
+          renderHeader();
+        }
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.id === 'inp-import-json') {
+        const file = e.target.files && e.target.files[0];
+        handleImportFile(file);
+        e.target.value = '';
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDrawer();
+        closeConfirmModal();
+      }
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        const reloaded = safeLoadState();
+        if (reloaded && reloaded.company) {
+          state = reloaded;
+          renderAll();
+        }
+      }
+    });
+
+    function initApp() {
+      const loaded = safeLoadState();
+      if (loaded && loaded.company) {
+        state = loaded;
+        if (!state.theme) state.theme = 'dark';
+        if (!state.mode) state.mode = 'full-run';
+      } else {
+        state = createDefaultState('hospitality');
+        safeSaveState(state);
+      }
+      renderAll();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
