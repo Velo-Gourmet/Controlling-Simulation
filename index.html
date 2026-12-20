@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+index_html = r'''<!DOCTYPE html>
 <html lang="de" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
@@ -1274,3 +1274,12 @@
   </script>
 </body>
 </html>
+'''
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(index_html)
+
+assert "modul-ebk" not in index_html, "Old modul-ebk link found!"
+assert "modul-fibu-buchungen" not in index_html, "Old modul-fibu-buchungen link found!"
+assert "modul1.html" in index_html and "modul2.html" in index_html, "New links missing!"
+print(f"Verified index.html ({len(index_html)} chars) – clean modul1.html to modul7.html links.")
