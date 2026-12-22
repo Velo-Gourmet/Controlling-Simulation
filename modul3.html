@@ -836,7 +836,7 @@
       { id: 'F', short: 'Abschluss', title: 'SuSa & Übergabe', icon: '🏁', desc: 'Gesamtauswertung, KLR-AfA-Übergabe & Export an Modul 4' }
     ];
 
-    const CASES = [
+    const STANDARD_CASES = [
       // --- ETAPPE A: INVENTUR & VORRÄTE ---
       {
         id: 'M3-A1', etappe: 'A', tag: 'Inventur · Wareneinsatz',
@@ -1123,6 +1123,543 @@
       }
     ];
 
+    let CASES = STANDARD_CASES.map(c => ({ ...c }));
+
+    const SCENARIO_PROFILES = {
+      standard:   { key: 'standard',   icon: '📚', label: 'Standard-Lehrbuch', badgeClass: '' },
+      boom:       { key: 'boom',       icon: '📈', label: 'Starkes Jahr / Aufschwung', badgeClass: 'badge-success' },
+      normal:     { key: 'normal',     icon: '⚖️', label: 'Solides Normaljahr', badgeClass: 'badge-primary' },
+      angespannt: { key: 'angespannt', icon: '⚠️', label: 'Kosten- & Liquiditätsdruck', badgeClass: 'badge-warning' },
+      krise:      { key: 'krise',      icon: '📉', label: 'Krise / Schlechtes Jahr', badgeClass: 'badge-danger' }
+    };
+
+    function createRng(seed) {
+      let a = (Number(seed) >>> 0) || 123456;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function fmtNumDe(n) {
+      return new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n));
+    }
+
+    // Erzeugt einen komplett neuen, realistischen und 100 % exakt aufgehenden 31.12.-Bewertungsdurchlauf
+    function applyScenarioToModul3(profileReq = 'standard', customSeed = null) {
+      if (profileReq === 'standard') {
+        app.scenarioProfile = 'standard';
+        app.scenarioSeed = 0;
+        CASES = STANDARD_CASES.map(c => JSON.parse(JSON.stringify(c)));
+        app.afaAssets = JSON.parse(JSON.stringify(DEFAULT_AFA_ASSETS));
+        app.vorratCalc = { q1: 100, p1: 40, q2: 100, p2: 50, market: 38 };
+        app.fordCalc = { grossDoubtful: 14280, ewbRate: 60, grossGood: 178500, pwbRate: 2, pwbOld: 2200 };
+        app.baseBalances = { ...DEFAULT_PRECLOSING_BALANCES };
+        return;
+      }
+
+      const seed = customSeed || Math.floor(100000 + Math.random() * 899999);
+      const rng = createRng(seed);
+      const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+      const randInt = (min, max) => Math.floor(rng() * (max - min + 1)) + min;
+
+      let profile = profileReq;
+      if (profile === 'auto') {
+        const r = rng();
+        profile = r < 0.24 ? 'boom' : (r < 0.54 ? 'normal' : (r < 0.78 ? 'angespannt' : 'krise'));
+      }
+      if (!SCENARIO_PROFILES[profile]) profile = 'normal';
+
+      app.scenarioProfile = profile;
+      app.scenarioSeed = seed;
+
+      // Profil-Parameter (Krise => härtere Abwertungen, höhere Ausfälle, höhere Risiken!)
+      const pCfg = {
+        boom:       { schwund: [600, 1400], dropPct: [0.06, 0.12], ewbRates: [30, 35, 40, 45], pwbRate: pick([1, 1.5]), prozess: [3500, 6500], instand: [2500, 4000], gewstDiff: [4000, 8500] },
+        normal:     { schwund: [1200, 2400], dropPct: [0.10, 0.18], ewbRates: [50, 55, 60], pwbRate: 2, prozess: [7000, 11000], instand: [3500, 5500], gewstDiff: [2500, 5500] },
+        angespannt: { schwund: [2200, 4200], dropPct: [0.16, 0.26], ewbRates: [60, 65, 70, 75], pwbRate: pick([2.5, 3]), prozess: [11000, 18000], instand: [5000, 8500], gewstDiff: [1200, 3200] },
+        krise:      { schwund: [3800, 7500], dropPct: [0.22, 0.35], ewbRates: [70, 75, 80, 85], pwbRate: pick([3, 3.5, 4]), prozess: [16000, 28000], instand: [7000, 12500], gewstDiff: [500, 1800] }
+      }[profile];
+
+      // --- ETAPPE A: INVENTUR & VORRÄTE ---
+      const a1Ab = randInt(30, 65) * 1000;
+      const a1Zug = randInt(140, 260) * 1000;
+      const a1Verf = a1Ab + a1Zug;
+      const a1Eb = randInt(24, 54) * 1000;
+      const a1We = a1Verf - a1Eb;
+
+      const a2Schwund = Math.round(randInt(pCfg.schwund[0], pCfg.schwund[1]) / 100) * 100;
+      const a2Ist = a1Eb - a2Schwund;
+
+      // A3: Saubere Durchschnittspreis-Chargen (gleiche Mengen => exakter ganzzahliger Ø-Preis!)
+      const a3HalfQty = pick([100, 150, 200, 250]);
+      const a3TotalQty = a3HalfQty * 2;
+      const a3P1 = randInt(28, 56);
+      const a3Delta = pick([6, 8, 10, 12, 14]);
+      const a3P2 = a3P1 + a3Delta;
+      const a3Avg = (a3P1 + a3P2) / 2; // exakt ganzzahlig!
+      const a3Book = a3TotalQty * a3Avg;
+      const dropRatio = pCfg.dropPct[0] + rng() * (pCfg.dropPct[1] - pCfg.dropPct[0]);
+      const a3Market = Math.max(10, Math.round(a3Avg * (1 - dropRatio)));
+      const a3MarketTotal = a3TotalQty * a3Market;
+      const a3WriteDown = a3Book - a3MarketTotal;
+
+      // A4: Fangfrage (gestiegener Marktpreis)
+      const a4Ak = randInt(5, 16) * 1000;
+      const a4Market = a4Ak + randInt(15, 45) * 100;
+
+      // --- ETAPPE B: MULTI-ANLAGEN-AfA & AV ---
+      // 6 realistische Anlagen; eine Anlage hat mit 50 % Chance exakt gleiche Bilanz- und kalk. AfA (= Grundkosten!)
+      const makeGrundkosten = rng() < 0.55;
+      const bGebAk = pick([320000, 360000, 400000, 440000, 480000]);
+      const bGebWbk = makeGrundkosten ? bGebAk : bGebAk + pick([60000, 80000, 100000, 120000]);
+
+      const bMaschAk = pick([96000, 112000, 120000, 144000, 160000]);
+      const bMaschWbk = bMaschAk + pick([20000, 30000, 40000, 50000]);
+      const bMaschNdK = pick([8, 10]);
+
+      const proRataOpt = pick([
+        { date: '01.04.', months: 9, ak: pick([24000, 32000, 40000]), ndB: 8 },
+        { date: '01.07.', months: 6, ak: pick([18000, 24000, 30000, 36000]), ndB: 6 },
+        { date: '01.10.', months: 3, ak: pick([24000, 32000, 48000]), ndB: 4 }
+      ]);
+      const bNeuWbk = proRataOpt.ak + pick([6000, 8000, 12000]);
+      const bNeuNdK = Math.max(4, proRataOpt.ndB - 1);
+
+      const bFuhAk = pick([36000, 42000, 48000, 54000, 60000]);
+      const bFuhWbk = bFuhAk + pick([8000, 12000, 16000]);
+      const bBgaAk = pick([80000, 90000, 100000, 110000, 120000]);
+      const bBgaWbk = bBgaAk + pick([16000, 20000, 24000]);
+      const bEspAk = pick([14000, 16000, 18000, 20000]);
+      const bEspWbk = bEspAk + pick([4000, 6000, 8000]);
+
+      app.afaAssets = [
+        { id: 'ast1', name: 'Geschäftsbauten (Gebäude)', accKey: 'gebaeude', ak: bGebAk, ndBilanz: 40, months: 12, fullDep: false, wbk: bGebWbk, ndKalk: 40 },
+        { id: 'ast2', name: 'Küchentechnik / Maschinen (Bestand)', accKey: 'maschinen', ak: bMaschAk, ndBilanz: 8, months: 12, fullDep: false, wbk: bMaschWbk, ndKalk: bMaschNdK },
+        { id: 'ast3', name: `Neuzugang Anlage (${proRataOpt.date})`, accKey: 'maschinen', ak: proRataOpt.ak, ndBilanz: proRataOpt.ndB, months: proRataOpt.months, fullDep: false, wbk: bNeuWbk, ndKalk: bNeuNdK },
+        { id: 'ast4', name: 'Lieferwagen B (Bestand Fuhrpark)', accKey: 'fuhrpark', ak: bFuhAk, ndBilanz: 6, months: 12, fullDep: false, wbk: bFuhWbk, ndKalk: 8 },
+        { id: 'ast5', name: 'BGA (Mobiliar & Ausstattung)', accKey: 'bga', ak: bBgaAk, ndBilanz: 5, months: 12, fullDep: false, wbk: bBgaWbk, ndKalk: 8 },
+        { id: 'ast6', name: 'Espressomaschine (7. Jahr · 1 €)', accKey: 'maschinen', ak: bEspAk, ndBilanz: 5, months: 12, fullDep: true, wbk: bEspWbk, ndKalk: 8 }
+      ];
+
+      const bGebAfa = bGebAk / 40;
+      const bMaschBestAfa = bMaschAk / 8;
+      const bNeuAfa = Math.round(((proRataOpt.ak / proRataOpt.ndB) * (proRataOpt.months / 12)) * 100) / 100;
+      const bMaschTotAfa = Math.round((bMaschBestAfa + bNeuAfa) * 100) / 100;
+      const bFuhAfa = bFuhAk / 6;
+      const bBgaAfa = bBgaAk / 5;
+      const b1Sum = Math.round((bGebAfa + bMaschTotAfa + bFuhAfa + bBgaAfa) * 100) / 100;
+
+      // B2: Einzel-Pro-rata-temporis (immer exakter ganzer Euro!)
+      const b2Opt = pick([
+        { dateStr: '14.09.', months: 4, monthList: 'Sep, Okt, Nov, Dez' },
+        { dateStr: '19.08.', months: 5, monthList: 'Aug, Sep, Okt, Nov, Dez' },
+        { dateStr: '08.10.', months: 3, monthList: 'Okt, Nov, Dez' },
+        { dateStr: '21.05.', months: 8, monthList: 'Mai bis Dez' }
+      ]);
+      const b2Nd = 6;
+      const b2Ak = pick([28800, 36000, 43200, 50400]); // immer durch 72 teilbar!
+      const b2YearAfa = b2Ak / b2Nd;
+      const b2Afa = (b2YearAfa * b2Opt.months) / 12;
+
+      // B3: GWG
+      const b3Qty = randInt(2, 5);
+      const b3Price = pick([480, 520, 590, 640, 690, 750, 780]);
+      const b3Total = b3Qty * b3Price;
+
+      // B4: Außerplanmäßige AfA Grundstück
+      const b4Bw = randInt(75, 130) * 1000;
+      const b4Loss = (profile === 'krise' ? randInt(24, 42) : randInt(12, 26)) * 1000;
+      const b4NewVal = b4Bw - b4Loss;
+
+      // B5: Vorübergehende Wertminderung Fangfrage
+      const b5Drop = randInt(10, 32) * 1000;
+
+      // --- ETAPPE C: ZEITLICHE ABGRENZUNG ---
+      const c1Opt = pick([
+        { start: '01.10.', end: '30.09.', oldM: 3, newM: 9 },
+        { start: '01.09.', end: '31.08.', oldM: 4, newM: 8 },
+        { start: '01.11.', end: '31.10.', oldM: 2, newM: 10 },
+        { start: '01.07.', end: '30.06.', oldM: 6, newM: 6 }
+      ]);
+      const c1Monthly = pick([450, 500, 600, 750, 800, 900, 1000]);
+      const c1Total = c1Monthly * 12;
+      const c1Arap = c1Monthly * c1Opt.newM;
+
+      const c2Opt = pick([
+        { label: 'das 1. Quartal (Jan–März)', months: 3 },
+        { label: 'Januar und Februar', months: 2 },
+        { label: 'das 1. Halbjahr (Jan–Juni)', months: 6 }
+      ]);
+      const c2Monthly = pick([800, 950, 1100, 1250, 1500]);
+      const c2Prap = c2Monthly * c2Opt.months;
+
+      const c3Netto = randInt(16, 48) * 100;
+      const c3Vst = Math.round(c3Netto * 0.19 * 100) / 100;
+      const c3Brutto = Math.round((c3Netto + c3Vst) * 100) / 100;
+
+      const c4Zins = randInt(14, 48) * 50;
+
+      const c5Years = pick([4, 5, 8, 10]);
+      const c5Annual = pick([600, 800, 1000, 1200, 1500]);
+      const c5Total = c5Annual * c5Years;
+
+      // --- ETAPPE D: FORDERUNGSBEWERTUNG ---
+      const d1Netto = (profile === 'krise' ? randInt(18, 36) : randInt(10, 22)) * 1000;
+      const d1Brutto = Math.round(d1Netto * 1.19 * 100) / 100;
+      const d2Rate = pick(pCfg.ewbRates);
+      const d2Quote = 100 - d2Rate;
+      const d2Ewb = Math.round(d1Netto * (d2Rate / 100) * 100) / 100;
+
+      const d3Netto = (profile === 'krise' ? randInt(12, 24) : randInt(6, 14)) * 500;
+      const d3Ust = Math.round(d3Netto * 0.19 * 100) / 100;
+      const d3Brutto = Math.round((d3Netto + d3Ust) * 100) / 100;
+
+      const d4Netto = randInt(12, 24) * 10000;
+      const d4Brutto = Math.round(d4Netto * 1.19 * 100) / 100;
+      const d4Rate = pCfg.pwbRate;
+      const d4Target = Math.round(d4Netto * (d4Rate / 100) * 100) / 100;
+      const d4Add = pick([400, 600, 800, 1000, 1200, 1500]);
+      const d4Old = Math.max(400, Math.round((d4Target - d4Add) * 100) / 100);
+      const d4ActualAdd = Math.round((d4Target - d4Old) * 100) / 100;
+
+      const d5Drop = pick([400, 500, 600, 800, 950]);
+      const d5Old = Math.round((d4Target + d5Drop) * 100) / 100;
+
+      // --- ETAPPE E: RÜCKSTELLUNGEN & FREMDWÄHRUNG ---
+      const e1Rst = Math.round(randInt(pCfg.prozess[0], pCfg.prozess[1]) / 500) * 500;
+      const e2Rst = Math.round(randInt(pCfg.instand[0], pCfg.instand[1]) / 500) * 500;
+      const e2Month = pick(['14. Januar', '18. Februar', '11. März']);
+      const e3Rst = randInt(8, 22) * 1000;
+      const e3Month = pick(['Mai', 'Juni', 'Juli']);
+
+      const e4Vz = randInt(6, 16) * 1000;
+      const e4Diff = Math.round(randInt(pCfg.gewstDiff[0], pCfg.gewstDiff[1]) / 100) * 100;
+      const e4Total = e4Vz + e4Diff;
+
+      const fxOpt = pick([
+        { usd: 10000, rOld: 1.10, rNew: 1.00 },
+        { usd: 15000, rOld: 1.12, rNew: 1.04 },
+        { usd: 20000, rOld: 1.08, rNew: 1.00 },
+        { usd: 25000, rOld: 1.10, rNew: 1.02 },
+        { usd: 12000, rOld: 1.15, rNew: 1.05 }
+      ]);
+      const e5OldEur = Math.round((fxOpt.usd / fxOpt.rOld) * 100) / 100;
+      const e5NewEur = Math.round((fxOpt.usd / fxOpt.rNew) * 100) / 100;
+      const e5Loss = Math.round((e5NewEur - e5OldEur) * 100) / 100;
+
+      // Werkbänke & Startsalden synchronisieren
+      app.vorratCalc = { q1: a3HalfQty, p1: a3P1, q2: a3HalfQty, p2: a3P2, market: a3Market };
+      app.fordCalc = { grossDoubtful: d1Brutto, ewbRate: d2Rate, grossGood: d4Brutto, pwbRate: d4Rate, pwbOld: d4Old };
+
+      const totalFordStart = Math.round((d1Brutto + d3Brutto + d4Brutto) * 100) / 100;
+      app.baseBalances = {
+        ...DEFAULT_PRECLOSING_BALANCES,
+        gebaeude: Math.max(bGebAk, b4Bw + bGebAfa + 40000),
+        maschinen: Math.round((bMaschAk * 0.75 + proRataOpt.ak) * 100) / 100,
+        bga: Math.round(bBgaAk * 0.75),
+        fuhrpark: Math.round(bFuhAk * 0.75 + b2Ak),
+        gwg: b3Total,
+        vorraete: a1Verf,
+        ford_ll: totalFordStart,
+        arap: c5Total,
+        pwb: d4Old,
+        verb_ll: Math.round((80000 + e5OldEur) * 100) / 100,
+        mietertrag: c2Prap + 12000,
+        versicherung: c1Total + 6000,
+        gewst: e4Vz
+      };
+
+      CASES = [
+        // ETAPPE A
+        {
+          id: 'M3-A1', etappe: 'A', tag: 'Inventur · Wareneinsatz',
+          title: 'Bestandsabgleich & Ermittlung des Wareneinsatzes',
+          text: `Auf dem Vorratskonto stehen zum 31.12. vor der Inventur ${fmtNumDe(a1Verf)} € (AB ${fmtNumDe(a1Ab)} € + unterjährige Zugänge ${fmtNumDe(a1Zug)} €). Die körperliche Inventur ergibt einen ordnungsgemäßen Endbestand von ${fmtNumDe(a1Eb)} €. Erfassen Sie den periodischen Verbrauch.`,
+          noBooking: false,
+          soll: [{ key: 'wareneinsatz', amount: a1We }],
+          haben: [{ key: 'vorraete', amount: a1We }],
+          calc: `Anfangsbestand (${fmtNumDe(a1Ab)} €) + Zugänge (${fmtNumDe(a1Zug)} €) = ${fmtNumDe(a1Verf)} € verfügbarer Bestand.\nAbzüglich Inventur-Endbestand (${fmtNumDe(a1Eb)} €) = ${fmtNumDe(a1We)} € Wareneinsatz.`,
+          logic: 'Bei bestandsorientierter Buchung (Zugänge auf Aktivkonto Vorräte) wird der Aufwand erst durch die Inventur zum 31.12. über „Wareneinsatz an Vorräte“ gebucht (§ 240 HGB).',
+          trap: `Niemals den Endbestand (${fmtNumDe(a1Eb)} €) als Aufwand buchen! Im Aufwand steht immer die Differenz (Verbrauch = ${fmtNumDe(a1We)} €).`
+        },
+        {
+          id: 'M3-A2', etappe: 'A', tag: 'Inventurdifferenz · Schwund',
+          title: 'Verderb & Bruch im Lager (Inventurdifferenz)',
+          text: `Bei der Detailzählung des Lagers zeigt sich gegenüber dem Soll-Inventurbestand von ${fmtNumDe(a1Eb)} € ein tatsächlicher, verwertbarer Bestand von nur ${fmtNumDe(a2Ist)} €. Ursache sind Bruch und Verderb im Wert von ${fmtNumDe(a2Schwund)} €.`,
+          noBooking: false,
+          soll: [{ key: 'afa_uv', amount: a2Schwund }],
+          haben: [{ key: 'vorraete', amount: a2Schwund }],
+          calc: `Sollbestand ${fmtNumDe(a1Eb)} € − Istbestand ${fmtNumDe(a2Ist)} € = ${fmtNumDe(a2Schwund)} € Inventurschwund / Vorratsabschreibung.`,
+          logic: 'Ungewöhnlicher Verderb, Bruch oder Schwund mindert das Umlaufvermögen sofort erfolgswirksam über Abschreibungen auf Umlaufvermögen (Vorräte) an Vorräte.',
+          trap: 'Keine Vorsteuerkorrektur! Bruch und betriebsüblicher Verderb sind kein steuerbarer Umsatz und führen nicht zur Rückzahlung von Vorsteuer.'
+        },
+        {
+          id: 'M3-A3', etappe: 'A', tag: '§ 253 Abs. 4 HGB · Niederstwert',
+          title: 'Vorratsbewertung: Durchschnittspreis vs. Stichtags-Marktpreis',
+          text: `Ein Sonderposten von ${a3TotalQty} Einheiten wurde im Jahr in zwei Chargen beschafft (${a3HalfQty} Stk. à ${fmtNumDe(a3P1)} € und ${a3HalfQty} Stk. à ${fmtNumDe(a3P2)} €) und steht zum gewogenen Durchschnittspreis in den Büchern. Am 31.12. ist der Wiederbeschaffungs-/Marktpreis auf ${fmtNumDe(a3Market)} €/Stk. gesunken.`,
+          noBooking: false,
+          soll: [{ key: 'afa_uv', amount: a3WriteDown }],
+          haben: [{ key: 'vorraete', amount: a3WriteDown }],
+          calc: `Durchschnittspreis: (${a3HalfQty} × ${a3P1} € + ${a3HalfQty} × ${a3P2} €) / ${a3TotalQty} = ${fmtNumDe(a3Avg)} €/Stk. → Buchwert = ${fmtNumDe(a3Book)} €.\nStichtagswert: ${a3TotalQty} × ${fmtNumDe(a3Market)} € = ${fmtNumDe(a3MarketTotal)} €.\nZwingende Abwertung: ${fmtNumDe(a3Book)} € − ${fmtNumDe(a3MarketTotal)} € = ${fmtNumDe(a3WriteDown)} €.`,
+          logic: 'Im Umlaufvermögen gilt das STRENGE Niederstwertprinzip (§ 253 Abs. 4 HGB): Selbst bei nur vorübergehender Wertminderung MUSS auf den niedrigeren Marktpreis abgeschrieben werden.',
+          trap: `Falle: Erst den Durchschnittspreis (${fmtNumDe(a3Avg)} €) berechnen und danach den Abschreibungsbetrag (${fmtNumDe(a3WriteDown)} €) – nicht den Endwert (${fmtNumDe(a3MarketTotal)} €) – buchen!`
+        },
+        {
+          id: 'M3-A4', etappe: 'A', tag: 'Fangfrage · Anschaffungskostenprinzip',
+          title: 'Gestiegener Marktpreis bei gelagerten Vorräten',
+          text: `Ein Bestand hochwertiger Spezialwaren wurde im Frühjahr für ${fmtNumDe(a4Ak)} € eingekauft. Durch knappe Weltmarktangebote liegt der aktuelle Marktpreis am 31.12. bei ${fmtNumDe(a4Market)} €.`,
+          noBooking: true,
+          soll: [],
+          haben: [],
+          calc: `AK = ${fmtNumDe(a4Ak)} € vs. Marktpreis = ${fmtNumDe(a4Market)} € → Höchstwert sind die historischen AK (${fmtNumDe(a4Ak)} €). Wertansatz bleibt unverändert.`,
+          logic: 'Nach dem Anschaffungskosten- und Realisationsprinzip (§ 253 Abs. 1 S. 1 & § 252 Abs. 1 Nr. 4 HGB) dürfen nicht realisierte Gewinne niemals gebucht werden.',
+          trap: 'Klassische Examensfalle! Keine Zuschreibung über AK hinaus → Checkbox „Keine Buchung erforderlich“ aktivieren!'
+        },
+
+        // ETAPPE B
+        {
+          id: 'M3-B1', etappe: 'B', tag: 'Multi-Anlagen-AfA · Sammelbuchung',
+          title: 'Planmäßige bilanzielle Jahres-AfA laut Anlagenspiegel',
+          text: `Buchen Sie die gesamte planmäßige bilanzielle Abschreibung aus dem Anlagenspiegel oben als Sammelbuchung: Gebäude ${fmtNumDe(bGebAfa)} €, Maschinen/Technik ${fmtNumDe(bMaschTotAfa)} € (Bestand ${fmtNumDe(bMaschBestAfa)} € + Neuzugang ${proRataOpt.date} ${proRataOpt.months}/12 = ${fmtNumDe(bNeuAfa)} €), Fuhrpark ${fmtNumDe(bFuhAfa)} €, BGA ${fmtNumDe(bBgaAfa)} €. Die voll abgeschriebene Espressomaschine (1 €) läuft weiter.`,
+          noBooking: false,
+          soll: [{ key: 'afa_plan', amount: b1Sum }],
+          haben: [
+            { key: 'gebaeude', amount: bGebAfa },
+            { key: 'maschinen', amount: bMaschTotAfa },
+            { key: 'fuhrpark', amount: bFuhAfa },
+            { key: 'bga', amount: bBgaAfa }
+          ],
+          calc: `Gebäude ${fmtNumDe(bGebAfa)} € + Maschinen ${fmtNumDe(bMaschTotAfa)} € + Fuhrpark ${fmtNumDe(bFuhAfa)} € + BGA ${fmtNumDe(bBgaAfa)} € + 1-€-Anlage 0,00 € = ${fmtNumDe(b1Sum)} €.`,
+          logic: 'Direkte Abschreibung im Anlagevermögen: Das Aufwandskonto „Planmäßige Abschreibungen“ steht im Soll, die einzelnen Sachanlagekonten werden im Haben gemindert.',
+          trap: `Zwei Fallen in einem Fall: (1) Neuzugang vom ${proRataOpt.date} nur ${proRataOpt.months}/12 (${fmtNumDe(bNeuAfa)} €)! (2) Die 1-€-Espressomaschine hat 0,00 € bilanzielle AfA!`
+        },
+        {
+          id: 'M3-B2', etappe: 'B', tag: 'Pro rata temporis · Einzelrechnung',
+          title: `Zeitanteilige AfA für Neuzugang am ${b2Opt.dateStr}`,
+          text: `Zusätzlich wurde am ${b2Opt.dateStr} ein neuer Elektro-Transporter für ${fmtNumDe(b2Ak)} € netto angeschafft (betriebsgewöhnliche Nutzungsdauer ${b2Nd} Jahre, lineare Abschreibung). Buchen Sie die anteilige Abschreibung bis zum 31.12.`,
+          noBooking: false,
+          soll: [{ key: 'afa_plan', amount: b2Afa }],
+          haben: [{ key: 'fuhrpark', amount: b2Afa }],
+          calc: `Jahres-AfA: ${fmtNumDe(b2Ak)} € / ${b2Nd} Jahre = ${fmtNumDe(b2YearAfa)} €/Jahr.\nAngefangener Monat zählt voll (${b2Opt.monthList}) = ${b2Opt.months} Monate.\nAnteilige AfA: ${fmtNumDe(b2YearAfa)} € × ${b2Opt.months} / 12 = ${fmtNumDe(b2Afa)} €.`,
+          logic: 'Nach § 7 Abs. 1 Satz 4 EStG wird im Anschaffungsjahr monatsgenau abgeschrieben (pro rata temporis), wobei der Anschaffungsmonat voll zählt.',
+          trap: `Den angefangenen Monat nicht vergessen! Ab ${b2Opt.dateStr} bis 31.12. zählen exakt ${b2Opt.months}/12!`
+        },
+        {
+          id: 'M3-B3', etappe: 'B', tag: '§ 6 Abs. 2 EStG · GWG',
+          title: 'Sofortabschreibung Geringwertiger Wirtschaftsgüter (GWG)',
+          text: `Im November wurden ${b3Qty} mobile Kassenterminals (je ${fmtNumDe(b3Price)} € netto, insgesamt ${fmtNumDe(b3Total)} €) auf dem Bestandskonto GWG erfasst. Führen Sie zum 31.12. die volle Sofortabschreibung durch.`,
+          noBooking: false,
+          soll: [{ key: 'afa_gwg', amount: b3Total }],
+          haben: [{ key: 'gwg', amount: b3Total }],
+          calc: `${b3Qty} × ${fmtNumDe(b3Price)} € netto = ${fmtNumDe(b3Total)} €. Da jedes Gut ≤ 800,00 € netto kostet und selbstständig nutzbar ist, erfolgt 100 % Sofortabschreibung.`,
+          logic: 'GWG zwischen 250,01 € und 800,00 € netto werden aktiviert und im Jahr der Anschaffung vollständig abgeschrieben (Sofortabschreibung GWG an GWG).',
+          trap: 'Bei GWG gilt KEIN pro rata temporis! Auch bei Kauf im November werden volle 100 % abgeschrieben.'
+        },
+        {
+          id: 'M3-B4', etappe: 'B', tag: '§ 253 Abs. 3 S. 5 HGB · Dauernde Wertmind.',
+          title: 'Außerplanmäßige Abschreibung auf ein Grundstück',
+          text: `Auf einem unbebauten Betriebsgrundstück (Buchwert ${fmtNumDe(b4Bw)} €) werden behördlich Altlasten festgestellt. Ein Gutachter bestätigt eine voraussichtlich dauernde Wertminderung auf ${fmtNumDe(b4NewVal)} €.`,
+          noBooking: false,
+          soll: [{ key: 'afa_ausser', amount: b4Loss }],
+          haben: [{ key: 'gebaeude', amount: b4Loss }],
+          calc: `Buchwert ${fmtNumDe(b4Bw)} € − neuer beizulegender Wert ${fmtNumDe(b4NewVal)} € = ${fmtNumDe(b4Loss)} € außerplanmäßige Abschreibung.`,
+          logic: 'Obwohl Grund und Boden nicht planmäßig abgeschrieben wird, besteht bei voraussichtlich DAUERNDER Wertminderung zwingende Abschreibungspflicht (§ 253 Abs. 3 S. 5 HGB).',
+          trap: 'Unbedingt „Außerplanmäßige Abschreibungen auf AV“ wählen – nicht planmäßige AfA!'
+        },
+        {
+          id: 'M3-B5', etappe: 'B', tag: 'Fangfrage · Gemildertes Niederstwertprinzip',
+          title: 'Vorübergehende Wertminderung beim Geschäftsgebäude',
+          text: `Durch eine für 4 Monate angekündigte Straßenbaustelle direkt vor dem Eingang schätzt ein Makler den Verkehrswert des Gebäudes vorübergehend um ${fmtNumDe(b5Drop)} € niedriger ein. Nach Bauende ist der alte Wert wiederhergestellt.`,
+          noBooking: true,
+          soll: [],
+          haben: [],
+          calc: 'Wertminderung = vorübergehend, Sachanlagevermögen → Abschreibungsverbot (0,00 €).',
+          logic: 'Im Anlagevermögen gilt das GEMILDERTE Niederstwertprinzip (§ 253 Abs. 3 S. 5–6 HGB): Bei nur vorübergehender Wertminderung besteht für Sachanlagen ein striktes Abschreibungsverbot.',
+          trap: 'Gegenstück zu Etappe A: Im UV Pflicht zur Abwertung, im Sach-AV striktes Verbot → Keine Buchung!'
+        },
+
+        // ETAPPE C
+        {
+          id: 'M3-C1', etappe: 'C', tag: 'Transitorisch · ARAP',
+          title: 'Bildung Aktiver Rechnungsabgrenzungsposten (Jahresversicherung)',
+          text: `Am ${c1Opt.start} wurde die Jahresprämie der Betriebsversicherung in Höhe von ${fmtNumDe(c1Total)} € (USt-frei) für den Zeitraum ${c1Opt.start} bis ${c1Opt.end} des Folgejahres überwiesen und vollständig als Versicherungsaufwand gebucht. Grenzen Sie zum 31.12. ab.`,
+          noBooking: false,
+          soll: [{ key: 'arap', amount: c1Arap }],
+          haben: [{ key: 'versicherung', amount: c1Arap }],
+          calc: `Monatsbetrag: ${fmtNumDe(c1Total)} € / 12 = ${fmtNumDe(c1Monthly)} €.\nAltes Jahr: ${c1Opt.oldM} Monate. Neues Jahr: ${c1Opt.newM} Monate = ${c1Opt.newM} × ${fmtNumDe(c1Monthly)} € = ${fmtNumDe(c1Arap)} €.`,
+          logic: 'Ausgabe im alten Jahr, Aufwand für eine bestimmte Zeit nach dem Stichtag = Aktiver RAP (§ 250 Abs. 1 HGB).',
+          trap: `Immer die Monate des FOLGEJAHRES (${c1Opt.newM}/12 = ${fmtNumDe(c1Arap)} €) aus dem Aufwand herausbuchen – nicht die des alten Jahres!`
+        },
+        {
+          id: 'M3-C2', etappe: 'C', tag: 'Transitorisch · PRAP',
+          title: 'Bildung Passiver Rechnungsabgrenzungsposten (Mietvorauszahlung)',
+          text: `Der gewerbliche Mieter eines Nebengebäudes hat am 28.12. bereits die Kaltmiete für ${c2Opt.label} des Folgejahres (${fmtNumDe(c2Prap)} €, steuerfrei) überwiesen. Der Betrag wurde beim Eingang auf Mieterträge gebucht.`,
+          noBooking: false,
+          soll: [{ key: 'mietertrag', amount: c2Prap }],
+          haben: [{ key: 'prap', amount: c2Prap }],
+          calc: `Der gesamte Zeitraum (${c2Opt.months} Monate im Folgejahr) = ${fmtNumDe(c2Prap)} € muss vollständig passiv abgegrenzt werden.`,
+          logic: 'Einnahme vor dem Bilanzstichtag, Ertrag für eine bestimmte Zeit danach = Passiver RAP (§ 250 Abs. 2 HGB).',
+          trap: 'Kein Bankkonto anfassen! Das Geld ist schon am 28.12. geflossen; am 31.12. nur Mieterträge an PRAP buchen.'
+        },
+        {
+          id: 'M3-C3', etappe: 'C', tag: 'Antizipativ · Sonstige Verbindlichkeit + VSt',
+          title: 'Noch nicht bezahlte Dezember-Stromrechnung (exakter Beleg)',
+          text: `Am 31.12. liegt die exakte Abrechnung der Stadtwerke für den Dezember-Stromverbrauch vor: ${fmtNumDe(c3Netto)} € netto zzgl. 19 % USt (${fmtNumDe(c3Vst)} €). Die Abbuchung erfolgt erst am 15.01. des Folgejahres.`,
+          noBooking: false,
+          soll: [
+            { key: 'energie', amount: c3Netto },
+            { key: 'vst19', amount: c3Vst }
+          ],
+          haben: [{ key: 'sonst_verb', amount: c3Brutto }],
+          calc: `Netto-Aufwand ${fmtNumDe(c3Netto)} € + 19 % VSt (${fmtNumDe(c3Vst)} €) = ${fmtNumDe(c3Brutto)} € Brutto-Verbindlichkeit.`,
+          logic: 'Aufwand im alten Jahr, Zahlung im neuen Jahr bei exakt bekannter Höhe & Fälligkeit = Sonstige Verbindlichkeiten (antizipativ). Vorsteuer ist bereits abziehbar!',
+          trap: 'Keine Rückstellung bilden (Beleg ist exakt!) und die 19 % Vorsteuer nicht vergessen!'
+        },
+        {
+          id: 'M3-C4', etappe: 'C', tag: 'Antizipativ · Sonstige Forderung',
+          title: 'Abgrenzung ausstehender Festgeldzinsen für Q4',
+          text: `Für ein betriebliches Festgeldkonto stehen dem Unternehmen für die Monate Oktober bis Dezember vertraglich ${fmtNumDe(c4Zins)} € Guthabenzinsen zu. Die Bank schreibt den Betrag erst am 02.01. des Folgejahres gut.`,
+          noBooking: false,
+          soll: [{ key: 'sonst_ford', amount: c4Zins }],
+          haben: [{ key: 'zinsertrag', amount: c4Zins }],
+          calc: `Zinsanspruch für Q4 = ${fmtNumDe(c4Zins)} € (umsatzsteuerfrei).`,
+          logic: 'Ertrag gehört wirtschaftlich ins alte Jahr, Zahlung erst im neuen Jahr = Sonstige Forderungen an Zinserträge.',
+          trap: 'Nicht mit ARAP verwechseln! Beim ARAP floss schon Geld; hier warten wir noch auf den Zahlungseingang.'
+        },
+        {
+          id: 'M3-C5', etappe: 'C', tag: '§ 250 Abs. 3 HGB · Disagio',
+          title: 'Planmäßige Jahresauflösung eines aktivierten Disagios',
+          text: `Am 01.01. wurde bei Aufnahme eines ${c5Years}-jährigen Bankdarlehens ein Disagio (Damnum) von ${fmtNumDe(c5Total)} € im ARAP aktiviert. Erfassen Sie die zeitanteilige Auflösung für das erste Laufzeitjahr zum 31.12.`,
+          noBooking: false,
+          soll: [{ key: 'zinsaufwand', amount: c5Annual }],
+          haben: [{ key: 'arap', amount: c5Annual }],
+          calc: `Aktiviertes Disagio ${fmtNumDe(c5Total)} € / ${c5Years} Jahre Laufzeit = ${fmtNumDe(c5Annual)} € Zinsaufwand pro Jahr.`,
+          logic: 'Ein im ARAP aktiviertes Disagio (§ 250 Abs. 3 HGB) wird planmäßig über die Laufzeit als Zinsaufwand aufgelöst.',
+          trap: 'Nicht auf „Planmäßige AfA“ buchen! Wirtschaftlich ist ein Disagio vorausbezahlter Zins → Zinsaufwendungen.'
+        },
+
+        // ETAPPE D
+        {
+          id: 'M3-D1', etappe: 'D', tag: 'Kette 1/4 · Zweifelhafte (BRUTTO!)',
+          title: 'Umbuchung einer insolvenzgefährdeten Kundenforderung',
+          text: `Über das Vermögen eines Großkunden wird im Dezember ein vorläufiges Insolvenzverfahren eröffnet. Die offene Rechnung aus dem laufenden Jahr beträgt ${fmtNumDe(d1Brutto)} € brutto (inkl. 19 % USt). Buchen Sie die Forderung zunächst um.`,
+          noBooking: false,
+          soll: [{ key: 'zweif_ford', amount: d1Brutto }],
+          haben: [{ key: 'ford_ll', amount: d1Brutto }],
+          calc: `Voller Rechnungsbetrag (BRUTTO) = ${fmtNumDe(d1Brutto)} €. (Netto = ${fmtNumDe(d1Netto)} €, wird erst für die EWB benötigt!)`,
+          logic: 'Reiner Aktivtausch: Zweifelhafte Forderungen an Forderungen a. L. u. L. – immer zum vollen BRUTTO-Betrag!',
+          trap: 'Bei der Umbuchung auf Zweifelhafte darf die Umsatzsteuer NICHT korrigiert werden!'
+        },
+        {
+          id: 'M3-D2', etappe: 'D', tag: 'Kette 2/4 · Einzelwertberichtigung (NETTO!)',
+          title: `Bildung der Einzelwertberichtigung (${d2Rate} % Ausfallquote)`,
+          text: `Der Insolvenzverwalter (Forderung ${fmtNumDe(d1Brutto)} € brutto inkl. 19 % USt) kündigt an, dass voraussichtlich ${d2Rate} % der Forderung verloren sind (erwartete Quote: ${d2Quote} %). Bilden Sie die indirekte EWB zum 31.12.`,
+          noBooking: false,
+          soll: [{ key: 'ewb_pwb_aufw', amount: d2Ewb }],
+          haben: [{ key: 'ewb', amount: d2Ewb }],
+          calc: `1. Nettobetrag: ${fmtNumDe(d1Brutto)} € / 1,19 = ${fmtNumDe(d1Netto)} €.\n2. Erwarteter Ausfall (${d2Rate} %): ${fmtNumDe(d1Netto)} € × ${d2Rate} % = ${fmtNumDe(d2Ewb)} €.`,
+          logic: 'Drohende Forderungsverluste werden über die EWB stets nur vom NETTO-Betrag gebildet, weil die USt erst bei endgültigem Ausfall korrigiert wird.',
+          trap: `Niemals ${d2Rate} % vom Brutto (${fmtNumDe(d1Brutto)} €) rechnen und Ausfallquote (${d2Rate} %) nicht mit Zahlungsquote (${d2Quote} %) verwechseln!`
+        },
+        {
+          id: 'M3-D3', etappe: 'D', tag: 'Kette 3/4 · Totalausfall (§ 17 UStG)',
+          title: 'Endgültiger Forderungsausfall inkl. Umsatzsteuerkorrektur',
+          text: `Ein anderer Kunde (offene Rechnung ${fmtNumDe(d3Brutto)} € brutto inkl. 19 % USt, bisher nicht wertberichtigt) ist zahlungsunfähig; das Insolvenzverfahren wurde mangels Masse endgültig eingestellt. Buchen Sie den Totalausfall.`,
+          noBooking: false,
+          soll: [
+            { key: 'ford_verlust', amount: d3Netto },
+            { key: 'ust19', amount: d3Ust }
+          ],
+          haben: [{ key: 'ford_ll', amount: d3Brutto }],
+          calc: `Netto-Verlust: ${fmtNumDe(d3Brutto)} € / 1,19 = ${fmtNumDe(d3Netto)} €.\nUSt-Korrektur (19 %): ${fmtNumDe(d3Brutto)} € − ${fmtNumDe(d3Netto)} € = ${fmtNumDe(d3Ust)} €.`,
+          logic: 'Steht die Uneinbringlichkeit ENDGÜLTIG fest, wird die Umsatzsteuer nach § 17 Abs. 2 Nr. 1 UStG im Soll berichtigt.',
+          trap: 'Die USt-Korrektur ist NUR beim endgültigen Ausfall erlaubt – niemals bei einer bloßen EWB oder PWB!'
+        },
+        {
+          id: 'M3-D4', etappe: 'D', tag: 'Kette 4a · PWB-Erhöhung (NETTO!)',
+          title: 'Anpassung der Pauschalwertberichtigung (Erhöhung)',
+          text: `Nach Ausbuchung der zweifelhaften und ausgefallenen Posten verbleiben einwandfreie Forderungen von ${fmtNumDe(d4Brutto)} € brutto (alle 19 % USt). Das allgemeine Ausfallrisiko beträgt ${String(d4Rate).replace('.', ',')} %. Der Vorjahresbestand auf dem Konto PWB liegt bei ${fmtNumDe(d4Old)} €.`,
+          noBooking: false,
+          soll: [{ key: 'ewb_pwb_aufw', amount: d4ActualAdd }],
+          haben: [{ key: 'pwb', amount: d4ActualAdd }],
+          calc: `1. Einwandfreie Netto-Forderungen: ${fmtNumDe(d4Brutto)} € / 1,19 = ${fmtNumDe(d4Netto)} €.\n2. Ziel-PWB (${String(d4Rate).replace('.', ',')} %): ${fmtNumDe(d4Target)} €.\n3. Erhöhungsbedarf: ${fmtNumDe(d4Target)} € − ${fmtNumDe(d4Old)} € (Altbestand) = ${fmtNumDe(d4ActualAdd)} €.`,
+          logic: 'Die PWB wird nur um die Differenz zum Vorjahresbestand aufgestockt.',
+          trap: `Immer den Altbestand (${fmtNumDe(d4Old)} €) abziehen! Wer ${fmtNumDe(d4Target)} € bucht, verdoppelt den Bestand.`
+        },
+        {
+          id: 'M3-D5', etappe: 'D', tag: 'Kette 4b · PWB-Herabsetzung (Ertrag)',
+          title: 'Gegenprobe: Herabsetzung einer überdotierten PWB',
+          text: `Sonderfall zum Einüben der Gegenrichtung: Der ermittelte neue PWB-Bedarf zum 31.12. beträgt ${fmtNumDe(d4Target)} €, der bisherige Bestand auf dem Konto PWB liegt jedoch noch bei ${fmtNumDe(d5Old)} €. Passen Sie das Konto an.`,
+          noBooking: false,
+          soll: [{ key: 'pwb', amount: d5Drop }],
+          haben: [{ key: 'ertrag_pwb', amount: d5Drop }],
+          calc: `Altbestand PWB ${fmtNumDe(d5Old)} € − neuer Zielbestand ${fmtNumDe(d4Target)} € = ${fmtNumDe(d5Drop)} € Herabsetzung (Ertrag).`,
+          logic: 'Eine überdotierte PWB wird im Soll abgebaut und gewinnerhöhend auf „Erträge aus Herabsetzung PWB/EWB“ gebucht.',
+          trap: 'Niemals das Aufwandskonto im Haben kürzen (Saldierungsverbot § 246 Abs. 2 HGB)!'
+        },
+
+        // ETAPPE E
+        {
+          id: 'M3-E1', etappe: 'E', tag: '§ 249 Abs. 1 HGB · Ungewisse Verb.',
+          title: 'Rückstellung für schwebendes Schadensersatzverfahren',
+          text: `Ein Gast fordert wegen eines Unfalls im Eingangsbereich Schadensersatz. Das Verfahren läuft noch; der Rechtsanwalt beziffert das realistische Zahlungs- und Prozessrisiko zum 31.12. auf ${fmtNumDe(e1Rst)} €.`,
+          noBooking: false,
+          soll: [{ key: 'sonst_aufw', amount: e1Rst }],
+          haben: [{ key: 'sonst_rst', amount: e1Rst }],
+          calc: `Geschätzter Erfüllungsbetrag laut Anwalt = ${fmtNumDe(e1Rst)} €.`,
+          logic: 'Ungewisse Verbindlichkeiten mit wirtschaftlicher Ursache im alten Jahr unterliegen der Passivierungspflicht (§ 249 Abs. 1 S. 1 HGB).',
+          trap: 'Keine Vorsteuer buchen! Rückstellungen werden grundsätzlich ohne Vorsteuer gebildet.'
+        },
+        {
+          id: 'M3-E2', etappe: 'E', tag: '§ 249 Abs. 1 S. 2 HGB · 3-Monats-Regel',
+          title: `Rückstellung für unterlassene Instandhaltung (Nachholung ${e2Month})`,
+          text: `Eine dringend fällige Reparatur der technischen Anlage (Kostenvoranschlag: ${fmtNumDe(e2Rst)} € netto) konnte im Dezember nicht mehr stattfinden und ist verbindlich für den ${e2Month} des Folgejahres angesetzt.`,
+          noBooking: false,
+          soll: [{ key: 'reparatur', amount: e2Rst }],
+          haben: [{ key: 'sonst_rst', amount: e2Rst }],
+          calc: `Geschätzter Netto-Reparaturaufwand = ${fmtNumDe(e2Rst)} € (Nachholung innerhalb der ersten 3 Monate).`,
+          logic: 'Unterlassene Instandhaltung mit Nachholung in den Monaten Januar–März unterliegt der strengen Rückstellungspflicht (§ 249 Abs. 1 S. 2 Nr. 1 HGB).',
+          trap: 'Immer nur zum NETTO-Betrag bilden – die Vorsteuer entsteht erst bei Rechnungseingang nach Ausführung.'
+        },
+        {
+          id: 'M3-E3', etappe: 'E', tag: 'Fangfrage · Instandhaltung nach > 3 Monaten',
+          title: `Unterlassene Renovierung mit Nachholung erst im ${e3Month}`,
+          text: `Eine im Herbst verschobene Fassaden- und Terrassenrenovierung (geschätzt ${fmtNumDe(e3Rst)} €) wird wetterbedingt erst im ${e3Month} des Folgejahres durchgeführt. Prüfen Sie die Bilanzierung zum 31.12.`,
+          noBooking: true,
+          soll: [],
+          haben: [],
+          calc: `Nachholung im ${e3Month} (> 3 Monate nach Bilanzstichtag) → striktes Passivierungsverbot!`,
+          logic: 'Nach § 249 Abs. 1 S. 2 Nr. 1 i. V. m. Abs. 2 HGB besteht ab Monat 4 ein absolutes Passivierungsverbot für unterlassene Instandhaltung.',
+          trap: 'Klassische Fangfrage! Keine Rückstellung bilden → Checkbox „Keine Buchung erforderlich“ aktivieren!'
+        },
+        {
+          id: 'M3-E4', etappe: 'E', tag: 'Steuerrückstellung · Gewerbesteuer',
+          title: 'Rückstellung für Gewerbesteuer-Abschlusszahlung',
+          text: `Die vorläufige steuerliche Gewinnermittlung ergibt eine voraussichtliche Jahres-Gewerbesteuer von ${fmtNumDe(e4Total)} €. Im laufenden Jahr wurden bereits ${fmtNumDe(e4Vz)} € Gewerbesteuer-Vorauszahlungen gebucht. Bilden Sie die Rückstellung.`,
+          noBooking: false,
+          soll: [{ key: 'gewst', amount: e4Diff }],
+          haben: [{ key: 'steuer_rst', amount: e4Diff }],
+          calc: `Gesamt-Gewerbesteuer ${fmtNumDe(e4Total)} € − Vorauszahlungen ${fmtNumDe(e4Vz)} € = ${fmtNumDe(e4Diff)} € Nachzahlung.`,
+          logic: 'Die offene Gewerbesteuer-Abschlusszahlung wird über „Gewerbesteuer an Steuerrückstellungen“ passiviert.',
+          trap: `Nicht die vollen ${fmtNumDe(e4Total)} € buchen! Nur die offene Differenz (${fmtNumDe(e4Diff)} €) nach Abzug der Vorauszahlungen.`
+        },
+        {
+          id: 'M3-E5', etappe: 'E', tag: '§ 256a HGB · Fremdwährung (Höchstwert)',
+          title: 'Stichtagsbewertung einer USD-Lieferantenverbindlichkeit',
+          text: `Im November wurde eine offene US-Lieferantenrechnung über ${new Intl.NumberFormat('de-DE').format(fxOpt.usd)} USD zum damaligen Kurs (1 € = ${String(fxOpt.rOld.toFixed(2)).replace('.', ',')} USD) mit ${fmtNumDe(e5OldEur)} € eingebucht. Am 31.12. fällt der Euro auf den Stichtagskurs 1 € = ${String(fxOpt.rNew.toFixed(2)).replace('.', ',')} USD (Restlaufzeit: 2 Monate). Bewerten Sie die Verbindlichkeit.`,
+          noBooking: false,
+          soll: [{ key: 'wahrungsverlust', amount: e5Loss }],
+          haben: [{ key: 'verb_ll', amount: e5Loss }],
+          calc: `Einbuchungswert: ${fxOpt.usd} USD / ${fxOpt.rOld.toFixed(2)} = ${fmtNumDe(e5OldEur)} €.\nStichtagswert 31.12.: ${fxOpt.usd} USD / ${fxOpt.rNew.toFixed(2)} = ${fmtNumDe(e5NewEur)} €.\nKursverlust (Schulderhöhung): ${fmtNumDe(e5NewEur)} € − ${fmtNumDe(e5OldEur)} € = ${fmtNumDe(e5Loss)} €.`,
+          logic: 'Bei Verbindlichkeiten gilt das Höchstwert- und Imparitätsprinzip (§ 252 Abs. 1 Nr. 4 & § 256a HGB): Steigt der Euro-Betrag der Schuld, muss der Kursverlust sofort gebucht werden.',
+          trap: 'Bei Kursgewinn (Euro steigt) gilt für Restlaufzeiten > 1 Jahr das Realisationsprinzip (Gewinnverbot) – nur bei ≤ 1 Jahr (§ 256a S. 2 HGB) darf ein Gewinn ausgewiesen werden.'
+        }
+      ];
+    }
+
     // =========================================================================
     // 3. STATE & STORAGE (ANDROID-SICHER)
     // =========================================================================
@@ -1135,6 +1672,9 @@
       companyName: 'Hotel & Bistro Bergmannhof GmbH',
       fiscalYear: 2026,
       industryKey: 'hospitality',
+      scenarioProfile: 'standard',
+      scenarioSeed: 0,
+      scenarioSelect: 'auto',
 
       activeEtappe: 'A',
       activeCaseId: 'M3-A1',
@@ -1154,6 +1694,9 @@
 
       // Interaktive Werkzeuge State
       afaAssets: JSON.parse(JSON.stringify(DEFAULT_AFA_ASSETS)),
+      afaKlrChoices: {},
+      afaKlrChecked: false,
+      afaKlrShowExplain: false,
       vorratCalc: { q1: 100, p1: 40, q2: 100, p2: 50, market: 38 },
       fordCalc: { grossDoubtful: 14280, ewbRate: 60, grossGood: 178500, pwbRate: 2, pwbOld: 2200 },
 
@@ -1293,7 +1836,7 @@
       return ledger;
     }
 
-    // Berechnet Multi-Anlagen-AfA-Spiegel
+    // Berechnet Multi-Anlagen-AfA-Spiegel inkl. dynamischer KLR-Art-Logik
     function computeAfaSummary() {
       let sumAk = 0, sumBilanz = 0, sumWbk = 0, sumKalk = 0, invalidCount = 0;
       const rows = app.afaAssets.map(a => {
@@ -1304,17 +1847,56 @@
         const months = Math.min(12, Math.max(1, Number(a.months) || 12));
         const bilanzAfa = a.fullDep ? 0 : Math.round(((ak / ndB) * (months / 12)) * 100) / 100;
         const kalkAfa = Math.round(((wbk / ndK) * (months / 12)) * 100) / 100;
+        const diff = Math.round((kalkAfa - bilanzAfa) * 100) / 100;
         const wbkInvalid = wbk < ak;
         if (wbkInvalid) invalidCount++;
         sumAk += ak; sumBilanz += bilanzAfa; sumWbk += wbk; sumKalk += kalkAfa;
+
+        let klrType = 'Anderskosten';
+        let klrReason = '';
+        let klrHint = '';
+
+        if (bilanzAfa === 0 && kalkAfa > 0) {
+          klrType = 'Zusatzkosten';
+          klrReason = `Bilanz-AfA = 0,00 € (voll auf 1 € abgeschrieben), aber wirtschaftliche Weiternutzung → kalk. AfA (${fmtEur(kalkAfa)}) sind reine Zusatzkosten (aufwandlose Kosten).`;
+          klrHint = `In der FiBu steht hier 0,00 € Aufwand, in der KLR fallen aber ${fmtEur(kalkAfa)} an – wie nennt man „aufwandlose Kosten“?`;
+        } else if (bilanzAfa > 0 && kalkAfa === 0) {
+          klrType = 'Neutraler Aufwand';
+          klrReason = `Es fällt bilanzielle AfA (${fmtEur(bilanzAfa)}) an, aber 0,00 € kalkulatorische AfA → Neutraler Aufwand.`;
+          klrHint = `Aufwand in der FiBu, aber 0,00 € Kosten in der KLR – das ist neutraler Aufwand.`;
+        } else if (bilanzAfa > 0 && Math.abs(diff) <= 0.01) {
+          klrType = 'Grundkosten';
+          klrReason = `Bilanz-AfA (${fmtEur(bilanzAfa)}) und kalk. AfA (${fmtEur(kalkAfa)}) stimmen exakt überein → Grundkosten (= Zweckaufwand, keine Korrektur nötig).`;
+          klrHint = `Beide Beträge sind exakt gleich (${fmtEur(bilanzAfa)}) – wie heißen aufwandgleiche Kosten?`;
+        } else {
+          klrType = 'Anderskosten';
+          if (diff > 0) {
+            klrReason = `Beide AfA-Werte sind > 0 €, aber die kalk. AfA (${fmtEur(kalkAfa)}) weicht um +${fmtEur(diff)} von der Bilanz-AfA (${fmtEur(bilanzAfa)}) ab → Anderskosten.`;
+            klrHint = `Es existiert ein realer FiBu-Aufwand (${fmtEur(bilanzAfa)}), der aber in der KLR in anderer Höhe (${fmtEur(kalkAfa)}) angesetzt wird.`;
+          } else {
+            klrReason = `Kompensationseffekt! Auch wenn die kalk. AfA (${fmtEur(kalkAfa)}) niedriger ist als die Bilanz-AfA (${fmtEur(bilanzAfa)}, Δ ${fmtEur(diff)}), handelt es sich um aufwandungleiche Kosten → Anderskosten!`;
+            klrHint = `Falle Kompensationseffekt: Bilanz-AfA > kalk. AfA bedeutet nicht „neutraler Aufwand“ – es bleibt ein betrieblicher Aufwand, nur in anderer Höhe!`;
+          }
+        }
+
+        const userChoice = app.afaKlrChoices[a.id] || '';
+        const isCorrect = userChoice === klrType;
+
         return {
           ...a,
           bilanzAfa,
           kalkAfa,
+          diff,
           wbkInvalid,
-          klrType: a.fullDep ? 'Zusatzkosten' : 'Anderskosten'
+          klrType,
+          klrReason,
+          klrHint,
+          userChoice,
+          isCorrect
         };
       });
+      const correctKlrCount = rows.filter(r => r.isCorrect).length;
+      const missingKlrCount = rows.filter(r => !r.userChoice).length;
       return {
         rows,
         sumAk,
@@ -1322,7 +1904,9 @@
         sumWbk,
         sumKalk: Math.round(sumKalk * 100) / 100,
         diffKalkBilanz: Math.round((sumKalk - sumBilanz) * 100) / 100,
-        invalidCount
+        invalidCount,
+        correctKlrCount,
+        missingKlrCount
       };
     }
 
@@ -1350,6 +1934,10 @@
         mistakes: app.mistakes,
         completed: getSolvedCount() === CASES.length || app.exportedToM4,
         afaSummary: computeAfaSummary(),
+        afaKlrChoices: { ...app.afaKlrChoices },
+        afaKlrChecked: !!app.afaKlrChecked,
+        scenarioProfile: app.scenarioProfile,
+        scenarioSeed: app.scenarioSeed,
         updatedAt: new Date().toISOString()
       };
       safeSaveSim(current);
@@ -1391,6 +1979,10 @@
         totalCases: CASES.length,
         mistakes: app.mistakes,
         afaSummary: computeAfaSummary(),
+        afaKlrChoices: { ...app.afaKlrChoices },
+        afaKlrChecked: !!app.afaKlrChecked,
+        scenarioProfile: app.scenarioProfile,
+        scenarioSeed: app.scenarioSeed,
         susaAfterValuation: susa
       };
       current.susa = susa;
@@ -1426,14 +2018,18 @@
       const total = CASES.length;
       const pct = Math.round((solved / total) * 100);
 
+      const scInfo = SCENARIO_PROFILES[app.scenarioProfile] || SCENARIO_PROFILES.standard;
       document.getElementById('sec-top').innerHTML = `
         <div class="card" style="padding:14px 18px;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
             <div>
-              <div style="font-size:14.5px; font-weight:700;">Vorbereitende Abschlussbuchungen zum 31.12.${app.fiscalYear} (Examens-Härte)</div>
-              <div style="font-size:12.5px; color:var(--text-muted);">Inventur &amp; Niederstwert, Multi-Anlagen-AfA, zeitliche Abgrenzung, EWB/PWB-Kette, Rückstellungen &amp; Fremdwährung.</div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <span style="font-size:14.5px; font-weight:700;">Vorbereitende Abschlussbuchungen zum 31.12.${app.fiscalYear}</span>
+                <span class="badge ${scInfo.badgeClass}">${scInfo.icon} ${escHtml(scInfo.label)}${app.scenarioSeed ? ' · #' + app.scenarioSeed : ''}</span>
+              </div>
+              <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">Inventur &amp; Niederstwert, Multi-Anlagen-AfA, zeitliche Abgrenzung, EWB/PWB-Kette, Rückstellungen &amp; Fremdwährung.</div>
             </div>
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
               <label class="switch-label" title="Blendet Kontonamen in den Dropdowns aus, um SKR-Nummern zu trainieren">
                 <input type="checkbox" ${app.skrDrill ? 'checked' : ''} data-action="toggle-drill" />
                 <span>🎯 SKR-Nummern-Drill</span>
@@ -1442,7 +2038,26 @@
               <span class="badge ${app.mistakes === 0 ? 'badge-success' : 'badge-warning'} num-mono">Fehler: ${app.mistakes}</span>
             </div>
           </div>
-          <div class="progress-track" style="margin-bottom:0;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+
+          <!-- Zufallsgenerator-Steuerleiste -->
+          <div style="margin-top:11px; padding-top:10px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:12px; color:var(--text-muted);">
+              🎲 <strong>Zufallsgenerator (gegen Routine):</strong> Würfelt alle 24 Aufgaben, den AfA-Spiegel &amp; die Rechner neu (inkl. schlechter Jahre / Krisen!).
+            </span>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
+              <select id="sel-m3-scenario" class="form-control" style="width:auto; min-height:32px; padding:4px 8px; font-size:12px;" data-action="change-m3-scenario">
+                <option value="auto" ${app.scenarioSelect === 'auto' ? 'selected' : ''}>🎲 Zufällige Lage (inkl. Krise)</option>
+                <option value="krise" ${app.scenarioSelect === 'krise' ? 'selected' : ''}>📉 Krise / Schlechtes Jahr</option>
+                <option value="angespannt" ${app.scenarioSelect === 'angespannt' ? 'selected' : ''}>⚠️ Kosten- &amp; Liquiditätsdruck</option>
+                <option value="normal" ${app.scenarioSelect === 'normal' ? 'selected' : ''}>⚖️ Solides Normaljahr</option>
+                <option value="boom" ${app.scenarioSelect === 'boom' ? 'selected' : ''}>📈 Starkes Jahr / Aufschwung</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-xs" data-action="roll-m3-scenario">🎲 Neue Zahlen würfeln</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-action="reset-m3-standard" title="Zurück zu den festen Lehrbuchzahlen">📚 Standard</button>
+            </div>
+          </div>
+
+          <div class="progress-track" style="margin-top:10px; margin-bottom:0;"><div class="progress-fill" style="width:${pct}%;"></div></div>
         </div>
       `;
     }
@@ -1501,11 +2116,15 @@
         `;
       } else if (et === 'B') {
         const afa = computeAfaSummary();
+        const klrOptions = ['Grundkosten', 'Anderskosten', 'Zusatzkosten', 'Neutraler Aufwand'];
+        const allKlrOk = app.afaKlrChecked && afa.correctKlrCount === afa.rows.length;
+        const wrongRows = app.afaKlrChecked ? afa.rows.filter(r => !r.isCorrect) : [];
+
         el.innerHTML = `
           <details class="card" style="padding:14px 18px;" open>
-            <summary style="cursor:pointer; font-weight:700; font-size:14.5px;">🏗️ Multi-Anlagen-AfA-Spiegel &amp; KLR-Brücke (Bilanzielle vs. Kalkulatorische AfA)</summary>
+            <summary style="cursor:pointer; font-weight:700; font-size:14.5px;">🏗️ Multi-Anlagen-AfA-Spiegel &amp; KLR-Korrektur-Checker</summary>
             <p style="margin:6px 0 12px; font-size:12.5px; color:var(--text-muted);">
-              Beachte Anlage 3 (<strong>6/12 pro rata temporis</strong>) und Anlage 6 (<strong>1 € Erinnerungswert</strong> → 0 € bilanzielle AfA, aber 3.000 € kalkulatorische Zusatzkosten für Modul 6!). WBK muss immer ≥ AK sein.
+              Beachte Anlage 3 (<strong>6/12 pro rata temporis</strong>) und Anlage 6 (<strong>1 € Erinnerungswert</strong>). Wähle rechts für jede Anlage die passende <strong>kalkulatorische Korrekturart (KLR-Art)</strong> aus und prüfe deine Auswahl! WBK muss immer ≥ AK sein.
             </p>
             <div class="table-wrap">
               <table>
@@ -1519,29 +2138,50 @@
                     <th class="num">WBK (≥ AK)</th>
                     <th class="num">ND (KLR)</th>
                     <th class="num">Kalk. AfA</th>
-                    <th>KLR-Art</th>
+                    <th style="min-width:195px;">Kalk. Korrektur (KLR-Art)</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${afa.rows.map((r, idx) => `
-                    <tr>
-                      <td><strong>${escHtml(r.name)}</strong></td>
-                      <td class="num num-mono">${fmtEur(r.ak)}</td>
-                      <td class="num num-mono">${r.fullDep ? 'abgeschr.' : r.ndBilanz + ' J.'}</td>
-                      <td class="num num-mono">${r.months}/12</td>
-                      <td class="num num-mono" style="font-weight:700; color:var(--primary);">${fmtEur(r.bilanzAfa)}</td>
-                      <td class="num">
-                        <input type="number" class="form-control num-mono" style="min-height:30px; padding:3px 6px; width:108px; text-align:right; ${r.wbkInvalid ? 'border-color:var(--danger);' : ''}"
-                          data-afa-idx="${idx}" data-afa-field="wbk" value="${r.wbk}" />
-                      </td>
-                      <td class="num">
-                        <input type="number" min="1" max="60" class="form-control num-mono" style="min-height:30px; padding:3px 6px; width:64px; text-align:right;"
-                          data-afa-idx="${idx}" data-afa-field="ndKalk" value="${r.ndKalk}" />
-                      </td>
-                      <td class="num num-mono" style="font-weight:700; color:var(--success-text);">${fmtEur(r.kalkAfa)}</td>
-                      <td><span class="badge ${r.fullDep ? 'badge-warning' : 'badge-primary'}">${escHtml(r.klrType)}</span></td>
-                    </tr>
-                  `).join('')}
+                  ${afa.rows.map((r, idx) => {
+                    let selStyle = 'min-height:32px; padding:4px 7px; font-size:12px;';
+                    let statusIcon = '';
+                    if (app.afaKlrChecked) {
+                      if (r.isCorrect) {
+                        selStyle += ' border-color:var(--success); background:var(--success-soft); color:var(--success-text); font-weight:700;';
+                        statusIcon = '<span style="color:var(--success); font-weight:800; font-size:14px;" title="Richtig!">✓</span>';
+                      } else {
+                        selStyle += ' border-color:var(--danger); background:var(--danger-soft); color:var(--danger-text); font-weight:700;';
+                        statusIcon = '<span style="color:var(--danger); font-weight:800; font-size:14px;" title="Noch nicht richtig">✗</span>';
+                      }
+                    }
+                    return `
+                      <tr>
+                        <td><strong>${escHtml(r.name)}</strong></td>
+                        <td class="num num-mono">${fmtEur(r.ak)}</td>
+                        <td class="num num-mono">${r.fullDep ? 'abgeschr.' : r.ndBilanz + ' J.'}</td>
+                        <td class="num num-mono">${r.months}/12</td>
+                        <td class="num num-mono" style="font-weight:700; color:var(--primary);">${fmtEur(r.bilanzAfa)}</td>
+                        <td class="num">
+                          <input type="number" class="form-control num-mono" style="min-height:30px; padding:3px 6px; width:108px; text-align:right; ${r.wbkInvalid ? 'border-color:var(--danger);' : ''}"
+                            data-afa-idx="${idx}" data-afa-field="wbk" value="${r.wbk}" />
+                        </td>
+                        <td class="num">
+                          <input type="number" min="1" max="60" class="form-control num-mono" style="min-height:30px; padding:3px 6px; width:64px; text-align:right;"
+                            data-afa-idx="${idx}" data-afa-field="ndKalk" value="${r.ndKalk}" />
+                        </td>
+                        <td class="num num-mono" style="font-weight:700; color:var(--success-text);">${fmtEur(r.kalkAfa)}</td>
+                        <td>
+                          <div style="display:flex; align-items:center; gap:6px;">
+                            <select class="form-control" style="${selStyle}" data-afa-klr-id="${r.id}">
+                              <option value="">— KLR-Art wählen —</option>
+                              ${klrOptions.map(opt => `<option value="${opt}" ${r.userChoice === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                            </select>
+                            ${statusIcon}
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
                 </tbody>
                 <tfoot>
                   <tr style="background:var(--surface-muted); font-weight:700;">
@@ -1557,7 +2197,57 @@
                 </tfoot>
               </table>
             </div>
+
+            <!-- Checker-Aktionsleiste -->
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:12px;">
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="btn btn-primary btn-sm" data-action="check-afa-klr">✓ KLR-Arten prüfen</button>
+                <button type="button" class="btn btn-warning-soft btn-sm" data-action="toggle-afa-explain">💡 ${app.afaKlrShowExplain ? 'Erklärung ausblenden' : 'Erklärung &amp; KLR-Regeln'}</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="solve-afa-klr">👁️ Musterlösung setzen</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-action="reset-afa-klr">↺ Zurücksetzen</button>
+              </div>
+              <span class="badge ${allKlrOk ? 'badge-success' : (app.afaKlrChecked ? 'badge-warning' : '')} num-mono">
+                ${app.afaKlrChecked ? `${afa.correctKlrCount} / ${afa.rows.length} KLR-Arten korrekt` : `${afa.rows.length - afa.missingKlrCount} / ${afa.rows.length} ausgewählt`}
+              </span>
+            </div>
+
             ${afa.invalidCount > 0 ? `<div class="info-box info-danger">⚠️ Validierung: Mindestens ein Wiederbeschaffungswert (WBK) liegt unter den historischen Anschaffungskosten (AK)!</div>` : ''}
+
+            <!-- Checker-Feedback -->
+            ${app.afaKlrChecked ? `
+              <div class="info-box ${allKlrOk ? 'info-success' : 'info-danger'}">
+                ${allKlrOk
+                  ? `<strong>🎉 Volltreffer (${afa.rows.length}/${afa.rows.length})!</strong> Alle kalkulatorischen Korrekturarten sind zu 100 % korrekt bestimmt – inklusive Kompensationseffekt (Lieferwagen B &amp; BGA) und reiner Zusatzkosten (Espressomaschine)!`
+                  : `
+                    <strong>✗ ${afa.correctKlrCount} von ${afa.rows.length} richtig.</strong> Prüfe folgende Anlagen noch einmal:
+                    <ul style="margin:6px 0 0; padding-left:18px;">
+                      ${wrongRows.map(w => `
+                        <li style="margin-bottom:4px;">
+                          <strong>${escHtml(w.name)}</strong> (${w.userChoice ? 'gewählt: <em>' + escHtml(w.userChoice) + '</em>' : 'noch nichts gewählt'}): ${escHtml(w.klrHint)}
+                        </li>
+                      `).join('')}
+                    </ul>
+                  `
+                }
+              </div>
+            ` : ''}
+
+            <!-- Aufklappbare KLR-Erklärung & Musterlösung je Anlage -->
+            ${app.afaKlrShowExplain ? `
+              <div class="info-box info-primary" style="margin-top:10px;">
+                <div style="font-weight:700; margin-bottom:6px;">📚 Merkregeln: Die 4 Arten der Kostenabgrenzung in der KLR</div>
+                <div class="rap-matrix" style="margin-bottom:10px;">
+                  <div class="rap-cell"><strong>Grundkosten (= Zweckaufwand):</strong> Bilanz-AfA &gt; 0 € und exakt gleich hoch wie kalk. AfA (keine Korrektur nötig).</div>
+                  <div class="rap-cell"><strong>Anderskosten (aufwandungleich):</strong> Bilanz-AfA &gt; 0 € UND kalk. AfA &gt; 0 €, aber unterschiedlich hoch (egal ob höher oder niedriger!).</div>
+                  <div class="rap-cell"><strong>Zusatzkosten (aufwandlos):</strong> Bilanz-AfA = 0,00 € (z. B. voll abgeschrieben auf 1 € Erinnerungswert), aber kalk. AfA &gt; 0 €.</div>
+                  <div class="rap-cell"><strong>Neutraler Aufwand:</strong> Bilanz-AfA &gt; 0 €, aber gar keine betrieblichen Kosten (kalk. AfA = 0,00 €, z. B. betriebsfremdes Gebäude).</div>
+                </div>
+                <div style="font-weight:700; margin-bottom:4px;">🔎 Auflösung für die aktuellen Werte im Spiegel:</div>
+                <ul style="margin:4px 0 0; padding-left:18px; font-size:12.5px;">
+                  ${afa.rows.map(r => `<li style="margin-bottom:3px;"><strong>${escHtml(r.name)} → ${escHtml(r.klrType)}:</strong> ${escHtml(r.klrReason)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : ''}
           </details>
         `;
       } else if (et === 'C') {
@@ -2223,6 +2913,57 @@
       } else if (act === 'calc-eval') {
         evalCalcExpression();
         renderDrawer();
+      } else if (act === 'check-afa-klr') {
+        const afa = computeAfaSummary();
+        app.afaKlrChecked = true;
+        if (afa.correctKlrCount === afa.rows.length) {
+          showToast(`Perfekt! Alle ${afa.rows.length} KLR-Arten im AfA-Spiegel sind richtig!`, 'success');
+        } else {
+          app.mistakes += (afa.rows.length - afa.correctKlrCount);
+          showToast(`${afa.correctKlrCount} von ${afa.rows.length} KLR-Arten richtig – schau dir die Hinweise an!`, 'warning');
+        }
+        saveProgressQuiet();
+        renderTop();
+        renderWorkbench();
+      } else if (act === 'solve-afa-klr') {
+        const afa = computeAfaSummary();
+        afa.rows.forEach(r => { app.afaKlrChoices[r.id] = r.klrType; });
+        app.afaKlrChecked = true;
+        saveProgressQuiet();
+        showToast('Musterlösung für alle KLR-Arten eingetragen.', 'info');
+        renderWorkbench();
+      } else if (act === 'reset-afa-klr') {
+        app.afaKlrChoices = {};
+        app.afaKlrChecked = false;
+        saveProgressQuiet();
+        renderWorkbench();
+      } else if (act === 'toggle-afa-explain') {
+        app.afaKlrShowExplain = !app.afaKlrShowExplain;
+        renderWorkbench();
+      } else if (act === 'roll-m3-scenario') {
+        const req = app.scenarioSelect || 'auto';
+        applyScenarioToModul3(req, null);
+        app.solvedIds = {};
+        app.mistakes = 0;
+        app.afaKlrChoices = {};
+        app.afaKlrChecked = false;
+        app.exportedToM4 = false;
+        resetMatrixForCase('M3-A1');
+        saveProgressQuiet();
+        const sc = SCENARIO_PROFILES[app.scenarioProfile] || SCENARIO_PROFILES.normal;
+        showToast(`Neu gewürfelt: ${sc.icon} ${sc.label} (Seed #${app.scenarioSeed}) – alle 24 Fälle & AfA-Spiegel frisch!`, app.scenarioProfile === 'krise' ? 'warning' : 'success');
+        renderAll();
+      } else if (act === 'reset-m3-standard') {
+        applyScenarioToModul3('standard', 0);
+        app.solvedIds = {};
+        app.mistakes = 0;
+        app.afaKlrChoices = {};
+        app.afaKlrChecked = false;
+        app.exportedToM4 = false;
+        resetMatrixForCase('M3-A1');
+        saveProgressQuiet();
+        showToast('Standard-Lehrbuchzahlen wiederhergestellt.', 'info');
+        renderAll();
       }
     });
 
@@ -2242,6 +2983,14 @@
         const arr = side === 'soll' ? app.sollRows : app.habenRows;
         if (arr[idx]) arr[idx][field] = el.value;
         renderCaseArea();
+      } else if (el.hasAttribute('data-afa-klr-id')) {
+        const aid = el.getAttribute('data-afa-klr-id');
+        app.afaKlrChoices[aid] = el.value;
+        app.afaKlrChecked = false;
+        saveProgressQuiet();
+        renderWorkbench();
+      } else if (el.id === 'sel-m3-scenario') {
+        app.scenarioSelect = el.value;
       }
     });
 
@@ -2283,6 +3032,7 @@
         const idx = parseInt(el.getAttribute('data-afa-idx'), 10);
         const field = el.getAttribute('data-afa-field');
         if (app.afaAssets[idx]) app.afaAssets[idx][field] = Number(el.value);
+        app.afaKlrChecked = false;
         renderWorkbench();
         const ref = document.querySelector(`[data-afa-idx="${idx}"][data-afa-field="${field}"]`);
         if (ref) { ref.focus(); }
@@ -2329,12 +3079,31 @@
           app.skr = simState.company.skr || meta.skr;
           app.skrLabel = meta.skrLabel;
         }
-        // Vorhandene gelöste Modul-3-Fälle laden
-        if (simState.stage3Bewertung && Array.isArray(simState.stage3Bewertung.solvedIds)) {
-          simState.stage3Bewertung.solvedIds.forEach(id => { app.solvedIds[id] = true; });
-          app.mistakes = Number(simState.stage3Bewertung.mistakes || 0);
-          app.exportedToM4 = !!simState.stage3Bewertung.completed;
+        // Szenario-Seed synchronisieren (aus Modul 3 oder global aus Cockpit/Modul 1)
+        const st3 = simState.stage3Bewertung || null;
+        const globalSc = simState.scenario || null;
+        if (st3 && st3.scenarioProfile && st3.scenarioProfile !== 'standard' && st3.scenarioSeed) {
+          applyScenarioToModul3(st3.scenarioProfile, st3.scenarioSeed);
+        } else if (globalSc && globalSc.isRandom && globalSc.profile && globalSc.seed) {
+          applyScenarioToModul3(globalSc.profile, globalSc.seed);
+        } else {
+          applyScenarioToModul3('standard', 0);
         }
+
+        // Vorhandene gelöste Modul-3-Fälle laden (sofern gleicher Seed)
+        if (st3 && (!st3.scenarioSeed || st3.scenarioSeed === app.scenarioSeed)) {
+          if (Array.isArray(st3.solvedIds)) {
+            st3.solvedIds.forEach(id => { app.solvedIds[id] = true; });
+          }
+          app.mistakes = Number(st3.mistakes || 0);
+          app.exportedToM4 = !!st3.completed;
+          if (st3.afaKlrChoices && typeof st3.afaKlrChoices === 'object') {
+            app.afaKlrChoices = { ...st3.afaKlrChoices };
+          }
+          app.afaKlrChecked = !!st3.afaKlrChecked;
+        }
+      } else {
+        applyScenarioToModul3('standard', 0);
       }
       resetMatrixForCase('M3-A1');
       renderAll();
