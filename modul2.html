@@ -2014,21 +2014,57 @@
     }
 
     function saveProgressToSim(includeSusa = false) {
-      const cur = safeGetStorage(STORAGE_KEY) || { version: 2 };
+      const cur = safeGetStorage(STORAGE_KEY) || { version: 2, completedStages: [] };
+      const prevFibu = cur.stage1Fibu || cur.stage1Bookings || null;
+      const sameCompany = !!(prevFibu && prevFibu.industryKey === app.industryKey);
+      const solvedCount = Object.keys(app.solvedIds).length;
+      const prevSusa = sameCompany && prevFibu.susa ? prevFibu.susa : null;
+      const susaExported = includeSusa || Boolean(sameCompany && (prevFibu.susaExported || prevSusa));
+      const susaData = includeSusa ? buildSusaData() : prevSusa;
+      const isCompleted = susaExported || (app.cases.length > 0 && solvedCount >= app.cases.length);
+      const preset = PRESETS[app.industryKey] || PRESETS.hospitality;
+
       cur.theme = app.theme;
       cur.updatedAt = new Date().toISOString();
-      cur.company = { name: app.companyName, industryKey: app.industryKey, fiscalYear: app.fiscalYear, skr: app.skr };
-      cur.stage1Bookings = {
+      cur.company = {
+        ...(cur.company || {}),
+        name: app.companyName,
+        industryKey: app.industryKey,
+        industryLabel: preset.industryLabel,
+        fiscalYear: app.fiscalYear,
+        skr: app.skr
+      };
+
+      const fibuPayload = {
         industryKey: app.industryKey,
         skr: app.skr,
         solvedIds: app.solvedIds,
         postings: app.postings,
         mistakes: app.mistakes,
-        solvedCount: Object.keys(app.solvedIds).length,
+        solvedCount,
         totalCases: app.cases.length,
-        completed: includeSusa || Object.keys(app.solvedIds).length === app.cases.length,
-        susa: includeSusa ? buildSusaData() : (cur.stage1Bookings ? cur.stage1Bookings.susa : null)
+        completed: isCompleted,
+        susaExported,
+        susa: susaData,
+        updatedAt: cur.updatedAt
       };
+
+      cur.stage1Fibu = fibuPayload;
+      cur.stage1Bookings = fibuPayload;
+
+      if (includeSusa && susaData) {
+        cur.susa = susaData;
+      } else if (!sameCompany) {
+        delete cur.susa;
+      }
+
+      if (!Array.isArray(cur.completedStages)) cur.completedStages = [];
+      if (isCompleted) {
+        if (!cur.completedStages.includes('modul2')) cur.completedStages.push('modul2');
+      } else {
+        cur.completedStages = cur.completedStages.filter(s => s !== 'modul2');
+      }
+
       return safeSetStorage(STORAGE_KEY, cur);
     }
 
@@ -2055,10 +2091,11 @@
       rebuildOrder();
       app.currentCaseId = app.order[0];
 
-      if (simData && simData.stage1Bookings && simData.stage1Bookings.industryKey === preset.key) {
-        app.solvedIds = simData.stage1Bookings.solvedIds || {};
-        app.postings = simData.stage1Bookings.postings || {};
-        app.mistakes = Number(simData.stage1Bookings.mistakes) || 0;
+      const savedFibu = simData && (simData.stage1Fibu || simData.stage1Bookings);
+      if (savedFibu && savedFibu.industryKey === preset.key) {
+        app.solvedIds = savedFibu.solvedIds || {};
+        app.postings = savedFibu.postings || {};
+        app.mistakes = Number(savedFibu.mistakes) || 0;
       } else {
         app.solvedIds = {};
         app.postings = {};
@@ -2730,7 +2767,7 @@
           </table>
         </div>
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-          <span style="font-size:12px; color:var(--text-muted);">Speichert <code>stage1Bookings</code> inkl. SuSa in <code>vcorp_sim_state_v2</code>.</span>
+          <span style="font-size:12px; color:var(--text-muted);">Speichert <code>stage1Fibu</code> &amp; SuSa in <code>vcorp_sim_state_v2</code> (synchronisiert mit Cockpit &amp; Modul 3).</span>
           <div style="display:flex; gap:8px;">
             <button type="button" class="btn btn-secondary btn-sm" data-action="close-modal-btn" data-val="susa-modal">Schließen</button>
             <button type="button" class="btn btn-success btn-sm" data-action="confirm-susa">💾 SuSa einfrieren &amp; übergeben</button>
@@ -2986,6 +3023,9 @@
           ? simData.company.industryKey
           : 'hospitality';
         applyCompanySetup(indKey, simData);
+        if (simData && simData.stage1Bookings && !simData.stage1Fibu) {
+          saveProgressToSim(false);
+        }
         renderAll();
       } catch (err) {
         const sec = document.getElementById('sec-case');
@@ -3001,3 +3041,5 @@
   </script>
 </body>
 </html>
+modul2.html
+modul2.html wird angezeigt.
