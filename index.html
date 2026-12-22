@@ -583,6 +583,233 @@
       }
     };
 
+    const SCENARIO_PROFILES = {
+      standard: { key: 'standard', icon: '📚', label: 'Standard-Lehrbuch', badgeClass: '', desc: 'Feste Lehrbuch-Ausgangszahlen zum Vergleich.' },
+      boom: { key: 'boom', icon: '📈', label: 'Starkes Jahr / Aufschwung', badgeClass: 'badge-success', desc: 'Hohe EK-Quote (38–47 %), starke Liquidität, geringe Ausfälle.' },
+      normal: { key: 'normal', icon: '⚖️', label: 'Solides Normaljahr', badgeClass: 'badge-primary', desc: 'Ausgewogene Bilanz (27–36 % EKQ), normale Marktrisiken.' },
+      angespannt: { key: 'angespannt', icon: '⚠️', label: 'Kosten- & Liquiditätsdruck', badgeClass: 'badge-warning', desc: 'Knappe Kasse, niedrigere EK-Quote (18–25 %), erhöhte Risiken.' },
+      krise: { key: 'krise', icon: '📉', label: 'Krise / Schlechtes Jahr', badgeClass: 'badge-danger', desc: 'Kritische EK-Quote (11–17 %), Liquiditätsengpass, hohe Ausfälle & Rückstellungen.' }
+    };
+
+    const BASE_BALANCES = {
+      hospitality: {
+        aktiva: [
+          { id: 'a1', nr: '0240', name: 'Geschäftsbauten (Hotelgebäude)', amount: 280000 },
+          { id: 'a2', nr: '0400', name: 'Technische Anlagen (Küchentechnik)', amount: 52000 },
+          { id: 'a3', nr: '0500', name: 'BGA (Hoteleinrichtung)', amount: 68000 },
+          { id: 'a4', nr: '0520', name: 'Fuhrpark', amount: 24000 },
+          { id: 'a5', nr: '1000', name: 'Vorräte (Speisen & Getränke)', amount: 28000 },
+          { id: 'a6', nr: '1200', name: 'Forderungen a. L. u. L.', amount: 34000 },
+          { id: 'a7', nr: '1800', name: 'Bank', amount: 98000 },
+          { id: 'a8', nr: '1600', name: 'Kasse', amount: 11000 },
+          { id: 'a9', nr: '1900', name: 'Aktiver RAP (ARAP)', amount: 5000, isRap: true }
+        ],
+        passiva: [
+          { id: 'p1', nr: '2900', name: 'Gezeichnetes Kapital', amount: 180000 },
+          { id: 'p2', nr: '2960', name: 'Gewinnrücklagen', amount: 60000 },
+          { id: 'p3', nr: '2970', name: 'Gewinnvortrag', amount: 25000 },
+          { id: 'p4', nr: '3070', name: 'Sonstige Rückstellungen', amount: 35000 },
+          { id: 'p5', nr: '3150', name: 'Langfr. Bankdarlehen', amount: 230000 },
+          { id: 'p6', nr: '3300', name: 'Verbindlichkeiten a. L. u. L.', amount: 64000 },
+          { id: 'p7', nr: '3900', name: 'Passiver RAP (PRAP)', amount: 6000, isRap: true }
+        ]
+      },
+      industrie: {
+        aktiva: [
+          { id: 'a1', nr: '0530', name: 'Betriebsgebäude', amount: 310000 },
+          { id: 'a2', nr: '0700', name: 'Technische Anlagen u. Maschinen', amount: 290000 },
+          { id: 'a3', nr: '0840', name: 'Fuhrpark', amount: 48000 },
+          { id: 'a4', nr: '0870', name: 'Betriebs- u. Geschäftsausstattung (BGA)', amount: 52000 },
+          { id: 'a5', nr: '2000', name: 'Rohstoffe', amount: 85000 },
+          { id: 'a6', nr: '2200', name: 'Fertige Erzeugnisse', amount: 65000 },
+          { id: 'a7', nr: '2400', name: 'Forderungen a. L. u. L.', amount: 72000 },
+          { id: 'a8', nr: '2800', name: 'Bank', amount: 68000 },
+          { id: 'a9', nr: '2880', name: 'Kasse', amount: 4000 },
+          { id: 'a10', nr: '2900', name: 'Aktiver RAP (ARAP)', amount: 6000, isRap: true }
+        ],
+        passiva: [
+          { id: 'p1', nr: '3000', name: 'Gezeichnetes Kapital', amount: 300000 },
+          { id: 'p2', nr: '3240', name: 'Gewinnrücklagen', amount: 110000 },
+          { id: 'p3', nr: '3350', name: 'Gewinnvortrag', amount: 40000 },
+          { id: 'p4', nr: '3900', name: 'Sonstige Rückstellungen', amount: 55000 },
+          { id: 'p5', nr: '4250', name: 'Langfr. Bankverbindlichkeiten', amount: 380000 },
+          { id: 'p6', nr: '4400', name: 'Verbindlichkeiten a. L. u. L.', amount: 108000 },
+          { id: 'p7', nr: '4900', name: 'Passiver RAP (PRAP)', amount: 7000, isRap: true }
+        ]
+      },
+      handel: {
+        aktiva: [
+          { id: 'a1', nr: '0240', name: 'Lagerhalle & Grundstück', amount: 190000 },
+          { id: 'a2', nr: '0520', name: 'Fuhrpark (Lieferwagen)', amount: 46000 },
+          { id: 'a3', nr: '0650', name: 'BGA & Regalsysteme', amount: 34000 },
+          { id: 'a4', nr: '1140', name: 'Waren (Handelswaren)', amount: 165000 },
+          { id: 'a5', nr: '1200', name: 'Forderungen a. L. u. L.', amount: 88000 },
+          { id: 'a6', nr: '1800', name: 'Bank', amount: 67000 },
+          { id: 'a7', nr: '1600', name: 'Kasse', amount: 6000 },
+          { id: 'a8', nr: '1900', name: 'Aktiver RAP (ARAP)', amount: 4000, isRap: true }
+        ],
+        passiva: [
+          { id: 'p1', nr: '2900', name: 'Gezeichnetes Kapital', amount: 150000 },
+          { id: 'p2', nr: '2960', name: 'Gewinnrücklagen', amount: 55000 },
+          { id: 'p3', nr: '2970', name: 'Gewinnvortrag', amount: 18000 },
+          { id: 'p4', nr: '3070', name: 'Sonstige Rückstellungen', amount: 22000 },
+          { id: 'p5', nr: '3150', name: 'Langfr. Bankdarlehen', amount: 210000 },
+          { id: 'p6', nr: '3300', name: 'Verbindlichkeiten a. L. u. L.', amount: 140000 },
+          { id: 'p7', nr: '3900', name: 'Passiver RAP (PRAP)', amount: 5000, isRap: true }
+        ]
+      },
+      tech: {
+        aktiva: [
+          { id: 'a1', nr: '0135', name: 'EDV-Software & Lizenzen', amount: 140000 },
+          { id: 'a2', nr: '0400', name: 'Server- & Cloud-Hardware', amount: 85000 },
+          { id: 'a3', nr: '0650', name: 'BGA & Arbeitsplätze', amount: 45000 },
+          { id: 'a4', nr: '1200', name: 'Forderungen a. L. u. L.', amount: 112000 },
+          { id: 'a5', nr: '1800', name: 'Bank', amount: 108000 },
+          { id: 'a6', nr: '1600', name: 'Kasse', amount: 2000 },
+          { id: 'a7', nr: '1900', name: 'Aktiver RAP (ARAP)', amount: 8000, isRap: true }
+        ],
+        passiva: [
+          { id: 'p1', nr: '2900', name: 'Gezeichnetes Kapital (Grundkapital)', amount: 150000 },
+          { id: 'p2', nr: '2960', name: 'Gewinnrücklagen', amount: 75000 },
+          { id: 'p3', nr: '2970', name: 'Gewinnvortrag', amount: 30000 },
+          { id: 'p4', nr: '3070', name: 'Sonstige Rückstellungen', amount: 35000 },
+          { id: 'p5', nr: '3150', name: 'Langfr. Bankdarlehen', amount: 120000 },
+          { id: 'p6', nr: '3300', name: 'Verbindlichkeiten a. L. u. L.', amount: 72000 },
+          { id: 'p7', nr: '3900', name: 'Passiver RAP (PRAP)', amount: 18000, isRap: true }
+        ]
+      }
+    };
+
+    function createRng(seed) {
+      let a = (Number(seed) >>> 0) || 123456;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function pickWeightedProfile(rng) {
+      const r = rng();
+      if (r < 0.24) return 'boom';
+      if (r < 0.54) return 'normal';
+      if (r < 0.78) return 'angespannt';
+      return 'krise';
+    }
+
+    function roundStep(val, step) {
+      return Math.max(step, Math.round(val / step) * step);
+    }
+
+    function generateOpeningScenario(industryKey, requestedProfile = 'auto', customSeed = null) {
+      const base = BASE_BALANCES[industryKey] || BASE_BALANCES.hospitality;
+      const seed = customSeed || Math.floor(100000 + Math.random() * 899999);
+      const rng = createRng(seed);
+      const randRange = (min, max) => min + rng() * (max - min);
+
+      if (requestedProfile === 'standard') {
+        const aktiva = base.aktiva.map(x => ({ ...x }));
+        const passiva = base.passiva.map(x => ({ ...x }));
+        const totalSum = aktiva.reduce((s, a) => s + a.amount, 0);
+        return {
+          isRandom: false,
+          seed: 0,
+          profile: 'standard',
+          label: SCENARIO_PROFILES.standard.label,
+          icon: SCENARIO_PROFILES.standard.icon,
+          industryKey,
+          generatedAt: new Date().toISOString(),
+          openingBalance: { aktiva, passiva, totalSum }
+        };
+      }
+
+      const profile = requestedProfile === 'auto' ? pickWeightedProfile(rng) : (SCENARIO_PROFILES[requestedProfile] ? requestedProfile : 'normal');
+      const cfg = {
+        boom:       { ekMin: 0.38, ekMax: 0.47, liqMin: 1.15, liqMax: 1.55, rstMin: 0.60, rstMax: 0.90, vllMin: 0.65, vllMax: 0.95, fordMin: 0.85, fordMax: 1.15 },
+        normal:     { ekMin: 0.27, ekMax: 0.36, liqMin: 0.80, liqMax: 1.20, rstMin: 0.85, rstMax: 1.25, vllMin: 0.85, vllMax: 1.15, fordMin: 0.90, fordMax: 1.20 },
+        angespannt: { ekMin: 0.18, ekMax: 0.25, liqMin: 0.42, liqMax: 0.72, rstMin: 1.20, rstMax: 1.65, vllMin: 1.15, vllMax: 1.50, fordMin: 1.05, fordMax: 1.45 },
+        krise:      { ekMin: 0.11, ekMax: 0.17, liqMin: 0.18, liqMax: 0.40, rstMin: 1.50, rstMax: 2.15, vllMin: 1.40, vllMax: 1.90, fordMin: 1.15, fordMax: 1.65 }
+      }[profile];
+
+      const sizeScale = randRange(0.78, 1.32);
+
+      const aktiva = base.aktiva.map(item => {
+        const lower = item.name.toLowerCase();
+        let mult = sizeScale * randRange(0.84, 1.18);
+        let step = 1000;
+        if (item.isRap) {
+          mult = sizeScale * randRange(0.7, 1.5);
+          step = 500;
+        } else if (lower.includes('kasse')) {
+          mult = sizeScale * randRange(cfg.liqMin, cfg.liqMax);
+          step = 500;
+        } else if (lower.includes('bank')) {
+          mult = sizeScale * randRange(cfg.liqMin, cfg.liqMax);
+          step = 1000;
+        } else if (lower.includes('forderungen')) {
+          mult = sizeScale * randRange(cfg.fordMin, cfg.fordMax);
+          step = 1000;
+        }
+        return { ...item, amount: roundStep(item.amount * mult, step) };
+      });
+
+      const totalSum = aktiva.reduce((s, a) => s + a.amount, 0);
+      const targetEkTotal = roundStep(totalSum * randRange(cfg.ekMin, cfg.ekMax), 1000);
+
+      // Eigenkapital aufteilen (Gez. Kapital, Gewinnrücklagen, Gewinnvortrag)
+      const capShare = profile === 'krise' ? randRange(0.72, 0.85) : (profile === 'angespannt' ? randRange(0.66, 0.78) : randRange(0.56, 0.68));
+      const pCap = roundStep(Math.max(25000, targetEkTotal * capShare), 5000);
+      let remEk = Math.max(4000, targetEkTotal - pCap);
+      const pRueck = roundStep(remEk * randRange(0.60, 0.78), 1000);
+      let pVortrag = Math.max(1000, targetEkTotal - pCap - pRueck);
+      if (pCap + pRueck + pVortrag !== targetEkTotal) {
+        pVortrag = Math.max(1000, targetEkTotal - pCap - pRueck);
+      }
+
+      // Fremdkapital & PRAP realistisch berechnen, Bankdarlehen gleicht auf den Euro genau aus
+      const baseRst = base.passiva[3].amount;
+      const baseVll = base.passiva[5].amount;
+      const basePrap = base.passiva[6].amount;
+
+      let pPrap = roundStep(basePrap * sizeScale * randRange(0.7, 1.45), 500);
+      let pRst = roundStep(baseRst * sizeScale * randRange(cfg.rstMin, cfg.rstMax), 1000);
+      let pVll = roundStep(baseVll * sizeScale * randRange(cfg.vllMin, cfg.vllMax), 1000);
+
+      const fkBudget = totalSum - (pCap + pRueck + pVortrag);
+      // Sicherstellen, dass Bankdarlehen realistisch positiv bleibt (>= 15 % des FK-Budgets)
+      const minDarlehen = Math.max(20000, roundStep(fkBudget * 0.22, 1000));
+      const maxOtherFk = fkBudget - minDarlehen;
+      if (pRst + pVll + pPrap > maxOtherFk) {
+        const shrink = maxOtherFk / (pRst + pVll + pPrap);
+        pRst = roundStep(pRst * shrink, 1000);
+        pVll = roundStep(pVll * shrink, 1000);
+        pPrap = roundStep(pPrap * shrink, 500);
+      }
+      const pDarlehen = totalSum - (pCap + pRueck + pVortrag + pRst + pVll + pPrap);
+
+      const passiva = [
+        { ...base.passiva[0], amount: pCap },
+        { ...base.passiva[1], amount: pRueck },
+        { ...base.passiva[2], amount: pVortrag },
+        { ...base.passiva[3], amount: pRst },
+        { ...base.passiva[4], amount: pDarlehen },
+        { ...base.passiva[5], amount: pVll },
+        { ...base.passiva[6], amount: pPrap }
+      ];
+
+      return {
+        isRandom: true,
+        seed,
+        profile,
+        label: SCENARIO_PROFILES[profile].label,
+        icon: SCENARIO_PROFILES[profile].icon,
+        industryKey,
+        generatedAt: new Date().toISOString(),
+        openingBalance: { aktiva, passiva, totalSum }
+      };
+    }
+
     const MODULE_FILES = {
       m1: 'modul1.html',
       m2: 'modul2.html',
@@ -632,7 +859,9 @@
           industryLabel: p.industryLabel,
           fiscalYear: 2026,
           skr: p.skr
-        }
+        },
+        scenarioSelect: 'auto',
+        scenario: generateOpeningScenario(p.key, 'standard')
       };
     }
 
@@ -699,14 +928,24 @@
       let balanceSum = p.startBalanceSum;
       let ekVal = p.startEk;
       let liquidVal = p.startLiquid;
+      let sourceAktiva = null;
+      let sourcePassiva = null;
 
       if (ebkDone && Array.isArray(ebk.aktiva) && Array.isArray(ebk.passiva)) {
-        balanceSum = Number(ebk.totalSum) || ebk.aktiva.reduce((s, a) => s + (Number(a.amount) || 0), 0);
-        const ekAccs = ebk.passiva.filter(x =>
-          /kapital|rücklag|gewinnvortrag|eigenkapital/i.test(x.name) || /^29|^30|^32|^33/.test(String(x.nr))
+        sourceAktiva = ebk.aktiva;
+        sourcePassiva = ebk.passiva;
+      } else if (state.scenario && state.scenario.openingBalance && state.scenario.industryKey === p.key) {
+        sourceAktiva = state.scenario.openingBalance.aktiva;
+        sourcePassiva = state.scenario.openingBalance.passiva;
+      }
+
+      if (sourceAktiva && sourcePassiva) {
+        balanceSum = sourceAktiva.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+        const ekAccs = sourcePassiva.filter(x =>
+          /kapital|rücklag|gewinnvortrag|eigenkapital/i.test(x.name)
         );
         if (ekAccs.length) ekVal = ekAccs.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const liqAccs = ebk.aktiva.filter(x => /bank|kasse/i.test(x.name));
+        const liqAccs = sourceAktiva.filter(x => /bank|kasse/i.test(x.name));
         if (liqAccs.length) liquidVal = liqAccs.reduce((s, x) => s + (Number(x.amount) || 0), 0);
       }
 
@@ -815,15 +1054,26 @@
 
     function renderKpis(summary) {
       const el = document.getElementById('sec-kpis');
-      const ratingLabel = summary.ekQuote >= 35 ? 'A (Sehr solide)' : (summary.ekQuote >= 25 ? 'B+ (Solide)' : 'B (Ausbaufähig)');
-      const ratingColor = summary.ekQuote >= 35 ? 'var(--success-text)' : (summary.ekQuote >= 25 ? 'var(--primary)' : 'var(--warning-text)');
+      const liqQuote = summary.balanceSum > 0 ? (summary.liquidVal / summary.balanceSum) * 100 : 10;
+      let ratingLabel = 'B+ (Solide)';
+      let ratingColor = 'var(--primary)';
+      if (summary.ekQuote >= 36 && liqQuote >= 10) {
+        ratingLabel = 'A (Sehr solide)'; ratingColor = 'var(--success-text)';
+      } else if (summary.ekQuote >= 26) {
+        ratingLabel = 'B+ (Solide)'; ratingColor = 'var(--primary)';
+      } else if (summary.ekQuote >= 18) {
+        ratingLabel = 'B− (Angespannt)'; ratingColor = 'var(--warning-text)';
+      } else {
+        ratingLabel = 'C (Krisen-Alarm!)'; ratingColor = 'var(--danger-text)';
+      }
+      const sc = state.scenario || SCENARIO_PROFILES.standard;
 
       el.innerHTML = `
         <div class="kpi-grid">
           <div class="kpi-card">
             <span class="kpi-label">Bilanzsumme (01.01.)</span>
             <span class="kpi-value num-mono">${fmtEur(summary.balanceSum)}</span>
-            <span class="kpi-note">${summary.ebkDone ? '✓ Aus gespeichertem EBK' : 'Vorjahres-SBK Startwert'}</span>
+            <span class="kpi-note">${summary.ebkDone ? '✓ Aus gespeichertem EBK' : (sc.isRandom ? `🎲 Zufalls-SBK (#${sc.seed})` : '📚 Standard-SBK')}</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Eigenkapital &amp; Quote</span>
@@ -843,7 +1093,7 @@
           <div class="kpi-card">
             <span class="kpi-label">Basis-Bonität</span>
             <span class="kpi-value" style="font-size:17px; color:${ratingColor};">${ratingLabel}</span>
-            <span class="kpi-note">Kontenrahmen: <strong>${escHtml(getCurrentPreset().skrLabel)}</strong></span>
+            <span class="kpi-note">Lage: <strong>${escHtml(sc.icon || '📚')} ${escHtml(sc.label || 'Standard')}</strong></span>
           </div>
         </div>
       `;
@@ -909,6 +1159,34 @@
             <div style="font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
               <span>Letzte Speicherung: <strong class="num-mono">${formatTimestamp(state.updatedAt)}</strong></span>
               <span class="badge badge-success">Synchronisiert</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zufallsgenerator & Konjunktur-Szenario -->
+        <div style="margin-top:16px; padding:14px 16px; border-radius:var(--radius-md); background:var(--surface-elevated); border:1.5px solid var(--primary-border);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:14px;">🎲 Realistischer Zufallsgenerator (gegen Routine!)</strong>
+                <span class="badge ${(SCENARIO_PROFILES[state.scenario?.profile] || SCENARIO_PROFILES.standard).badgeClass}">
+                  ${escHtml(state.scenario?.icon || '📚')} ${escHtml(state.scenario?.label || 'Standard-Lehrbuch')}${state.scenario?.isRandom ? ' · #' + state.scenario.seed : ''}
+                </span>
+              </div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">
+                Würfelt neue, exakt ausgeglichene Bilanzen &amp; 31.12.-Bewertungsfälle (inkl. schlechter Jahre mit Krisen-EKQ, knapper Kasse &amp; hohen Ausfällen) für Modul 1 &amp; Modul 3.
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <select id="sel-scenario-profile" class="form-control" style="width:auto; min-height:36px; font-size:12.5px;" data-action="change-scenario-select">
+                <option value="auto" ${(state.scenarioSelect || 'auto') === 'auto' ? 'selected' : ''}>🎲 Zufällige Wirtschaftslage (inkl. Krise)</option>
+                <option value="boom" ${state.scenarioSelect === 'boom' ? 'selected' : ''}>📈 Starkes Jahr / Aufschwung</option>
+                <option value="normal" ${state.scenarioSelect === 'normal' ? 'selected' : ''}>⚖️ Solides Normaljahr</option>
+                <option value="angespannt" ${state.scenarioSelect === 'angespannt' ? 'selected' : ''}>⚠️ Kosten- &amp; Liquiditätsdruck</option>
+                <option value="krise" ${state.scenarioSelect === 'krise' ? 'selected' : ''}>📉 Krise / Schlechtes Jahr</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" data-action="roll-scenario">🎲 Neue Zahlen würfeln</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-action="reset-standard-scenario" title="Zurück zu den festen Lehrbuchzahlen">📚 Standard</button>
             </div>
           </div>
         </div>
@@ -1202,8 +1480,30 @@
         state.company.industryLabel = p.industryLabel;
         state.company.name = p.name;
         state.company.skr = p.skr;
+        const prof = (state.scenario && state.scenario.isRandom) ? state.scenario.profile : 'standard';
+        state.scenario = generateOpeningScenario(p.key, prof);
+        delete state.stage1Ebk;
         safeSaveState(state);
         showToast(`Unternehmen gewechselt: ${p.name} (${p.skrLabel})`, 'success');
+        renderAll();
+      } else if (action === 'roll-scenario') {
+        const prof = state.scenarioSelect || 'auto';
+        const indKey = state.company.industryKey || 'hospitality';
+        state.scenario = generateOpeningScenario(indKey, prof);
+        delete state.stage1Ebk;
+        delete state.stage3Bewertung;
+        state.completedStages = (state.completedStages || []).filter(s => s !== 'modul1' && s !== 'modul3');
+        safeSaveState(state);
+        showToast(`Neu gewürfelt: ${state.scenario.icon} ${state.scenario.label} (Seed #${state.scenario.seed})!`, state.scenario.profile === 'krise' ? 'warning' : 'success');
+        renderAll();
+      } else if (action === 'reset-standard-scenario') {
+        const indKey = state.company.industryKey || 'hospitality';
+        state.scenario = generateOpeningScenario(indKey, 'standard');
+        delete state.stage1Ebk;
+        delete state.stage3Bewertung;
+        state.completedStages = (state.completedStages || []).filter(s => s !== 'modul1' && s !== 'modul3');
+        safeSaveState(state);
+        showToast('Standard-Lehrbuchzahlen wiederhergestellt.', 'info');
         renderAll();
       } else if (action === 'set-mode') {
         const mode = target.getAttribute('data-mode');
@@ -1249,6 +1549,9 @@
         const file = e.target.files && e.target.files[0];
         handleImportFile(file);
         e.target.value = '';
+      } else if (e.target && e.target.id === 'sel-scenario-profile') {
+        state.scenarioSelect = e.target.value;
+        safeSaveState(state);
       }
     });
 
@@ -1275,6 +1578,8 @@
         state = loaded;
         if (!state.theme) state.theme = 'dark';
         if (!state.mode) state.mode = 'full-run';
+        if (!state.scenarioSelect) state.scenarioSelect = 'auto';
+        if (!state.scenario) state.scenario = generateOpeningScenario(state.company.industryKey || 'hospitality', 'standard');
       } else {
         state = createDefaultState('hospitality');
         safeSaveState(state);
