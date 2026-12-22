@@ -1724,7 +1724,7 @@
         },
         {
           id: 6, code: 'A6', section: 'A', chain: 'A', level: 'Examen',
-          prompt: `Für eine unterlassene Reparatur aus dem Vorjahr bestand eine Rückstellung von ${fmtEur(a6Rst)}. Die nun eingehende Handwerkerrechnung beläuft sich auf ${fmtEur(a6Net)} netto zzgl. 19 % USt (${fmtEur(a6Brutto)} brutto) auf Ziel.`,
+          prompt: `Für eine unterlassene Reparatur aus dem Vorjahr bestand eine Rückstellung von ${fmtEur(a6Rst)}. Die nun eingehende Handwerkerrechnung beläuft sich auf ${fmtEur(a6Brutto)} brutto (inkl. 19 % USt) auf Ziel.`,
           soll: [{ key: 'rueckst', amount: a6Rst }, { key: 'per_fremd_aufw', amount: a6Extra }, { key: 'vst_19', amount: a6Vst }],
           haben: [{ key: 'verb_ll', amount: a6Brutto }],
           tip: `Differenz (${fmtEur(a6Extra)}) ist periodenfremder Aufwand. Vorsteuer auf die vollen ${fmtEur(a6Net)} netto!`,
@@ -1746,7 +1746,7 @@
         },
         {
           id: 8, code: 'K1.2', section: 'B', chain: 'K1', level: 'Examen',
-          prompt: `Die Anlage aus K1.1 wird geliefert. Die Schlussrechnung über ${fmtEur(k12Net)} netto (${fmtEur(k12Brutto)} brutto) zieht die geleistete Anzahlung (${fmtEur(k11Net)} netto / ${fmtEur(k11Vst)} VSt) ab. Restbetrag auf Ziel.`,
+          prompt: `Die Anlage aus K1.1 wird geliefert. Die Schlussrechnung über ${fmtEur(k12Net)} netto (zzgl. 19 % USt) zieht die geleistete Anzahlung aus K1.1 (${fmtEur(k11Brutto)} brutto inkl. 19 % USt) ab. Restbetrag auf Ziel.`,
           soll: [{ key: 'anlagen', amount: k12Net }, { key: 'vst_19', amount: k12RestVst }],
           haben: [{ key: 'anz_gel', amount: k11Net }, { key: 'verb_ll', amount: k12RestVerb }],
           tip: `Geleistete Anzahlung (${fmtEur(k11Net)}) im Haben ausbuchen; nur die noch offene Rest-VSt (${fmtEur(k12RestVst)}) ziehen!`,
@@ -1766,7 +1766,7 @@
         },
         {
           id: 10, code: 'K1.4', section: 'B', chain: 'K1', level: 'Examen',
-          prompt: `Das Event aus K1.3 fand statt. Die Schlussrechnung über ${fmtEur(k14Net)} netto (${fmtEur(k14Brutto)} brutto) verrechnet das Deposit (${fmtEur(k13Net)} netto / ${fmtEur(k13Ust)} USt). Restbetrag auf Ziel.`,
+          prompt: `Das Event aus K1.3 fand statt. Die Schlussrechnung über ${fmtEur(k14Brutto)} brutto (inkl. 19 % USt) verrechnet das Deposit aus K1.3 (${fmtEur(k13Brutto)} brutto inkl. 19 % USt). Restbetrag auf Ziel.`,
           soll: [{ key: 'anz_erh', amount: k13Net }, { key: 'ford_ll', amount: k14RestFord }],
           haben: [{ key: 'erloese_19', amount: k14Net }, { key: 'ust_19', amount: k14RestUst }],
           tip: `Erhaltene Anzahlung (${fmtEur(k13Net)}) im Soll auflösen; nur Rest-USt (${fmtEur(k14RestUst)}) buchen!`,
@@ -1799,7 +1799,7 @@
         },
         {
           id: 13, code: 'K2.3', section: 'B', chain: 'K2', level: 'Mittel',
-          prompt: `Wegen Qualitätsmängeln senden wir Handelsware (${fmtEur(k23Net)} netto + 19 % USt) an den Lieferanten zurück. Die Gutschrift über ${fmtEur(k23Brutto)} liegt vor.`,
+          prompt: `Wegen Qualitätsmängeln senden wir Handelsware im Wert von ${fmtEur(k23Net)} netto zzgl. 19 % USt an den Lieferanten zurück. Die entsprechende Gutschrift liegt vor.`,
           soll: [{ key: 'verb_ll', amount: k23Brutto }],
           haben: [{ key: 'retoure_ek', amount: k23Net }, { key: 'vst_19', amount: k23Vst }],
           tip: 'Verbindlichkeit im Soll mindern; Rücksendung Einkauf und Vorsteuer im Haben.',
@@ -1881,7 +1881,7 @@
         },
         {
           id: 21, code: 'K3.4', section: 'B', chain: 'K3', level: 'Mittel',
-          prompt: `Ein Geschäftskunde reklamiert eine mangelhafte Lieferung. Wir erstellen eine Gutschrift über ${fmtEur(k34Net)} netto zzgl. 19 % USt (${fmtEur(k34Brutto)} brutto).`,
+          prompt: `Ein Geschäftskunde reklamiert eine mangelhafte Lieferung. Wir erstellen eine Gutschrift über ${fmtEur(k34Brutto)} brutto (inkl. 19 % USt).`,
           soll: [{ key: 'retoure_vk', amount: k34Net }, { key: 'ust_19', amount: k34Ust }],
           haben: [{ key: 'ford_ll', amount: k34Brutto }],
           tip: 'Erlösschmälerung (Kundenretoure) + USt 19 % im Soll an Forderungen a. LL.',
@@ -1911,7 +1911,7 @@
         },
         {
           id: 24, code: 'K3.7', section: 'B', chain: 'K3', level: 'Examen',
-          prompt: `Reisebüro-Abrechnung (Teil 2): Das Reisebüro überweist die Forderung aus K3.6 (${fmtEur(k36Brutto)}) abzüglich seiner Provision von ${fmtEur(k37ProvNet)} netto zzgl. 19 % USt (${fmtEur(k37ProvBrutto)} brutto).`,
+          prompt: `Reisebüro-Abrechnung (Teil 2): Das Reisebüro überweist die Forderung aus K3.6 (${fmtEur(k36Brutto)}) abzüglich seiner Provision von ${fmtEur(k37ProvNet)} netto zzgl. 19 % USt.`,
           soll: [{ key: 'bank', amount: k37Bank }, { key: 'provision_ota', amount: k37ProvNet }, { key: 'vst_19', amount: k37ProvVst }],
           haben: [{ key: 'ford_ll', amount: k36Brutto }],
           tip: `Forderung voll (${fmtEur(k36Brutto)}) ausbuchen; Provision (${fmtEur(k37ProvNet)}) + 19 % VSt (${fmtEur(k37ProvVst)}) im Soll; Rest (${fmtEur(k37Bank)}) geht auf Bank ein.`,
@@ -2015,7 +2015,7 @@
         },
         {
           id: 34, code: 'K5.2', section: 'B', chain: 'K5', level: 'Examen',
-          prompt: `Gehaltsabrechnung inkl. Verpflegungs-Sachbezug & Vorschuss: Grund-Brutto ${fmtEur(k52Grund)} + Verpflegungs-Sachbezug ${fmtEur(k52SachBrutto)} brutto (${fmtEur(k52SachNet)} netto + ${fmtEur(k52SachUst)} USt 7 %) = ${fmtEur(k52GesBrutto)} Gesamt-Brutto. Einbehalten: LSt ${fmtEur(k52Lst)}, AN-SV ${fmtEur(k52AnSv)}, Barvorschuss ${fmtEur(k51Vorschuss)}. Der Rest (${fmtEur(k52Bank)}) wird überwiesen.`,
+          prompt: `Gehaltsabrechnung inkl. Verpflegungs-Sachbezug & Vorschuss: Grund-Brutto ${fmtEur(k52Grund)} zzgl. Verpflegungs-Sachbezug von ${fmtEur(k52SachBrutto)} brutto (inkl. 7 % USt). Einbehalten: LSt ${fmtEur(k52Lst)}, AN-SV ${fmtEur(k52AnSv)}, Barvorschuss aus K5.1 (${fmtEur(k51Vorschuss)}). Der Auszahlungsbetrag wird per Bank überwiesen.`,
           soll: [{ key: 'loehne', amount: k52GesBrutto }],
           haben: [
             { key: 'verb_lst', amount: k52Lst },
@@ -2074,7 +2074,7 @@
         // --- K6: INVESTITION, KOMPLEXE AK, GWG & ANLAGENABGANG (8 FÄLLE) ---
         {
           id: 39, code: 'K6.1', section: 'B', chain: 'K6', level: 'Examen',
-          prompt: `Komplexe Anschaffungskosten (§ 255 HGB): Kauf einer Neumaschine auf Ziel – Listenpreis ${fmtEur(k61List)} abzgl. ${k61RabattPct} % Sofortrabatt (${fmtEur(k61Ziel)}) + ${fmtEur(k61Fracht)} Fracht + ${fmtEur(k61Montage)} Montage. Auf derselben Rechnung stehen ${fmtEur(k61Schulung)} für eine Mitarbeiterschulung. Alles zzgl. 19 % USt (${fmtEur(k61Brutto)} brutto).`,
+          prompt: `Komplexe Anschaffungskosten (§ 255 HGB): Kauf einer Neumaschine auf Ziel – Listenpreis ${fmtEur(k61List)} netto abzgl. ${k61RabattPct} % Sofortrabatt, zzgl. ${fmtEur(k61Fracht)} Fracht und ${fmtEur(k61Montage)} Montage. Auf derselben Rechnung stehen ${fmtEur(k61Schulung)} netto für eine Mitarbeiterschulung. Sämtliche Beträge verstehen sich zzgl. 19 % USt.`,
           soll: [{ key: 'anlagen', amount: k61Ak }, { key: 'schulung', amount: k61Schulung }, { key: 'vst_19', amount: k61Vst }],
           haben: [{ key: 'verb_ll', amount: k61Brutto }],
           tip: `AK = ${fmtEur(k61Ziel)} + ${fmtEur(k61Fracht)} Fracht + ${fmtEur(k61Montage)} Montage = ${fmtEur(k61Ak)}! Die ${fmtEur(k61Schulung)} Schulung sind sofortiger Aufwand!`,
@@ -2084,7 +2084,7 @@
         },
         {
           id: 40, code: 'K6.2', section: 'B', chain: 'K6', level: 'Examen',
-          prompt: `Eine offene Anlagenrechnung über ${fmtEur(k62Brutto)} brutto (${fmtEur(k62Net)} netto) wird fristgerecht per Bank unter Abzug von ${k62SkPct} % Skonto bezahlt.`,
+          prompt: `Eine offene Anlagenrechnung über ${fmtEur(k62Brutto)} brutto (inkl. 19 % USt) wird fristgerecht per Bank unter Abzug von ${k62SkPct} % Skonto bezahlt.`,
           soll: [{ key: 'verb_ll', amount: k62Brutto }],
           haben: [{ key: 'bank', amount: k62Bank }, { key: 'anlagen', amount: k62SkNet }, { key: 'vst_19', amount: k62SkVst }],
           tip: 'Bei Anlagevermögen mindert Skonto DIREKT das Anlagekonto (nicht Erhaltene Skonti)!',
@@ -2114,7 +2114,7 @@
         },
         {
           id: 43, code: 'K6.5', section: 'B', chain: 'K6', level: 'Examen',
-          prompt: `Anlagenabgang über Buchwert (Teil 2): Der Lieferwagen aus K6.4 (Restbuchwert nach AfA: ${fmtEur(k65Rbw)}) wird auf Ziel für ${fmtEur(k65VkNet)} netto zzgl. 19 % USt (${fmtEur(k65Brutto)} brutto) verkauft.`,
+          prompt: `Anlagenabgang über Buchwert (Teil 2): Der Lieferwagen aus K6.4 (Restbuchwert nach AfA: ${fmtEur(k65Rbw)}) wird auf Ziel für ${fmtEur(k65VkNet)} netto zzgl. 19 % USt verkauft.`,
           soll: [{ key: 'ford_ll', amount: k65Brutto }],
           haben: [{ key: 'fuhrpark', amount: k65Rbw }, { key: 'abgang_gewinn', amount: k65Gewinn }, { key: 'ust_19', amount: k65Ust }],
           tip: `Forderung ${fmtEur(k65Brutto)} an Fuhrpark (RBW ${fmtEur(k65Rbw)}), Ertrag aus Anlagenabgang (${fmtEur(k65Gewinn)}) und USt 19 % (${fmtEur(k65Ust)}).`,
@@ -2124,7 +2124,7 @@
         },
         {
           id: 44, code: 'K6.6', section: 'B', chain: 'K6', level: 'Examen',
-          prompt: `Anlagenabgang unter Buchwert: Alte BGA (Restbuchwert ${fmtEur(k66Rbw)}) wird für ${fmtEur(k66VkNet)} netto zzgl. 19 % USt (${fmtEur(k66Brutto)} brutto) per Bank verkauft.`,
+          prompt: `Anlagenabgang unter Buchwert: Alte BGA (Restbuchwert ${fmtEur(k66Rbw)}) wird für ${fmtEur(k66Brutto)} brutto (inkl. 19 % USt) per Bank verkauft.`,
           soll: [{ key: 'bank', amount: k66Brutto }, { key: 'abgang_verlust', amount: k66Verlust }],
           haben: [{ key: 'bga', amount: k66Rbw }, { key: 'ust_19', amount: k66Ust }],
           tip: `Bank (${fmtEur(k66Brutto)}) + Verlust aus Anlagenabgang (${fmtEur(k66Verlust)}) im Soll an BGA (${fmtEur(k66Rbw)}) + USt 19 % (${fmtEur(k66Ust)}).`,
@@ -2237,7 +2237,7 @@
         },
         {
           id: 55, code: 'K8.2', section: 'B', chain: 'K8', level: 'Examen',
-          prompt: `Geschäftsessen mit wichtigen Kunden (ordnungsgemäßer Bewirtungsbeleg): ${fmtEur(k82Brutto)} brutto (= ${fmtEur(k82Net)} netto + ${fmtEur(k82Vst)} USt) werden per EC-Karte (Bank) bezahlt.`,
+          prompt: `Geschäftsessen mit wichtigen Kunden (ordnungsgemäßer Bewirtungsbeleg): ${fmtEur(k82Brutto)} brutto (inkl. 19 % USt) werden per EC-Karte (Bank) bezahlt.`,
           soll: [{ key: 'bewirt_70', amount: k82B70 }, { key: 'bewirt_30', amount: k82B30 }, { key: 'vst_19', amount: k82Vst }],
           haben: [{ key: 'bank', amount: k82Brutto }],
           tip: `Netto 70/30 aufteilen (${fmtEur(k82B70)} / ${fmtEur(k82B30)}), aber Vorsteuer zu 100 % (${fmtEur(k82Vst)}) abziehen!`,
@@ -3601,3 +3601,5 @@
   </script>
 </body>
 </html>
+modul2.html
+modul2.html wird angezeigt.
