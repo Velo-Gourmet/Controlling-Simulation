@@ -729,6 +729,12 @@
     }
     .info-dot:hover { background: var(--primary); color: #ffffff; }
 
+    html.modal-open,
+    body.modal-open {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -739,6 +745,9 @@
       align-items: center;
       justify-content: center;
       padding: 14px;
+      overflow: hidden;
+      overscroll-behavior: contain;
+      touch-action: none;
     }
     .modal-backdrop.open { display: flex; }
     .modal-dialog {
@@ -746,12 +755,28 @@
       max-width: 560px;
       max-height: 88vh;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg);
       padding: 20px;
+    }
+    #journal-modal .modal-dialog {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #journal-modal-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
     }
 
     .toast-wrap {
@@ -823,6 +848,9 @@
           <span>📋 Vorjahres-SBK einblenden</span>
           <span id="hdr-sbk-counter" class="sbk-counter-pill num-mono">0/16 gebucht</span>
         </button>
+        <button id="btn-random-modal" type="button" class="btn btn-ghost-dark btn-sm" onclick="openRandomModal()" title="Realistische Zufallszahlen &amp; Wirtschaftslage würfeln">
+          🎲 Zufallszahlen
+        </button>
         <button type="button" class="btn btn-ghost-dark btn-sm" onclick="openCompanyModal()" title="Branche / Demo-Unternehmen wechseln">
           🏢 Unternehmen
         </button>
@@ -887,6 +915,19 @@
         Wähle ein Demo-Unternehmen (inkl. passendem Kontenrahmen, ARAP/PRAP und Erfolgskonten-Fallen). Der aktuelle EBK-Fortschritt wird dabei neu gestartet.
       </p>
       <div id="company-modal-list" style="display:grid; gap:10px;"></div>
+    </div>
+  </div>
+
+  <div id="random-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('random-modal')">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:17px;">🎲 Realistischer Zufallsgenerator (SBK &amp; EBK)</h3>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="closeModal('random-modal')">✕</button>
+      </div>
+      <p style="margin:0 0 12px; font-size:13px; color:var(--text-muted);">
+        Erzeugt neue, exakt ausgeglichene Vorjahres-SBK-Zahlen (Soll = Haben auf den Euro genau) inkl. realistischer Krisen- oder Boom-Kennzahlen – damit keine Routine entsteht. Wird automatisch in der Simulation gespeichert!
+      </p>
+      <div id="random-modal-list" style="display:grid; gap:9px;"></div>
     </div>
   </div>
 
@@ -1057,6 +1098,128 @@
       }
     };
 
+    const SCENARIO_PROFILES = {
+      standard:   { key: 'standard',   icon: '📚', label: 'Standard-Lehrbuch', badgeClass: '',              desc: 'Feste Lehrbuch-Ausgangsbilanz zum Vergleich.' },
+      boom:       { key: 'boom',       icon: '📈', label: 'Starkes Jahr / Aufschwung', badgeClass: 'badge-success', desc: 'Hohe EK-Quote (38–47 %), starke Bank/Kasse, geringe Rückstellungen.' },
+      normal:     { key: 'normal',     icon: '⚖️', label: 'Solides Normaljahr', badgeClass: 'badge-primary', desc: 'Ausgewogene Bilanz (27–36 % EK-Quote), normale Verbindlichkeiten.' },
+      angespannt: { key: 'angespannt', icon: '⚠️', label: 'Kosten- & Liquiditätsdruck', badgeClass: 'badge-warning', desc: 'Niedrigere EK-Quote (18–25 %), knappe Liquidität, höhere Schulden.' },
+      krise:      { key: 'krise',      icon: '📉', label: 'Krise / Schlechtes Jahr', badgeClass: 'badge-danger',  desc: 'Kritische EK-Quote (11–17 %), sehr knappe Kasse, hohe Rückstellungen & Verbindlichkeiten.' }
+    };
+
+    function createRng(seed) {
+      let a = (Number(seed) >>> 0) || 123456;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function roundStep(val, step) {
+      return Math.max(step, Math.round(val / step) * step);
+    }
+
+    function generateOpeningScenario(industryKey, requestedProfile = 'auto', customSeed = null) {
+      const p = PRESETS[industryKey] || PRESETS.hospitality;
+      const seed = customSeed || Math.floor(100000 + Math.random() * 899999);
+      const rng = createRng(seed);
+      const randRange = (min, max) => min + rng() * (max - min);
+
+      if (requestedProfile === 'standard') {
+        const aktiva = p.aktiva.map(x => ({ ...x }));
+        const passiva = p.passiva.map(x => ({ ...x }));
+        const totalSum = aktiva.reduce((s, a) => s + a.amount, 0);
+        return {
+          isRandom: false, seed: 0, profile: 'standard',
+          label: SCENARIO_PROFILES.standard.label, icon: SCENARIO_PROFILES.standard.icon,
+          industryKey: p.key, generatedAt: new Date().toISOString(),
+          openingBalance: { aktiva, passiva, totalSum }
+        };
+      }
+
+      let profile = requestedProfile;
+      if (profile === 'auto') {
+        const r = rng();
+        profile = r < 0.24 ? 'boom' : (r < 0.54 ? 'normal' : (r < 0.78 ? 'angespannt' : 'krise'));
+      }
+      if (!SCENARIO_PROFILES[profile]) profile = 'normal';
+
+      const cfg = {
+        boom:       { ekMin: 0.38, ekMax: 0.47, liqMin: 1.15, liqMax: 1.55, rstMin: 0.60, rstMax: 0.90, vllMin: 0.65, vllMax: 0.95, fordMin: 0.85, fordMax: 1.15 },
+        normal:     { ekMin: 0.27, ekMax: 0.36, liqMin: 0.80, liqMax: 1.20, rstMin: 0.85, rstMax: 1.25, vllMin: 0.85, vllMax: 1.15, fordMin: 0.90, fordMax: 1.20 },
+        angespannt: { ekMin: 0.18, ekMax: 0.25, liqMin: 0.42, liqMax: 0.72, rstMin: 1.20, rstMax: 1.65, vllMin: 1.15, vllMax: 1.50, fordMin: 1.05, fordMax: 1.45 },
+        krise:      { ekMin: 0.11, ekMax: 0.17, liqMin: 0.18, liqMax: 0.40, rstMin: 1.50, rstMax: 2.15, vllMin: 1.40, vllMax: 1.90, fordMin: 1.15, fordMax: 1.65 }
+      }[profile];
+
+      const sizeScale = randRange(0.78, 1.32);
+
+      const aktiva = p.aktiva.map(item => {
+        const lower = item.name.toLowerCase();
+        let mult = sizeScale * randRange(0.84, 1.18);
+        let step = 1000;
+        if (item.isRap) {
+          mult = sizeScale * randRange(0.7, 1.5);
+          step = 500;
+        } else if (lower.includes('kasse')) {
+          mult = sizeScale * randRange(cfg.liqMin, cfg.liqMax);
+          step = 500;
+        } else if (lower.includes('bank')) {
+          mult = sizeScale * randRange(cfg.liqMin, cfg.liqMax);
+          step = 1000;
+        } else if (lower.includes('forderungen')) {
+          mult = sizeScale * randRange(cfg.fordMin, cfg.fordMax);
+          step = 1000;
+        }
+        return { ...item, amount: roundStep(item.amount * mult, step) };
+      });
+
+      const totalSum = aktiva.reduce((s, a) => s + a.amount, 0);
+      const targetEkTotal = roundStep(totalSum * randRange(cfg.ekMin, cfg.ekMax), 1000);
+
+      const capShare = profile === 'krise' ? randRange(0.72, 0.85) : (profile === 'angespannt' ? randRange(0.66, 0.78) : randRange(0.56, 0.68));
+      const pCap = roundStep(Math.max(25000, targetEkTotal * capShare), 5000);
+      const remEk = Math.max(4000, targetEkTotal - pCap);
+      const pRueck = roundStep(remEk * randRange(0.60, 0.78), 1000);
+      const pVortrag = Math.max(1000, targetEkTotal - pCap - pRueck);
+
+      const baseRst = p.passiva[3].amount;
+      const baseVll = p.passiva[5].amount;
+      const basePrap = p.passiva[6].amount;
+
+      let pPrap = roundStep(basePrap * sizeScale * randRange(0.7, 1.45), 500);
+      let pRst = roundStep(baseRst * sizeScale * randRange(cfg.rstMin, cfg.rstMax), 1000);
+      let pVll = roundStep(baseVll * sizeScale * randRange(cfg.vllMin, cfg.vllMax), 1000);
+
+      const fkBudget = totalSum - (pCap + pRueck + pVortrag);
+      const minDarlehen = Math.max(20000, roundStep(fkBudget * 0.22, 1000));
+      const maxOtherFk = fkBudget - minDarlehen;
+      if (pRst + pVll + pPrap > maxOtherFk) {
+        const shrink = maxOtherFk / (pRst + pVll + pPrap);
+        pRst = roundStep(pRst * shrink, 1000);
+        pVll = roundStep(pVll * shrink, 1000);
+        pPrap = roundStep(pPrap * shrink, 500);
+      }
+      const pDarlehen = totalSum - (pCap + pRueck + pVortrag + pRst + pVll + pPrap);
+
+      const passiva = [
+        { ...p.passiva[0], amount: pCap },
+        { ...p.passiva[1], amount: pRueck },
+        { ...p.passiva[2], amount: pVortrag },
+        { ...p.passiva[3], amount: pRst },
+        { ...p.passiva[4], amount: pDarlehen },
+        { ...p.passiva[5], amount: pVll },
+        { ...p.passiva[6], amount: pPrap }
+      ];
+
+      return {
+        isRandom: true, seed, profile,
+        label: SCENARIO_PROFILES[profile].label, icon: SCENARIO_PROFILES[profile].icon,
+        industryKey: p.key, generatedAt: new Date().toISOString(),
+        openingBalance: { aktiva, passiva, totalSum }
+      };
+    }
+
     // =========================================================================
     // 2. HILFSFUNKTIONEN (DEUTSCHE ZAHLEN, TOASTS, MODALS)
     // =========================================================================
@@ -1106,8 +1269,50 @@
       }, 3000);
     }
 
-    function openModal(id) { document.getElementById(id)?.classList.add('open'); }
-    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+    let scrollLocked = false;
+    let lockedScrollY = 0;
+
+    function updateBodyScrollLock() {
+      const shouldLock = !!document.querySelector('.modal-backdrop.open');
+
+      if (shouldLock && !scrollLocked) {
+        lockedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        const sbWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+        document.documentElement.classList.add('modal-open');
+        document.body.classList.add('modal-open');
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${lockedScrollY}px`;
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+        if (sbWidth > 0) document.body.style.paddingRight = `${sbWidth}px`;
+        scrollLocked = true;
+      } else if (!shouldLock && scrollLocked) {
+        const y = lockedScrollY;
+        document.documentElement.classList.remove('modal-open');
+        document.body.classList.remove('modal-open');
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.left = '';
+        document.body.style.right = '';
+        document.body.style.width = '';
+        document.body.style.paddingRight = '';
+        scrollLocked = false;
+        const prevBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+        window.scrollTo(0, y);
+        document.documentElement.style.scrollBehavior = prevBehavior;
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id)?.classList.add('open');
+      updateBodyScrollLock();
+    }
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('open');
+      updateBodyScrollLock();
+    }
 
     function showRapInfo(nr, name) {
       document.getElementById('info-modal-title').textContent = `${nr} · ${name}`;
@@ -1148,6 +1353,7 @@
       skrLabel: 'DATEV SKR 70',
       ebkAcc: null,
       sbkAcc: null,
+      scenario: null,
 
       aktiva: [],
       passiva: [],
@@ -1236,6 +1442,7 @@
           fiscalYear: app.fiscalYear,
           skr: app.skr
         };
+        if (app.scenario) current.scenario = app.scenario;
         if (!Array.isArray(current.completedStages)) current.completedStages = [];
         if (!current.completedStages.includes('modul1')) current.completedStages.push('modul1');
 
@@ -1264,7 +1471,7 @@
       }
     }
 
-    function initFromPreset(presetKey, externalSim = null) {
+    function initFromPreset(presetKey, externalSim = null, customScenario = null) {
       const p = PRESETS[presetKey] || PRESETS.hospitality;
 
       app.industryKey = p.key;
@@ -1276,8 +1483,20 @@
       app.ebkAcc = { ...p.ebkAcc };
       app.sbkAcc = { ...p.sbkAcc };
 
-      app.aktiva = p.aktiva.map(x => ({ ...x, side: 'aktiv' }));
-      app.passiva = p.passiva.map(x => ({ ...x, side: 'passiv' }));
+      let chosenScenario = customScenario;
+      if (!chosenScenario && externalSim && externalSim.scenario && externalSim.scenario.openingBalance && externalSim.scenario.industryKey === p.key) {
+        chosenScenario = externalSim.scenario;
+      }
+      if (!chosenScenario) {
+        chosenScenario = generateOpeningScenario(p.key, 'standard');
+      }
+      app.scenario = chosenScenario;
+
+      const srcAktiva = (chosenScenario.openingBalance && Array.isArray(chosenScenario.openingBalance.aktiva)) ? chosenScenario.openingBalance.aktiva : p.aktiva;
+      const srcPassiva = (chosenScenario.openingBalance && Array.isArray(chosenScenario.openingBalance.passiva)) ? chosenScenario.openingBalance.passiva : p.passiva;
+
+      app.aktiva = srcAktiva.map(x => ({ ...x, side: 'aktiv' }));
+      app.passiva = srcPassiva.map(x => ({ ...x, side: 'passiv' }));
       app.traps = p.traps.slice(0, 2).map(x => ({ ...x, side: 'trap' }));
 
       app.totalSum = app.aktiva.reduce((s, a) => s + a.amount, 0);
@@ -1389,7 +1608,10 @@
     function renderHeader() {
       applyTheme();
       document.getElementById('hdr-skr-badge').textContent = app.skrLabel;
-      document.getElementById('hdr-meta').textContent = `${app.companyName} · GJ ${app.fiscalYear} · EBK-Konto ${app.ebkAcc.nr}`;
+      const sc = app.scenario || SCENARIO_PROFILES.standard;
+      const ekSum = app.passiva.slice(0, 3).reduce((s, x) => s + x.amount, 0);
+      const ekPct = app.totalSum ? ((ekSum / app.totalSum) * 100).toFixed(1).replace('.', ',') : '0';
+      document.getElementById('hdr-meta').textContent = `${app.companyName} · GJ ${app.fiscalYear} · ${sc.icon} ${sc.label}${sc.isRandom ? ' #' + sc.seed : ''} · EKQ ${ekPct} %`;
       const total = app.aktiva.length + app.passiva.length;
       document.getElementById('hdr-sbk-counter').textContent = `${getBookedCount()}/${total} gebucht`;
       document.getElementById('sbk-panel-date').textContent = `31.12.${app.fiscalYear - 1}`;
@@ -2120,7 +2342,9 @@
     }
 
     function openJournalModal() {
-      document.getElementById('journal-modal-body').innerHTML = buildJournalTableHtml(Object.values(app.bookedIds));
+      const bodyEl = document.getElementById('journal-modal-body');
+      bodyEl.innerHTML = buildJournalTableHtml(Object.values(app.bookedIds));
+      bodyEl.scrollTop = 0;
       openModal('journal-modal');
     }
 
@@ -2515,9 +2739,60 @@
     }
 
     function switchCompanyPreset(key) {
-      initFromPreset(key, null);
+      const keepProf = (app.scenario && app.scenario.isRandom) ? app.scenario.profile : 'standard';
+      const newSc = generateOpeningScenario(key, keepProf);
+      initFromPreset(key, null, newSc);
+      persistScenarioOnly(newSc);
       closeModal('company-modal');
       showToast(`Gewechselt auf ${app.companyName} (${app.skrLabel})`, 'info');
+      renderAll();
+    }
+
+    function persistScenarioOnly(sc) {
+      try {
+        const cur = loadSimStateFromStorage() || {
+          version: 2, theme: app.theme, mode: 'full-run', completedStages: [],
+          company: { name: app.companyName, industryKey: app.industryKey, industryLabel: app.industryLabel, fiscalYear: app.fiscalYear, skr: app.skr }
+        };
+        cur.company = { name: app.companyName, industryKey: app.industryKey, industryLabel: app.industryLabel, fiscalYear: app.fiscalYear, skr: app.skr };
+        cur.scenario = sc;
+        delete cur.stage1Ebk;
+        delete cur.stage3Bewertung;
+        cur.completedStages = (cur.completedStages || []).filter(s => s !== 'modul1' && s !== 'modul3');
+        cur.updatedAt = new Date().toISOString();
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+      } catch (e) {}
+    }
+
+    function openRandomModal() {
+      const list = document.getElementById('random-modal-list');
+      const curProf = app.scenario ? app.scenario.profile : 'standard';
+      const items = [
+        { key: 'auto', icon: '🎲', label: 'Überraschung (Zufällige Wirtschaftslage)', desc: 'Würfelt zufällig zwischen Aufschwung, Normaljahr, Druck und Krise (45 % Chance auf schwieriges Jahr!).', badge: 'Empfohlen' },
+        { key: 'krise', icon: '📉', label: 'Krise / Schlechtes Jahr', desc: 'Kritische EK-Quote (11–17 %), sehr knappe Liquidität, hohe Rückstellungen & Verbindlichkeiten.', badge: 'Hart' },
+        { key: 'angespannt', icon: '⚠️', label: 'Kosten- & Liquiditätsdruck', desc: 'Angespannte EK-Quote (18–25 %), knappe Kasse und erhöhte Risiken.', badge: 'Anspruchsvoll' },
+        { key: 'normal', icon: '⚖️', label: 'Solides Normaljahr', desc: 'Ausgewogene Bilanzstruktur (27–36 % EK-Quote) mit komplett frischen Zahlen.', badge: 'Ausgewogen' },
+        { key: 'boom', icon: '📈', label: 'Starkes Jahr / Aufschwung', desc: 'Hohe EK-Quote (38–47 %), starkes Bankpolster und niedrige Rückstellungen.', badge: 'Stark' },
+        { key: 'standard', icon: '📚', label: 'Standard-Lehrbuchzahlen wiederherstellen', desc: 'Setzt die Vorjahresbilanz auf die ursprünglichen festen Lehrbuchwerte zurück.', badge: 'Standard' }
+      ];
+      list.innerHTML = items.map(it => `
+        <button type="button" class="mode-card ${curProf === it.key ? 'active' : ''}" onclick="rollRandomScenario('${it.key}')">
+          <div class="mode-card-title">
+            <span>${it.icon} ${it.label}</span>
+            <span class="badge ${it.key === 'krise' ? 'badge-danger' : (it.key === 'angespannt' ? 'badge-warning' : 'badge-primary')}">${it.badge}</span>
+          </div>
+          <div class="mode-card-desc">${it.desc}</div>
+        </button>
+      `).join('');
+      openModal('random-modal');
+    }
+
+    function rollRandomScenario(profileKey) {
+      const sc = generateOpeningScenario(app.industryKey, profileKey);
+      initFromPreset(app.industryKey, { company: { name: app.companyName, fiscalYear: app.fiscalYear } }, sc);
+      persistScenarioOnly(sc);
+      closeModal('random-modal');
+      showToast(`Neu gewürfelt: ${sc.icon} ${sc.label}${sc.isRandom ? ' (Bilanzsumme ' + fmtEur(sc.openingBalance.totalSum) + ')' : ''}`, sc.profile === 'krise' ? 'warning' : 'success');
       renderAll();
     }
 
@@ -2548,6 +2823,7 @@
         closeSbkPanel();
         closeModal('journal-modal');
         closeModal('company-modal');
+        closeModal('random-modal');
         closeModal('info-modal');
         closeModal('confirm-modal');
       }
@@ -2574,3 +2850,5 @@
   </script>
 </body>
 </html>
+modul1.html
+modul1.html wird angezeigt.
