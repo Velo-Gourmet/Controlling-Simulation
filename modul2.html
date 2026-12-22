@@ -482,6 +482,82 @@
       border: 1px solid var(--primary-border);
     }
 
+    /* Interaktiver Lohnzettel (K5.7) */
+    .lohn-box {
+      margin: 12px 0 16px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--primary-border);
+    }
+    .lohn-meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+    .lohn-input {
+      width: 100%;
+      min-width: 96px;
+      min-height: 34px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      text-align: right;
+    }
+    .lohn-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
+    }
+    .lohn-input.ok {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--success-text);
+      font-weight: 700;
+    }
+    .lohn-input.err {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      font-weight: 700;
+    }
+    .lohn-cell-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+    .lohn-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+    }
+    @media (min-width: 720px) { .lohn-summary-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1100px) { .lohn-summary-grid { grid-template-columns: repeat(4, 1fr); } }
+    .lohn-sum-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .lohn-sum-item label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
     .matrix-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
     @media (min-width: 820px) { .matrix-grid { grid-template-columns: 1fr 42px 1fr; gap: 10px; } }
     .matrix-grid.disabled-matrix { opacity: 0.4; pointer-events: none; }
@@ -1323,6 +1399,139 @@
       };
     }
 
+    // =========================================================================
+    // 3b. 4 FESTE LOHNABRECHNUNGS-FÄLLE (L1–L4, RECHTSSTAND 2026 – KEIN ZUFALLS-BRUTTO!)
+    // =========================================================================
+    const LOHN_VARIANTS = {
+      L1: {
+        id: 'L1',
+        label: 'L1 · Single (29 J., kinderlos, 9 % KiSt)',
+        employee: 'Max Krüger · Rezeptionist · 29 J. · kinderlos · StKl I · Berlin',
+        brutto: 3600.00,
+        rates: { lstPct: '12,0 %', kistPct: '9 % (v. LSt)', kvText: '14,6 % + 2,9 % ZB (je 8,75 %)', rvText: '18,6 % (je 9,30 %)', avText: '2,6 % (je 1,30 %)', pvText: '3,6 % Basis (AG 1,80 % · AN 2,40 % inkl. +0,60 % Zuschlag)' },
+        expected: {
+          lst: 432.00, kist: 38.88, steuern: 470.88,
+          kvAn: 315.00, kvAg: 315.00,
+          rvAn: 334.80, rvAg: 334.80,
+          pvAn: 86.40, pvAg: 64.80,
+          avAn: 46.80, avAg: 46.80,
+          anSv: 783.00, agSv: 761.40, gesSv: 1544.40,
+          netto: 2346.12
+        },
+        prompt: 'Komplette Lohnabrechnung (Fall L1 – Single, Berlin): Max Krüger (29 Jahre, kinderlos, kirchensteuerpflichtig 9 %, StKl I) erhält ein Bruttogehalt von 3.600,00 €. Abzüge/Beitragssätze: Lohnsteuer 12,0 % vom Brutto, KV 14,6 % + 2,9 % Zusatzbeitrag (paritätisch), RV 18,6 %, AV 2,6 %, PV-Basis 3,6 % (kinderlos ab 23 J.: +0,60 % Zuschlag nur AN). Berechnen Sie den Lohnzettel und buchen Sie AN- und AG-Teil komplett in einem Buchungssatz (Nettolohn per Bank, LSt/KiSt & Gesamt-SV auf Verbindlichkeiten)!',
+        soll: [
+          { key: 'loehne', amount: 3600.00 },
+          { key: 'ag_sv', amount: 761.40 }
+        ],
+        haben: [
+          { key: 'verb_lst', amount: 470.88 },
+          { key: 'verb_sv', amount: 1544.40 },
+          { key: 'bank', amount: 2346.12 }
+        ],
+        tip: 'KiSt (9 %) immer auf die Lohnsteuer (432,00 €), niemals aufs Brutto! Kinderlosenzuschlag (+0,60 %) zahlt nur der AN (PV AN = 2,40 %, PV AG bleibt 1,80 %). Verb. SV im Haben darf als Summe (1.544,40 €) oder in 2 Zeilen (AN + AG) stehen.',
+        calc: 'LSt 12 % = 432,00 €; KiSt 9 % v. LSt = 38,88 € → Steuern = 470,88 €. KV (8,75 %) = 315,00 € je Seite; RV (9,3 %) = 334,80 € je Seite; AV (1,3 %) = 46,80 € je Seite; PV AN (2,40 %) = 86,40 € / PV AG (1,80 %) = 64,80 €. AN-SV = 783,00 €; AG-SV = 761,40 €; Gesamt-SV = 1.544,40 €. Nettolohn = 3.600,00 − 470,88 − 783,00 = 2.346,12 €.',
+        law: '§ 38 EStG (LSt), § 55 SGB XI (PV-Zuschlag für Kinderlose ab 23 J. allein durch AN), § 249 SGB V (paritätischer KV-Zusatzbeitrag).',
+        trap: 'Doppel-Falle: (1) Kirchensteuer aus dem Brutto statt aus der LSt gerechnet; (2) Kinderlosenzuschlag versehentlich auch beim Arbeitgeberanteil angesetzt!'
+      },
+      L2: {
+        id: 'L2',
+        label: 'L2 · Familie (2 Kinder, keine KiSt)',
+        employee: 'Sarah Lindner · Küchenchefin · 36 J. · 2 Kinder (5 & 8 J.) · konfessionslos · StKl III · Berlin',
+        brutto: 4200.00,
+        rates: { lstPct: '6,0 %', kistPct: '0 % (konfessionslos)', kvText: '14,6 % + 2,5 % ZB (je 8,55 %)', rvText: '18,6 % (je 9,30 %)', avText: '2,6 % (je 1,30 %)', pvText: '3,6 % Basis (AG 1,80 % · AN 1,55 % wegen −0,25 % ab 2. Kind < 25 J.)' },
+        expected: {
+          lst: 252.00, kist: 0.00, steuern: 252.00,
+          kvAn: 359.10, kvAg: 359.10,
+          rvAn: 390.60, rvAg: 390.60,
+          pvAn: 65.10, pvAg: 75.60,
+          avAn: 54.60, avAg: 54.60,
+          anSv: 869.40, agSv: 879.90, gesSv: 1749.30,
+          netto: 3078.60
+        },
+        prompt: 'Komplette Lohnabrechnung (Fall L2 – Familie mit 2 Kindern, konfessionslos): Sarah Lindner (36 Jahre, 2 Kinder im Alter von 5 und 8 Jahren, konfessionslos, StKl III, Berlin) erhält 4.200,00 € brutto. Beitragssätze: Lohnsteuer 6,0 % vom Brutto, keine Kirchensteuer, KV 14,6 % + 2,5 % Zusatzbeitrag, RV 18,6 %, AV 2,6 %, PV-Basis 3,6 % (Abschlag ab dem 2. Kind unter 25 J.: −0,25 %-Punkte nur beim AN!). Berechnen Sie den Lohnzettel und buchen Sie AN- und AG-Teil in einem Buchungssatz!',
+        soll: [
+          { key: 'loehne', amount: 4200.00 },
+          { key: 'ag_sv', amount: 879.90 }
+        ],
+        haben: [
+          { key: 'verb_lst', amount: 252.00 },
+          { key: 'verb_sv', amount: 1749.30 },
+          { key: 'bank', amount: 3078.60 }
+        ],
+        tip: 'Keine KiSt (0,00 €)! Ab dem 2. Kind unter 25 J. sinkt nur der PV-Anteil der Arbeitnehmerin auf 1,55 % (65,10 €) – der Arbeitgeber zahlt weiterhin volle 1,80 % (75,60 €)!',
+        calc: 'LSt 6 % = 252,00 €; KiSt = 0,00 €. KV (8,55 %) = 359,10 € je Seite; RV (9,3 %) = 390,60 € je Seite; AV (1,3 %) = 54,60 € je Seite; PV AN (1,55 %) = 65,10 € / PV AG (1,80 %) = 75,60 €. AN-SV = 869,40 €; AG-SV = 879,90 €; Gesamt-SV = 1.749,30 €. Nettolohn = 4.200,00 − 252,00 − 869,40 = 3.078,60 €.',
+        law: '§ 55 Abs. 3 SGB XI (PV-Beitragsabschlag von 0,25 %-Punkten je weiterem Kind ab dem 2. Kind bis zum 25. Lebensjahr gilt ausschließlich für den Arbeitnehmeranteil).',
+        trap: 'Hier ist der AG-SV-Anteil (879,90 €) höher als der AN-SV-Anteil (869,40 €)! Niemals den Kinderabschlag auch beim Arbeitgeber abziehen.'
+      },
+      L3: {
+        id: 'L3',
+        label: 'L3 · Unter 23 J. (kinderlos, Bayern 8 %)',
+        employee: 'Leonie Weber · Servicekraft · 21 J. · kinderlos · StKl I · Bayern (8 % KiSt)',
+        brutto: 2800.00,
+        rates: { lstPct: '9,0 %', kistPct: '8 % (Bayern)', kvText: '14,6 % + 2,7 % ZB (je 8,65 %)', rvText: '18,6 % (je 9,30 %)', avText: '2,6 % (je 1,30 %)', pvText: '3,6 % Basis (AN 1,80 % · AG 1,80 % – unter 23 J. kein Zuschlag!)' },
+        expected: {
+          lst: 252.00, kist: 20.16, steuern: 272.16,
+          kvAn: 242.20, kvAg: 242.20,
+          rvAn: 260.40, rvAg: 260.40,
+          pvAn: 50.40, pvAg: 50.40,
+          avAn: 36.40, avAg: 36.40,
+          anSv: 589.40, agSv: 589.40, gesSv: 1178.80,
+          netto: 1938.44
+        },
+        prompt: 'Komplette Lohnabrechnung (Fall L3 – Berufseinsteigerin unter 23 J., Bayern): Leonie Weber (21 Jahre, kinderlos, kirchensteuerpflichtig in Bayern mit 8 %, StKl I) verdient 2.800,00 € brutto. Beitragssätze: Lohnsteuer 9,0 % vom Brutto, KV 14,6 % + 2,7 % Zusatzbeitrag, RV 18,6 %, AV 2,6 %, PV-Basis 3,6 %. Prüfen Sie die Altersgrenze beim Kinderlosenzuschlag und buchen Sie AN- und AG-Teil in einem Buchungssatz!',
+        soll: [
+          { key: 'loehne', amount: 2800.00 },
+          { key: 'ag_sv', amount: 589.40 }
+        ],
+        haben: [
+          { key: 'verb_lst', amount: 272.16 },
+          { key: 'verb_sv', amount: 1178.80 },
+          { key: 'bank', amount: 1938.44 }
+        ],
+        tip: 'Achtung Alter & Bundesland: Unter 23 Jahren entfällt der Kinderlosenzuschlag in der PV komplett (AN = AG = 1,80 %)! Und in Bayern beträgt die Kirchensteuer 8 % der Lohnsteuer (nicht 9 %).',
+        calc: 'LSt 9 % = 252,00 €; KiSt 8 % v. LSt = 20,16 € → Steuern = 272,16 €. KV (8,65 %) = 242,20 €; RV (9,3 %) = 260,40 €; PV (1,80 %) = 50,40 €; AV (1,3 %) = 36,40 € (alle 4 Zweige paritätisch!). AN-SV = AG-SV = 589,40 €; Gesamt-SV = 1.178,80 €. Nettolohn = 2.800,00 − 272,16 − 589,40 = 1.938,44 €.',
+        law: '§ 55 Abs. 3 Satz 7 SGB XI (Kinderlosenzuschlag greift erst nach Vollendung des 23. Lebensjahres) & Bayerisches Kirchensteuergesetz (8 %).',
+        trap: 'Zwei klassische Prüfungsfallen gleichzeitig: (1) Reflexartig +0,60 % Kinderlosenzuschlag trotz Alter 21 J.; (2) 9 % statt 8 % KiSt in Bayern!'
+      },
+      L4: {
+        id: 'L4',
+        label: 'L4 · 3 Kinder (14, 17 & 26 J. · Falle!)',
+        employee: 'Thomas Brandt · F&B-Manager · 48 J. · 3 Kinder (14, 17 & 26 J.) · StKl I · Berlin',
+        brutto: 5200.00,
+        rates: { lstPct: '16,5 %', kistPct: '9 % (v. LSt)', kvText: '14,6 % + 3,1 % ZB (je 8,85 %)', rvText: '18,6 % (je 9,30 %)', avText: '2,6 % (je 1,30 %)', pvText: '3,6 % Basis (AG 1,80 % · AN 1,55 % – nur 2 Kinder unter 25 J.!)' },
+        expected: {
+          lst: 858.00, kist: 77.22, steuern: 935.22,
+          kvAn: 460.20, kvAg: 460.20,
+          rvAn: 483.60, rvAg: 483.60,
+          pvAn: 80.60, pvAg: 93.60,
+          avAn: 67.60, avAg: 67.60,
+          anSv: 1092.00, agSv: 1105.00, gesSv: 2197.00,
+          netto: 3172.78
+        },
+        prompt: 'Komplette Lohnabrechnung (Fall L4 – 3 Kinder, gemischtes Alter): Thomas Brandt (48 Jahre, 3 Kinder im Alter von 14, 17 und 26 Jahren, kirchensteuerpflichtig 9 %, StKl I, Berlin) erhält 5.200,00 € brutto. Beitragssätze: Lohnsteuer 16,5 % vom Brutto, KV 14,6 % + 3,1 % Zusatzbeitrag, RV 18,6 %, AV 2,6 %, PV-Basis 3,6 % (Abschlag −0,25 %-Punkte je weiterem Kind ab dem 2. Kind bis zum 25. Lebensjahr, nur AN). Berechnen Sie den Lohnzettel und buchen Sie AN- und AG-Teil komplett!',
+        soll: [
+          { key: 'loehne', amount: 5200.00 },
+          { key: 'ag_sv', amount: 1105.00 }
+        ],
+        haben: [
+          { key: 'verb_lst', amount: 935.22 },
+          { key: 'verb_sv', amount: 2197.00 },
+          { key: 'bank', amount: 3172.78 }
+        ],
+        tip: 'Altersgrenze 25 Jahre! Das 26-jährige Kind zählt nicht mehr für den Mehrkind-Abschlag → es zählen nur 2 Kinder unter 25 J., also 1× Abschlag (−0,25 %) → PV AN = 1,55 % (nicht 1,30 %!), PV AG bleibt 1,80 %.',
+        calc: 'LSt 16,5 % = 858,00 €; KiSt 9 % v. LSt = 77,22 € → Steuern = 935,22 €. KV (8,85 %) = 460,20 €; RV (9,3 %) = 483,60 €; AV (1,3 %) = 67,60 €; PV AN (1,55 %) = 80,60 € / PV AG (1,80 %) = 93,60 €. AN-SV = 1.092,00 €; AG-SV = 1.105,00 €; Gesamt-SV = 2.197,00 €. Nettolohn = 5.200,00 − 935,22 − 1.092,00 = 3.172,78 €.',
+        law: '§ 55 Abs. 3 SGB XI (PUEG-Staffel: Kinder ab dem 25. Geburtstag sichern lebenslang die Elterneigenschaft, werden für den Abschlag aber nicht mehr mitgezählt).',
+        trap: 'Profi-Falle: Bei „3 Kinder“ rechnen viele blind 1,30 % PV-AN (−0,50 %). Wegen des 26-jährigen Kindes sind aber nur 2 Kinder berücksichtigungsfähig → 1,55 %!'
+      }
+    };
+
+    function pickLohnVariantForSeed(seed) {
+      if (!seed || Number(seed) <= 0) return 'L1';
+      const keys = ['L1', 'L2', 'L3', 'L4'];
+      const { pick } = makeRngTools(Number(seed) + 5507);
+      return pick(keys);
+    }
+
     function buildOfferData(seed) {
       if (!seed) {
         const offers = {
@@ -2070,6 +2279,16 @@
           law: 'Sofort abziehbare Betriebsausgabe.',
           trap: 'Schulungen dürfen niemals aktiviert werden!'
         },
+        {
+          id: 63, code: 'K5.7', section: 'B', chain: 'K5', level: 'Examen', isLohnVariants: true,
+          prompt: (LOHN_VARIANTS[app.lohnVariant] || LOHN_VARIANTS.L1).prompt,
+          soll: (LOHN_VARIANTS[app.lohnVariant] || LOHN_VARIANTS.L1).soll,
+          haben: (LOHN_VARIANTS[app.lohnVariant] || LOHN_VARIANTS.L1).haben,
+          tip: (LOHN_VARIANTS[app.lohnVariant] || LOHN_VARIANTS.L1).tip,
+          calc: (LOHN_VARIANTS[app.lohnVariant] || LOHN_VARIANTS.L1).calc,
+          law: (LOHN_VARIANTS[app.lohnVariant] || LOHN_VARIANTS.L1).law,
+          trap: (LOHN_VARIANTS[app.lohnVariant] || LOHN_VARIANTS.L1).trap
+        },
 
         // --- K6: INVESTITION, KOMPLEXE AK, GWG & ANLAGENABGANG (8 FÄLLE) ---
         {
@@ -2343,6 +2562,10 @@
       currentCaseId: 1,
       drillMode: false,
       pkwVariant: '6A',
+      lohnVariant: 'L1',
+      lohnSlip: {},
+      lohnSlipChecked: false,
+      lohnSlipFeedback: null,
 
       noBookingChecked: false,
       sollRows: [{ nr: '', filter: '', amount: '' }],
@@ -2458,6 +2681,10 @@
         const v = pool[app.pkwVariant] || pool['6A'];
         return { ...c, prompt: v.prompt, soll: v.soll, haben: v.haben, tip: v.tip, calc: v.calc, law: v.law, trap: v.trap };
       }
+      if (c && c.isLohnVariants) {
+        const v = LOHN_VARIANTS[app.lohnVariant] || LOHN_VARIANTS.L1;
+        return { ...c, lohnData: v, prompt: v.prompt, soll: v.soll, haben: v.haben, tip: v.tip, calc: v.calc, law: v.law, trap: v.trap };
+      }
       return c;
     }
 
@@ -2515,6 +2742,7 @@
         industryKey: app.industryKey,
         skr: app.skr,
         amountSeed: app.amountSeed || 0,
+        lohnVariant: app.lohnVariant || 'L1',
         solvedIds: app.solvedIds,
         postings: app.postings,
         mistakes: app.mistakes,
@@ -2574,6 +2802,12 @@
         app.amountSeed = 0;
       }
 
+      if (hasSameSavedFibu && savedFibu.lohnVariant && LOHN_VARIANTS[savedFibu.lohnVariant]) {
+        app.lohnVariant = savedFibu.lohnVariant;
+      } else {
+        app.lohnVariant = pickLohnVariantForSeed(app.amountSeed);
+      }
+
       app.cases = buildAllCases(app.amountSeed);
       rebuildOrder();
       app.currentCaseId = app.order[0];
@@ -2592,6 +2826,7 @@
 
     function applyAmountSeed(newSeed) {
       app.amountSeed = Number(newSeed) || 0;
+      app.lohnVariant = pickLohnVariantForSeed(app.amountSeed);
       app.solvedIds = {};
       app.postings = {};
       app.mistakes = 0;
@@ -2602,8 +2837,8 @@
       saveProgressToSim(false);
       showToast(
         app.amountSeed > 0
-          ? `🎲 Neue Zufallsbeträge gewürfelt (#${app.amountSeed}) – alle 62 Fälle frisch!`
-          : '📚 Standard-Lehrbuchbeträge wiederhergestellt.',
+          ? `🎲 Neue Zufallsbeträge gewürfelt (#${app.amountSeed}) · Lohnfall ${app.lohnVariant} aktiv!`
+          : '📚 Standard-Lehrbuchbeträge wiederhergestellt (Lohnfall L1).',
         app.amountSeed > 0 ? 'success' : 'info'
       );
       renderAll();
@@ -2642,6 +2877,9 @@
       app.showExplain = false;
       app.offerWinnerSelected = '';
       app.offerFeedback = null;
+      app.lohnSlip = {};
+      app.lohnSlipChecked = false;
+      app.lohnSlipFeedback = null;
     }
 
     // =========================================================================
@@ -2777,7 +3015,8 @@
 
       if (hints.length === 0) {
         app.solvedIds[c.id] = true;
-        app.postings[c.id] = { code: c.isPkwVariants ? `${c.code}(${app.pkwVariant})` : c.code, soll: resolvedSoll, haben: resolvedHaben };
+        const postCode = c.isPkwVariants ? `${c.code}(${app.pkwVariant})` : (c.isLohnVariants ? `${c.code}(${app.lohnVariant})` : c.code);
+        app.postings[c.id] = { code: postCode, soll: resolvedSoll, haben: resolvedHaben };
         app.feedback = { type: 'success', msg: `✓ Perfekt! Fall ${c.code} ist korrekt und wurde live auf deine T-Konten gebucht.` };
         saveProgressToSim(false);
         showToast(`Fall ${c.code} gebucht!`, 'success');
@@ -2866,7 +3105,7 @@
 
         <div style="margin-top:10px; padding:9px 12px; border-radius:10px; background:var(--surface-elevated); border:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
           <span style="font-size:12px; color:var(--text-secondary);">
-            🎲 <strong>Zufallsgenerator (Buchungssummen):</strong> Würfelt ungerade, cent-genaue Beträge für alle 62 Fälle, Ketten, Angebotsvergleich &amp; PKW-Varianten – gegen Auswendiglernen!
+            🎲 <strong>Zufallsgenerator (Buchungssummen):</strong> Würfelt ungerade, cent-genaue Beträge (und wählt einen der 4 festen Lohnfälle L1–L4) – gegen Auswendiglernen!
           </span>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             <button type="button" class="btn btn-primary btn-xs" data-action="roll-amounts">🎲 Neue Beträge würfeln</button>
@@ -2935,6 +3174,144 @@
                 ${v.label}
               </button>
             `).join('')}
+          </div>
+        `;
+      }
+      if (c.isLohnVariants) {
+        variantHtml = `
+          <div style="margin-top:10px; font-size:12px; font-weight:700; color:var(--text-secondary);">
+            🧾 Feste Lohnabrechnungs-Fälle (L1–L4 · realistische 2026er-Sätze, frei umschaltbar):
+          </div>
+          <div class="variant-bar">
+            ${Object.entries(LOHN_VARIANTS).map(([k, v]) => `
+              <button type="button" class="variant-tab ${app.lohnVariant === k ? 'active' : ''}" data-action="set-lohn-variant" data-val="${k}">
+                ${v.label}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Interaktiver Lohnzettel für K5.7
+      let lohnSlipHtml = '';
+      if (c.isLohnVariants && c.lohnData) {
+        const ld = c.lohnData;
+        const exp = ld.expected;
+        const slipCls = (field) => {
+          if (!app.lohnSlipChecked) return '';
+          const raw = app.lohnSlip[field];
+          const val = (raw === undefined || String(raw).trim() === '') ? (exp[field] === 0 ? 0 : NaN) : parseDE(raw);
+          return (!isNaN(val) && Math.abs(val - exp[field]) <= 0.02) ? 'ok' : 'err';
+        };
+        const slipIcon = (field) => {
+          const cl = slipCls(field);
+          if (cl === 'ok') return '<span style="color:var(--success); font-weight:800;">✓</span>';
+          if (cl === 'err') return '<span style="color:var(--danger); font-weight:800;">✗</span>';
+          return '';
+        };
+        const slipVal = (field) => app.lohnSlip[field] !== undefined ? app.lohnSlip[field] : '';
+        const mkInp = (field, ph = '0,00') => `
+          <div class="lohn-cell-wrap">
+            <input type="text" inputmode="decimal" class="lohn-input ${slipCls(field)}" placeholder="${ph}"
+              data-input="lohn-slip" data-field="${field}" value="${slipVal(field)}" />
+            ${slipIcon(field)}
+          </div>
+        `;
+
+        lohnSlipHtml = `
+          <div class="lohn-box">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+              <div>
+                <div style="font-size:13.5px; font-weight:700;">🧾 Interaktiver Lohnzettel (Rechenhilfe vor der Buchung)</div>
+                <div style="font-size:12px; color:var(--text-muted);">${ld.employee}</div>
+              </div>
+              <span class="badge badge-primary num-mono">Bruttolohn: ${fmtEur(ld.brutto)}</span>
+            </div>
+
+            <div class="lohn-meta-grid">
+              <span class="badge">LSt: ${ld.rates.lstPct}</span>
+              <span class="badge">KiSt: ${ld.rates.kistPct}</span>
+              <span class="badge">KV: ${ld.rates.kvText}</span>
+              <span class="badge">RV: ${ld.rates.rvText}</span>
+              <span class="badge">AV: ${ld.rates.avText}</span>
+              <span class="badge">PV: ${ld.rates.pvText}</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Abzug / Sozialversicherung</th>
+                    <th class="num" style="width:155px;">AN-Anteil (€)</th>
+                    <th class="num" style="width:155px;">AG-Anteil (€)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Lohnsteuer</strong> (${ld.rates.lstPct} vom Brutto)</td>
+                    <td class="num">${mkInp('lst')}</td>
+                    <td class="num" style="color:var(--text-muted);">—</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Kirchensteuer</strong> (${ld.rates.kistPct})</td>
+                    <td class="num">${mkInp('kist', ld.expected.kist === 0 ? '0,00' : '0,00')}</td>
+                    <td class="num" style="color:var(--text-muted);">—</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Krankenversicherung</strong> (${ld.rates.kvText})</td>
+                    <td class="num">${mkInp('kvAn')}</td>
+                    <td class="num">${mkInp('kvAg')}</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Rentenversicherung</strong> (${ld.rates.rvText})</td>
+                    <td class="num">${mkInp('rvAn')}</td>
+                    <td class="num">${mkInp('rvAg')}</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Pflegeversicherung</strong> (3,6 % Basis · Kinder/Alter prüfen!)</td>
+                    <td class="num">${mkInp('pvAn')}</td>
+                    <td class="num">${mkInp('pvAg')}</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Arbeitslosenversicherung</strong> (${ld.rates.avText})</td>
+                    <td class="num">${mkInp('avAn')}</td>
+                    <td class="num">${mkInp('avAg')}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="lohn-summary-grid">
+              <div class="lohn-sum-item">
+                <label>Summe Steuern (LSt + KiSt)</label>
+                ${mkInp('steuern')}
+              </div>
+              <div class="lohn-sum-item">
+                <label>Summe AN-SV (€)</label>
+                ${mkInp('anSv')}
+              </div>
+              <div class="lohn-sum-item">
+                <label>Summe AG-SV (€) → Aufwand</label>
+                ${mkInp('agSv')}
+              </div>
+              <div class="lohn-sum-item" style="border-color:var(--success-border);">
+                <label style="color:var(--success-text);">Nettolohn / Bank (€)</label>
+                ${mkInp('netto')}
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:11px;">
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button type="button" class="btn btn-primary btn-xs" data-action="check-lohn-slip">✓ Lohnzettel prüfen</button>
+                <button type="button" class="btn btn-soft btn-xs" data-action="fill-lohn-slip">👁️ Musterwerte eintragen</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-action="clear-lohn-slip">Leeren</button>
+              </div>
+              <span style="font-size:11.5px; color:var(--text-muted);">
+                Gesamt-SV (Verb. SV) = AN-SV + AG-SV
+              </span>
+            </div>
+
+            ${app.lohnSlipFeedback ? `<div class="info-box info-${app.lohnSlipFeedback.type}" style="margin-top:10px;">${app.lohnSlipFeedback.msg}</div>` : ''}
           </div>
         `;
       }
@@ -3011,6 +3388,7 @@
         ${variantHtml}
         <div class="case-prompt-box">${c.prompt}</div>
         ${offerHtml}
+        ${lohnSlipHtml}
 
         <label class="no-booking-bar ${app.noBookingChecked ? 'checked' : ''}">
           <input type="checkbox" data-input="no-booking" ${app.noBookingChecked ? 'checked' : ''} />
@@ -3094,7 +3472,9 @@
     function renderJournalSection() {
       const el = document.getElementById('sec-journal');
       if (!el) return;
-      const entries = Object.entries(app.postings).sort((a, b) => Number(a[0]) - Number(b[0]));
+      const orderIndex = {};
+      app.cases.forEach((c, idx) => { orderIndex[c.id] = idx; });
+      const entries = Object.entries(app.postings).sort((a, b) => (orderIndex[Number(a[0])] ?? 999) - (orderIndex[Number(b[0])] ?? 999));
 
       el.innerHTML = `
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
@@ -3422,6 +3802,82 @@
           resetMatrix();
           renderCaseSection();
           break;
+        case 'set-lohn-variant':
+          app.lohnVariant = val;
+          resetMatrix();
+          saveProgressToSim(false);
+          renderCaseSection();
+          break;
+        case 'check-lohn-slip': {
+          const curCase = getActiveCase();
+          if (!curCase || !curCase.lohnData) break;
+          const ld = curCase.lohnData;
+          const exp = ld.expected;
+          const fields = [
+            ['lst', 'Lohnsteuer'],
+            ['kist', 'Kirchensteuer'],
+            ['kvAn', 'KV (AN)'], ['kvAg', 'KV (AG)'],
+            ['rvAn', 'RV (AN)'], ['rvAg', 'RV (AG)'],
+            ['pvAn', 'PV (AN)'], ['pvAg', 'PV (AG)'],
+            ['avAn', 'AV (AN)'], ['avAg', 'AV (AG)'],
+            ['steuern', 'Summe Steuern'],
+            ['anSv', 'Summe AN-SV'],
+            ['agSv', 'Summe AG-SV'],
+            ['netto', 'Nettolohn']
+          ];
+          const wrong = [];
+          const tips = [];
+          fields.forEach(([key, lbl]) => {
+            const raw = app.lohnSlip[key];
+            const valNum = (raw === undefined || String(raw).trim() === '') ? (exp[key] === 0 ? 0 : NaN) : parseDE(raw);
+            if (isNaN(valNum) || Math.abs(valNum - exp[key]) > 0.02) {
+              wrong.push(lbl);
+              if (key === 'kist' && !isNaN(valNum) && Math.abs(valNum - round2(ld.brutto * (ld.id === 'L3' ? 0.08 : 0.09))) <= 0.1) {
+                tips.push('Kirchensteuer wird auf die Lohnsteuer gerechnet – nicht aufs Brutto!');
+              }
+              if (key === 'pvAg') tips.push('Der AG-Anteil zur Pflegeversicherung bleibt außerhalb Sachsens immer 1,80 %!');
+              if (key === 'pvAn') tips.push(`Prüfe die PV-Regel bei ${ld.id}: Kinderlosenzuschlag (+0,60 %) erst ab 23 J., Kinderabschlag (−0,25 %) ab 2. Kind nur für Kinder unter 25 J.`);
+            }
+          });
+          app.lohnSlipChecked = true;
+          if (wrong.length === 0) {
+            app.lohnSlipFeedback = {
+              type: 'success',
+              msg: `✓ Alle 14 Werte im Lohnzettel sind exakt richtig! Gesamt-SV (Verb. SV) = ${fmtEur(exp.anSv)} + ${fmtEur(exp.agSv)} = <strong class="num-mono">${fmtEur(exp.gesSv)}</strong>. Übertrage jetzt AN- und AG-Teil in die Buchungsmatrix!`
+            };
+            showToast(`Lohnzettel ${ld.id} fehlerfrei berechnet!`, 'success');
+          } else {
+            const uniqTips = [...new Set(tips)];
+            app.lohnSlipFeedback = {
+              type: 'danger',
+              msg: `✗ Noch ${wrong.length} Feld(er) prüfen: <strong>${wrong.join(', ')}</strong>.${uniqTips.length ? '<br/>💡 ' + uniqTips.join(' ') : ''}`
+            };
+          }
+          renderCaseSection();
+          break;
+        }
+        case 'fill-lohn-slip': {
+          const curCase = getActiveCase();
+          if (!curCase || !curCase.lohnData) break;
+          const exp = curCase.lohnData.expected;
+          app.lohnSlip = {};
+          Object.keys(exp).forEach(k => {
+            app.lohnSlip[k] = exp[k].toFixed(2).replace('.', ',');
+          });
+          app.lohnSlipChecked = true;
+          app.lohnSlipFeedback = {
+            type: 'primary',
+            msg: `Musterwerte für ${curCase.lohnData.id} eingetragen (Gesamt-SV = <strong class="num-mono">${fmtEur(exp.gesSv)}</strong>). Jetzt den kombinierten Buchungssatz (AN + AG) unten eingeben!`
+          };
+          renderCaseSection();
+          break;
+        }
+        case 'clear-lohn-slip':
+          app.lohnSlip = {};
+          app.lohnSlipChecked = false;
+          app.lohnSlipFeedback = null;
+          renderCaseSection();
+          break;
         case 'check-offer': {
           const curCase = getActiveCase();
           const od = curCase && curCase.offerData ? curCase.offerData : buildOfferData(0);
@@ -3538,6 +3994,14 @@
         const arr = t.dataset.side === 'soll' ? app.sollRows : app.habenRows;
         const idx = Number(t.dataset.idx);
         if (arr[idx]) { arr[idx].amount = t.value; updateBalanceBar(); }
+      } else if (inp === 'lohn-slip') {
+        const field = t.dataset.field;
+        if (field) {
+          app.lohnSlip[field] = t.value;
+          if (app.lohnSlipChecked) {
+            t.classList.remove('ok', 'err');
+          }
+        }
       } else if (inp === 'skr-search') {
         app.skrSearch = t.value;
         renderPanelContent();
