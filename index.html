@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CFO-Cockpit · Virtuelle Unternehmenssimulation (ReWe &amp; Controlling)</title>
+  <title>Modul 1 · EBK-Eröffnung (01.01.) – Virtuelle Unternehmenssimulation</title>
   <style>
+    /* =========================================================================
+       1. DESIGN-TOKENS (DARK-MODE DEFAULT & LIGHT-MODE, 100 % OFFLINE)
+       ========================================================================= */
     :root {
       --bg: #0b1120;
       --surface: #111827;
@@ -42,6 +45,7 @@
       --danger-border: rgba(239, 68, 68, 0.38);
       --danger-text: #fca5a5;
 
+      --t-line: #475569;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
@@ -87,6 +91,7 @@
       --danger-border: #fecaca;
       --danger-text: #991b1b;
 
+      --t-line: #334155;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
       --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.22);
@@ -115,6 +120,9 @@
       white-space: nowrap;
     }
 
+    /* =========================================================================
+       2. STICKY HEADER
+       ========================================================================= */
     .app-header {
       position: sticky;
       top: 0;
@@ -126,9 +134,9 @@
     }
 
     .header-inner {
-      max-width: 1440px;
+      max-width: 1560px;
       margin: 0 auto;
-      padding: 11px 16px;
+      padding: 10px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -136,22 +144,43 @@
       gap: 10px;
     }
 
-    .brand-block { display: flex; align-items: center; gap: 11px; }
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #4f46e5, #10b981);
+    .header-left {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 19px;
-      box-shadow: 0 3px 10px rgba(99, 102, 241, 0.35);
-      flex-shrink: 0;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .brand-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .brand-title { margin: 0; font-size: 16px; font-weight: 700; color: #ffffff; line-height: 1.2; }
-    .brand-meta { font-size: 12px; color: var(--header-muted); margin-top: 2px; }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .brand-meta {
+      font-size: 12px;
+      color: var(--header-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
     .header-skr-badge {
       display: inline-flex;
       align-items: center;
@@ -163,15 +192,24 @@
       color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.42);
     }
-    .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
+    .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       3. BUTTONS & BADGES
+       ========================================================================= */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       min-height: 38px;
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 10px;
       font-family: inherit;
       font-size: 13px;
@@ -182,7 +220,7 @@
       text-decoration: none;
       white-space: nowrap;
     }
-    .btn:disabled, .btn.disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success { background: var(--success); color: #ffffff; }
@@ -192,7 +230,7 @@
     .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
     .btn-secondary:hover:not(:disabled) { background: var(--surface-muted); }
     .btn-soft { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
-    .btn-soft:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-soft:hover:not(:disabled) { filter: brightness(1.06); }
     .btn-ghost-dark {
       background: rgba(255, 255, 255, 0.09);
       color: #f8fafc;
@@ -200,14 +238,34 @@
     }
     .btn-ghost-dark:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
 
-    .btn-sm { min-height: 34px; padding: 5px 11px; font-size: 12.5px; border-radius: 8px; }
-    .btn-xs { min-height: 28px; padding: 3px 9px; font-size: 11.5px; border-radius: 7px; }
+    /* Auffälliger SBK-Toggle-Button im Header */
+    .btn-sbk-toggle {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+    }
+    .btn-sbk-toggle:hover { filter: brightness(1.08); }
+    .btn-sbk-toggle.active {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 2px 12px rgba(16, 185, 129, 0.4);
+    }
+    .sbk-counter-pill {
+      background: rgba(0, 0, 0, 0.28);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .btn-sm { min-height: 34px; padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+    .btn-xs { min-height: 28px; padding: 3px 8px; font-size: 11.5px; border-radius: 7px; }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 2px 9px;
+      gap: 4px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 600;
@@ -221,147 +279,28 @@
     .badge-warning { background: var(--warning-soft); color: var(--warning-text); border-color: var(--warning-border); }
     .badge-danger { background: var(--danger-soft); color: var(--danger-text); border-color: var(--danger-border); }
 
-    .container { width: 100%; max-width: 1440px; margin: 0 auto; padding: 20px 16px 64px; flex: 1; }
-    @media (min-width: 640px) { .container { padding: 24px 24px 68px; } }
-
-    .hero-banner {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(16, 185, 129, 0.11));
-      border: 1px solid var(--primary-border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      box-shadow: var(--shadow-sm);
-    }
-    .hero-title { margin: 4px 0 4px; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
-    .hero-sub { margin: 0; font-size: 13.5px; color: var(--text-secondary); max-width: 680px; }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
-    @media (min-width: 960px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
-
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-size: 20px; font-weight: 800; color: var(--text); }
-    .kpi-note { font-size: 11.5px; color: var(--text-secondary); }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      padding: 18px;
-      margin-bottom: 20px;
-    }
-    .card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .card-title { margin: 0; font-size: 16.5px; font-weight: 700; }
-    .card-sub { margin: 3px 0 0; font-size: 13px; color: var(--text-muted); }
-
-    .setup-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 900px) { .setup-grid { grid-template-columns: 1.4fr 1fr; } }
-
-    .preset-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 600px) { .preset-grid { grid-template-columns: repeat(2, 1fr); } }
-
-    .preset-card {
-      text-align: left;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      border: 1.5px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .preset-card:hover { border-color: var(--primary); }
-    .preset-card.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
-    }
-    .preset-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13.5px; font-weight: 700; }
-    .preset-meta { font-size: 11.5px; color: var(--text-muted); }
-
-    .form-row { display: grid; grid-template-columns: 1fr 120px; gap: 10px; margin-bottom: 12px; }
-    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
-    .form-control {
+    /* =========================================================================
+       4. SPLIT-VIEW WORKSPACE (HAUPTBEREICH + EINBLENDBARES SBK-PANEL)
+       ========================================================================= */
+    .workspace-shell {
+      flex: 1;
       width: 100%;
-      min-height: 38px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13.5px;
-    }
-    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
-
-    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .mode-pill {
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 1.5px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .mode-pill:hover { border-color: var(--primary); }
-    .mode-pill.active { border-color: var(--primary); background: var(--primary-soft); }
-    .mode-pill-title { font-size: 13px; font-weight: 700; }
-    .mode-pill-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
-
-    .progress-bar-wrap { margin: 6px 0 18px; }
-    .progress-track { width: 100%; height: 9px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; margin-top: 6px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); border-radius: 999px; transition: width 0.3s ease; }
-
-    .pipeline-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 720px) { .pipeline-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1180px) { .pipeline-grid { grid-template-columns: repeat(3, 1fr); } }
-
-    .stage-card {
-      background: var(--surface-elevated);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px;
+      max-width: 1560px;
+      margin: 0 auto;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      align-items: flex-start;
+      position: relative;
     }
-    .stage-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
-    .stage-card.is-done { border-color: var(--success-border); background: linear-gradient(180deg, var(--success-soft), var(--surface-elevated)); }
-    .stage-card.is-active { border-color: var(--primary-border); box-shadow: 0 0 0 1px var(--primary-border); }
-    .stage-card.is-planned { opacity: 0.78; }
 
-    .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-    .stage-num { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); }
-    .stage-title { margin: 0 0 5px; font-size: 15.5px; font-weight: 700; color: var(--text); }
-    .stage-desc { margin: 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
-    .stage-meta-box { padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
-    .stage-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .workspace-main {
+      flex: 1;
+      min-width: 0;
+      padding: 18px 16px 56px;
+      transition: all 0.22s ease;
+    }
+    @media (min-width: 640px) { .workspace-main { padding: 22px 24px 60px; } }
 
-    .drawer-backdrop {
+    .sbk-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(2, 6, 23, 0.58);
@@ -371,15 +310,18 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
     }
-    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sbk-backdrop.open { opacity: 1; pointer-events: auto; }
+    @media (min-width: 1080px) {
+      .sbk-backdrop { display: none !important; }
+    }
 
-    .drawer-panel {
+    .sbk-panel {
       position: fixed;
       top: 0;
       right: 0;
       height: 100vh;
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       background: var(--surface);
       border-left: 1px solid var(--border-strong);
       box-shadow: var(--shadow-lg);
@@ -387,51 +329,454 @@
       display: flex;
       flex-direction: column;
       transform: translateX(100%);
-      transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .drawer-panel.open { transform: translateX(0); }
+    .sbk-panel.open { transform: translateX(0); }
 
-    .drawer-head { padding: 14px 16px; background: var(--surface-elevated); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .drawer-body { flex: 1; overflow-y: auto; padding: 16px; font-size: 13px; }
+    @media (min-width: 1080px) {
+      .sbk-panel {
+        position: sticky;
+        top: 62px;
+        height: calc(100vh - 62px);
+        width: 0;
+        max-width: none;
+        overflow: hidden;
+        transform: none;
+        border-left: none;
+        box-shadow: none;
+        z-index: 20;
+        transition: width 0.24s ease;
+        flex-shrink: 0;
+      }
+      .sbk-panel.open {
+        width: 500px;
+        border-left: 1px solid var(--border-strong);
+        box-shadow: -4px 0 20px rgba(0, 0, 0, 0.16);
+      }
+    }
 
-    .info-box { padding: 12px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+    .sbk-panel-head {
+      padding: 13px 16px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .sbk-panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+    }
+
+    /* =========================================================================
+       5. CARDS, MODUS-WAHL & STEPPER
+       ========================================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--text); }
+    .card-sub { margin: 3px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 768px) { .mode-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .mode-card {
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mode-card:hover { border-color: var(--primary); background: var(--surface-elevated); }
+    .mode-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+    .mode-card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .mode-card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 768px) { .stepper { grid-template-columns: repeat(4, 1fr); } }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .step-item:disabled { opacity: 0.45; cursor: not-allowed; }
+    .step-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--text);
+    }
+    .step-item.done {
+      border-color: var(--success-border);
+      background: var(--success-soft);
+      color: var(--success-text);
+    }
+    .step-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .step-item.active .step-circle { background: var(--primary); color: #ffffff; }
+    .step-item.done .step-circle { background: var(--success); color: #ffffff; }
+
+    /* =========================================================================
+       6. T-KONTO-DARSTELLUNG (KLASSISCHES T MIT ACHSEN)
+       ========================================================================= */
+    .tkonto-box {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .tkonto-header {
+      display: grid;
+      grid-template-columns: 72px 1fr 72px;
+      align-items: center;
+      padding: 9px 12px;
+      background: var(--surface-elevated);
+      border-bottom: 2.5px solid var(--t-line);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .tkonto-header-center { text-align: center; font-size: 13.5px; color: var(--text); }
+    .tkonto-header-left { color: var(--primary); text-align: left; }
+    .tkonto-header-right { color: var(--success); text-align: right; }
+
+    .tkonto-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 560px) {
+      .tkonto-grid.stack-mobile { grid-template-columns: 1fr; }
+      .tkonto-grid.stack-mobile .tkonto-side-left { border-right: none; border-bottom: 2px solid var(--t-line); }
+    }
+    .tkonto-side-left { border-right: 2.5px solid var(--t-line); min-height: 120px; }
+    .tkonto-side-right { min-height: 120px; }
+
+    .tkonto-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .tkonto-row:last-child { border-bottom: none; }
+    .tkonto-row.booked { background: var(--success-soft); }
+    .tkonto-row.hidden-saldo { background: var(--warning-soft); }
+
+    .tkonto-acc-name {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .acc-nr {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .tkonto-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 2px solid var(--t-line);
+      background: var(--surface-muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .tkonto-footer-cell {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tkonto-footer-cell:first-child { border-right: 2.5px solid var(--t-line); }
+
+    .mini-tkonten-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) { .mini-tkonten-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1100px) { .mini-tkonten-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .mini-tkonto {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .mini-tkonto-head {
+      padding: 7px 10px;
+      background: var(--surface-elevated);
+      border-bottom: 2px solid var(--t-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mini-tkonto-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 54px;
+      font-size: 12px;
+    }
+    .mini-tkonto-cell { padding: 8px 9px; }
+    .mini-tkonto-cell:first-child { border-right: 2px solid var(--t-line); }
+
+    /* =========================================================================
+       7. FORMULARE, QUEUE-KARTEN, FEEDBACK & INFO-TOOLTIP
+       ========================================================================= */
+    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    .form-control {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .switch-label input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+
+    .info-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
     .info-primary { background: var(--primary-soft); border: 1px solid var(--primary-border); color: var(--text); }
     .info-success { background: var(--success-soft); border: 1px solid var(--success-border); color: var(--success-text); }
     .info-warning { background: var(--warning-soft); border: 1px solid var(--warning-border); color: var(--warning-text); }
+    .info-danger { background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger-text); }
 
-    .code-list {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      margin: 8px 0 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .queue-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .queue-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
       background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .queue-chip:hover { border-color: var(--primary); }
+    .queue-chip.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .queue-chip.active .acc-nr { background: rgba(255,255,255,0.22); color: #ffffff; }
+    .queue-chip.done {
+      border-color: var(--success-border);
+      background: var(--success-soft);
+      color: var(--success-text);
+    }
+    .queue-chip.rejected {
+      border-color: var(--warning-border);
+      background: var(--warning-soft);
+      color: var(--warning-text);
+    }
+
+    .booking-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .booking-form-grid { grid-template-columns: 1fr 1fr 170px; align-items: end; }
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      line-height: 1.7;
+      border-radius: var(--radius-md);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      background: var(--surface-muted);
       color: var(--text-secondary);
-      margin-bottom: 14px;
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th.num, td.num { text-align: right; }
+
+    .info-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .info-dot:hover { background: var(--primary); color: #ffffff; }
+
+    html.modal-open,
+    body.modal-open {
+      overflow: hidden !important;
+      overscroll-behavior: none;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.64);
+      background: rgba(2, 6, 23, 0.62);
       backdrop-filter: blur(2px);
       z-index: 60;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 14px;
+      overflow: hidden;
+      overscroll-behavior: contain;
+      touch-action: none;
     }
     .modal-backdrop.open { display: flex; }
     .modal-dialog {
       width: 100%;
-      max-width: 480px;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg);
       padding: 20px;
+    }
+    #journal-modal .modal-dialog {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #journal-modal-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
     }
 
     .toast-wrap {
@@ -446,79 +791,163 @@
       gap: 8px;
       pointer-events: none;
     }
-    .toast { padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #ffffff; background: #0f172a; box-shadow: var(--shadow-md); transition: opacity 0.25s ease; }
+    .toast {
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #0f172a;
+      box-shadow: var(--shadow-md);
+      max-width: 100%;
+      transition: opacity 0.25s ease;
+    }
     .toast.success { background: var(--success); }
     .toast.warning { background: var(--warning); }
     .toast.danger { background: var(--danger); }
 
-    .footer-note { text-align: center; font-size: 12px; color: var(--text-muted); padding: 16px; border-top: 1px solid var(--border); background: var(--surface); }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 820px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    details.merkbox {
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    details.merkbox summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      user-select: none;
+    }
   </style>
 </head>
 <body>
 
+  <!-- =========================================================================
+       STICKY HEADER
+       ========================================================================= -->
   <header class="app-header">
     <div class="header-inner">
-      <div class="brand-block">
-        <div class="brand-logo" aria-hidden="true">📊</div>
-        <div>
+      <div class="header-left">
+        <a href="index.html" class="btn btn-ghost-dark btn-sm" title="Zurück zum CFO-Cockpit">← Cockpit</a>
+        <div class="brand-info">
           <div class="brand-title-row">
-            <h1 class="brand-title">CFO-Cockpit · Unternehmenssimulation</h1>
+            <h1 class="brand-title">Modul 1 · EBK-Eröffnung (01.01.)</h1>
             <span id="hdr-skr-badge" class="header-skr-badge">DATEV SKR 70</span>
           </div>
-          <div id="hdr-meta" class="brand-meta">Hotel &amp; Bistro Bergmannhof GmbH · GJ 2026</div>
+          <div id="hdr-meta" class="brand-meta">Lade Unternehmen...</div>
         </div>
       </div>
 
-      <div class="header-actions">
-        <button type="button" class="btn btn-ghost-dark btn-sm" data-action="open-drawer">
-          📚 Referenz &amp; Dateien
+      <div class="header-right">
+        <button id="btn-sbk-toggle" type="button" class="btn btn-sbk-toggle btn-sm" onclick="toggleSbkPanel()">
+          <span>📋 Vorjahres-SBK einblenden</span>
+          <span id="hdr-sbk-counter" class="sbk-counter-pill num-mono">0/16 gebucht</span>
         </button>
-        <button type="button" class="btn btn-ghost-dark btn-sm" data-action="export-json" title="Spielstand als JSON sichern (Desktop ↔ Tablet)">
-          ⬇ Savegame
+        <button id="btn-random-modal" type="button" class="btn btn-ghost-dark btn-sm" onclick="openRandomModal()" title="Realistische Zufallszahlen &amp; Wirtschaftslage würfeln">
+          🎲 Zufallszahlen
         </button>
-        <button type="button" class="btn btn-ghost-dark btn-sm" data-action="trigger-import" title="Gesicherten JSON-Spielstand laden">
-          ⬆ Laden
+        <button type="button" class="btn btn-ghost-dark btn-sm" onclick="openCompanyModal()" title="Branche / Demo-Unternehmen wechseln">
+          🏢 Unternehmen
         </button>
-        <input id="inp-import-json" type="file" accept=".json,application/json" style="display:none;" />
-        <button id="btn-theme" type="button" class="btn btn-ghost-dark btn-sm" data-action="toggle-theme" title="Hell/Dunkel umschalten">
+        <button id="btn-theme" type="button" class="btn btn-ghost-dark btn-sm" onclick="toggleTheme()" title="Hell/Dunkel umschalten">
           ☀
         </button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <section id="sec-hero"></section>
-    <section id="sec-kpis" aria-label="Kennzahlen-Überblick"></section>
-    <section id="sec-setup" class="card"></section>
-    <section id="sec-pipeline" class="card"></section>
-  </main>
+  <!-- =========================================================================
+       WORKSPACE SHELL (HAUPTBEREICH + SPLIT-VIEW SBK-PANEL)
+       ========================================================================= -->
+  <div class="workspace-shell">
+    <main class="workspace-main">
+      <!-- Modus-Auswahl -->
+      <section id="sec-modes" aria-label="Arbeitsmodus wählen"></section>
 
-  <footer class="footer-note">
-    Virtuelle Unternehmenssimulation (ReWe, Jahresabschluss &amp; Controlling) · 100 % Offline &amp; GitHub-Pages-kompatibel · Datenspeicher: <code class="num-mono">vcorp_sim_state_v2</code>
-  </footer>
+      <!-- Stepper (im Lehrbuch-Examen-Modus) -->
+      <nav id="sec-stepper" aria-label="Schritte der EBK-Eröffnung"></nav>
 
-  <div id="drawer-backdrop" class="drawer-backdrop" data-action="close-drawer"></div>
-  <aside id="ref-drawer" class="drawer-panel" aria-label="Referenz und Systemstatus">
-    <div class="drawer-head">
-      <div>
-        <div style="font-size:15px; font-weight:700;">📚 Referenz &amp; GitHub-Verknüpfung</div>
-        <div style="font-size:11.5px; color:var(--text-muted);">Dateinamen (modul1–modul7), Speicherstatus &amp; Hilfe</div>
+      <!-- Aktiver Schritt / Modus-Inhalt -->
+      <section id="sec-content"></section>
+    </main>
+
+    <!-- Backdrop für Mobile-Drawer -->
+    <div id="sbk-backdrop" class="sbk-backdrop" onclick="closeSbkPanel()"></div>
+
+    <!-- Dauerhaft einblendbares Vorjahres-SBK-Panel -->
+    <aside id="sbk-panel" class="sbk-panel" aria-label="Vorjahres-SBK Referenz">
+      <div class="sbk-panel-head">
+        <div>
+          <div style="font-size:14.5px; font-weight:700;">📋 Vorjahres-SBK (<span id="sbk-panel-date">31.12.2025</span>)</div>
+          <div id="sbk-panel-sub" style="font-size:11.5px; color:var(--text-muted);">Referenz für Buchungssätze &amp; EBK-Übertragung</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="closeSbkPanel()">Schließen ✕</button>
       </div>
-      <button type="button" class="btn btn-secondary btn-xs" data-action="close-drawer">Schließen ✕</button>
-    </div>
-    <div id="drawer-body" class="drawer-body"></div>
-  </aside>
+      <div id="sbk-panel-body" class="sbk-panel-body"></div>
+    </aside>
+  </div>
 
-  <div id="confirm-modal" class="modal-backdrop" data-action="close-confirm-backdrop">
+  <!-- =========================================================================
+       MODALS (JOURNAL-REFERENZ, UNTERNEHMENSWECHSEL, INFO & BESTÄTIGUNG)
+       ========================================================================= -->
+  <div id="journal-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('journal-modal')">
+    <div class="modal-dialog" style="max-width:680px;" role="dialog" aria-modal="true">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:17px;">📖 Mein Eröffnungsjournal (01.01.)</h3>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="closeModal('journal-modal')">✕</button>
+      </div>
+      <div id="journal-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="company-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('company-modal')">
     <div class="modal-dialog" role="dialog" aria-modal="true">
-      <h3 id="confirm-title" style="margin:0 0 8px; font-size:17px;">Simulation zurücksetzen?</h3>
-      <p id="confirm-text" style="margin:0 0 16px; font-size:13.5px; color:var(--text-secondary);">
-        Alle gespeicherten EBK-Stände, Buchungen und SuSa-Daten im lokalen Speicher werden gelöscht. Tipp: Lade dir vorher ein JSON-Savegame herunter!
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:17px;">🏢 Unternehmen &amp; Kontenrahmen wechseln</h3>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="closeModal('company-modal')">✕</button>
+      </div>
+      <p style="margin:0 0 14px; font-size:13px; color:var(--text-muted);">
+        Wähle ein Demo-Unternehmen (inkl. passendem Kontenrahmen, ARAP/PRAP und Erfolgskonten-Fallen). Der aktuelle EBK-Fortschritt wird dabei neu gestartet.
       </p>
+      <div id="company-modal-list" style="display:grid; gap:10px;"></div>
+    </div>
+  </div>
+
+  <div id="random-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('random-modal')">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:17px;">🎲 Realistischer Zufallsgenerator (SBK &amp; EBK)</h3>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="closeModal('random-modal')">✕</button>
+      </div>
+      <p style="margin:0 0 12px; font-size:13px; color:var(--text-muted);">
+        Erzeugt neue, exakt ausgeglichene Vorjahres-SBK-Zahlen (Soll = Haben auf den Euro genau) inkl. realistischer Krisen- oder Boom-Kennzahlen – damit keine Routine entsteht. Wird automatisch in der Simulation gespeichert!
+      </p>
+      <div id="random-modal-list" style="display:grid; gap:9px;"></div>
+    </div>
+  </div>
+
+  <div id="info-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('info-modal')">
+    <div class="modal-dialog" style="max-width:480px;" role="dialog" aria-modal="true">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 id="info-modal-title" style="margin:0; font-size:16.5px;">Hinweis</h3>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="closeModal('info-modal')">✕</button>
+      </div>
+      <div id="info-modal-body" style="font-size:13.5px; color:var(--text-secondary); line-height:1.55;"></div>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('confirm-modal')">
+    <div class="modal-dialog" style="max-width:440px;" role="dialog" aria-modal="true">
+      <h3 id="confirm-title" style="margin:0 0 8px; font-size:16.5px;">Bestätigung</h3>
+      <p id="confirm-text" style="margin:0 0 16px; font-size:13.5px; color:var(--text-secondary);"></p>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn btn-secondary btn-sm" data-action="close-confirm">Abbrechen</button>
-        <button type="button" class="btn btn-danger btn-sm" data-action="confirm-reset">Ja, komplett zurücksetzen</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('confirm-modal')">Abbrechen</button>
+        <button id="confirm-ok-btn" type="button" class="btn btn-primary btn-sm">Ja, ausführen</button>
       </div>
     </div>
   </div>
@@ -526,6 +955,9 @@
   <div id="toast-wrap" class="toast-wrap"></div>
 
   <script>
+    // =========================================================================
+    // 1. KONSTANTEN & BRANCHEN-PRESETS (100 % AUSGEGLICHEN, INKL. ARAP & PRAP)
+    // =========================================================================
     const STORAGE_KEY = 'vcorp_sim_state_v2';
 
     const PRESETS = {
@@ -536,63 +968,8 @@
         industryLabel: 'Hotel & Hospitality-Gruppe GmbH',
         skr: 'SKR70',
         skrLabel: 'DATEV SKR 70',
-        ebkNr: '9000',
-        startBalanceSum: 600000,
-        startEk: 265000,
-        startLiquid: 109000,
-        accountsCount: 16
-      },
-      industrie: {
-        key: 'industrie',
-        icon: '🏭',
-        name: 'Präzisionsbau Nord GmbH',
-        industryLabel: 'Industrie & Maschinenbau GmbH',
-        skr: 'IKR',
-        skrLabel: 'IKR',
-        ebkNr: '8000',
-        startBalanceSum: 1000000,
-        startEk: 450000,
-        startLiquid: 72000,
-        accountsCount: 17
-      },
-      handel: {
-        key: 'handel',
-        icon: '📦',
-        name: 'Hanse Handel GmbH',
-        industryLabel: 'Groß- & Einzelhandels-GmbH',
-        skr: 'SKR04',
-        skrLabel: 'DATEV SKR 04',
-        ebkNr: '9000',
-        startBalanceSum: 600000,
-        startEk: 223000,
-        startLiquid: 73000,
-        accountsCount: 15
-      },
-      tech: {
-        key: 'tech',
-        icon: '💻',
-        name: 'CloudWorks Software AG',
-        industryLabel: 'Tech- & Software-AG',
-        skr: 'SKR04',
-        skrLabel: 'DATEV SKR 04',
-        ebkNr: '9000',
-        startBalanceSum: 500000,
-        startEk: 255000,
-        startLiquid: 110000,
-        accountsCount: 14
-      }
-    };
-
-    const SCENARIO_PROFILES = {
-      standard: { key: 'standard', icon: '📚', label: 'Standard-Lehrbuch', badgeClass: '', desc: 'Feste Lehrbuch-Ausgangszahlen zum Vergleich.' },
-      boom: { key: 'boom', icon: '📈', label: 'Starkes Jahr / Aufschwung', badgeClass: 'badge-success', desc: 'Hohe EK-Quote (38–47 %), starke Liquidität, geringe Ausfälle.' },
-      normal: { key: 'normal', icon: '⚖️', label: 'Solides Normaljahr', badgeClass: 'badge-primary', desc: 'Ausgewogene Bilanz (27–36 % EKQ), normale Marktrisiken.' },
-      angespannt: { key: 'angespannt', icon: '⚠️', label: 'Kosten- & Liquiditätsdruck', badgeClass: 'badge-warning', desc: 'Knappe Kasse, niedrigere EK-Quote (18–25 %), erhöhte Risiken.' },
-      krise: { key: 'krise', icon: '📉', label: 'Krise / Schlechtes Jahr', badgeClass: 'badge-danger', desc: 'Kritische EK-Quote (11–17 %), Liquiditätsengpass, hohe Ausfälle & Rückstellungen.' }
-    };
-
-    const BASE_BALANCES = {
-      hospitality: {
+        ebkAcc: { nr: '9000', name: 'Saldenvorträge Sachkonten (EBK)' },
+        sbkAcc: { nr: '9008', name: 'Schlussbilanzkonto (SBK)' },
         aktiva: [
           { id: 'a1', nr: '0240', name: 'Geschäftsbauten (Hotelgebäude)', amount: 280000 },
           { id: 'a2', nr: '0400', name: 'Technische Anlagen (Küchentechnik)', amount: 52000 },
@@ -612,9 +989,22 @@
           { id: 'p5', nr: '3150', name: 'Langfr. Bankdarlehen', amount: 230000 },
           { id: 'p6', nr: '3300', name: 'Verbindlichkeiten a. L. u. L.', amount: 64000 },
           { id: 'p7', nr: '3900', name: 'Passiver RAP (PRAP)', amount: 6000, isRap: true }
+        ],
+        traps: [
+          { id: 't1', nr: '4000', name: 'Umsatzerlöse Beherbergung & Gastro', art: 'Ertrag', baitAmount: 420000 },
+          { id: 't2', nr: '5000', name: 'Wareneinsatz Speisen & Getränke', art: 'Aufwand', baitAmount: 118000 },
+          { id: 't3', nr: '6020', name: 'Löhne & Gehälter', art: 'Aufwand', baitAmount: 165000 }
         ]
       },
       industrie: {
+        key: 'industrie',
+        icon: '🏭',
+        name: 'Präzisionsbau Nord GmbH',
+        industryLabel: 'Industrie & Maschinenbau GmbH',
+        skr: 'IKR',
+        skrLabel: 'IKR',
+        ebkAcc: { nr: '8000', name: 'Eröffnungsbilanzkonto (EBK)' },
+        sbkAcc: { nr: '8010', name: 'Schlussbilanzkonto (SBK)' },
         aktiva: [
           { id: 'a1', nr: '0530', name: 'Betriebsgebäude', amount: 310000 },
           { id: 'a2', nr: '0700', name: 'Technische Anlagen u. Maschinen', amount: 290000 },
@@ -635,9 +1025,21 @@
           { id: 'p5', nr: '4250', name: 'Langfr. Bankverbindlichkeiten', amount: 380000 },
           { id: 'p6', nr: '4400', name: 'Verbindlichkeiten a. L. u. L.', amount: 108000 },
           { id: 'p7', nr: '4900', name: 'Passiver RAP (PRAP)', amount: 7000, isRap: true }
+        ],
+        traps: [
+          { id: 't1', nr: '5000', name: 'Umsatzerlöse für eigene Erzeugnisse', art: 'Ertrag', baitAmount: 840000 },
+          { id: 't2', nr: '6000', name: 'Aufwendungen für Rohstoffe', art: 'Aufwand', baitAmount: 315000 }
         ]
       },
       handel: {
+        key: 'handel',
+        icon: '📦',
+        name: 'Hanse Handel GmbH',
+        industryLabel: 'Groß- & Einzelhandels-GmbH',
+        skr: 'SKR04',
+        skrLabel: 'DATEV SKR 04',
+        ebkAcc: { nr: '9000', name: 'Saldenvorträge Sachkonten (EBK)' },
+        sbkAcc: { nr: '9008', name: 'Schlussbilanzkonto (SBK)' },
         aktiva: [
           { id: 'a1', nr: '0240', name: 'Lagerhalle & Grundstück', amount: 190000 },
           { id: 'a2', nr: '0520', name: 'Fuhrpark (Lieferwagen)', amount: 46000 },
@@ -656,9 +1058,21 @@
           { id: 'p5', nr: '3150', name: 'Langfr. Bankdarlehen', amount: 210000 },
           { id: 'p6', nr: '3300', name: 'Verbindlichkeiten a. L. u. L.', amount: 140000 },
           { id: 'p7', nr: '3900', name: 'Passiver RAP (PRAP)', amount: 5000, isRap: true }
+        ],
+        traps: [
+          { id: 't1', nr: '4400', name: 'Erlöse 19 % USt', art: 'Ertrag', baitAmount: 960000 },
+          { id: 't2', nr: '5400', name: 'Wareneingang 19 % VSt', art: 'Aufwand', baitAmount: 610000 }
         ]
       },
       tech: {
+        key: 'tech',
+        icon: '💻',
+        name: 'CloudWorks Software AG',
+        industryLabel: 'Tech- & Software-AG',
+        skr: 'SKR04',
+        skrLabel: 'DATEV SKR 04',
+        ebkAcc: { nr: '9000', name: 'Saldenvorträge Sachkonten (EBK)' },
+        sbkAcc: { nr: '9008', name: 'Schlussbilanzkonto (SBK)' },
         aktiva: [
           { id: 'a1', nr: '0135', name: 'EDV-Software & Lizenzen', amount: 140000 },
           { id: 'a2', nr: '0400', name: 'Server- & Cloud-Hardware', amount: 85000 },
@@ -676,8 +1090,20 @@
           { id: 'p5', nr: '3150', name: 'Langfr. Bankdarlehen', amount: 120000 },
           { id: 'p6', nr: '3300', name: 'Verbindlichkeiten a. L. u. L.', amount: 72000 },
           { id: 'p7', nr: '3900', name: 'Passiver RAP (PRAP)', amount: 18000, isRap: true }
+        ],
+        traps: [
+          { id: 't1', nr: '4400', name: 'Erlöse SaaS-Abos 19 % USt', art: 'Ertrag', baitAmount: 680000 },
+          { id: 't2', nr: '6020', name: 'Gehälter Entwicklerteam', art: 'Aufwand', baitAmount: 340000 }
         ]
       }
+    };
+
+    const SCENARIO_PROFILES = {
+      standard:   { key: 'standard',   icon: '📚', label: 'Standard-Lehrbuch', badgeClass: '',              desc: 'Feste Lehrbuch-Ausgangsbilanz zum Vergleich.' },
+      boom:       { key: 'boom',       icon: '📈', label: 'Starkes Jahr / Aufschwung', badgeClass: 'badge-success', desc: 'Hohe EK-Quote (38–47 %), starke Bank/Kasse, geringe Rückstellungen.' },
+      normal:     { key: 'normal',     icon: '⚖️', label: 'Solides Normaljahr', badgeClass: 'badge-primary', desc: 'Ausgewogene Bilanz (27–36 % EK-Quote), normale Verbindlichkeiten.' },
+      angespannt: { key: 'angespannt', icon: '⚠️', label: 'Kosten- & Liquiditätsdruck', badgeClass: 'badge-warning', desc: 'Niedrigere EK-Quote (18–25 %), knappe Liquidität, höhere Schulden.' },
+      krise:      { key: 'krise',      icon: '📉', label: 'Krise / Schlechtes Jahr', badgeClass: 'badge-danger',  desc: 'Kritische EK-Quote (11–17 %), sehr knappe Kasse, hohe Rückstellungen & Verbindlichkeiten.' }
     };
 
     function createRng(seed) {
@@ -690,41 +1116,35 @@
       };
     }
 
-    function pickWeightedProfile(rng) {
-      const r = rng();
-      if (r < 0.24) return 'boom';
-      if (r < 0.54) return 'normal';
-      if (r < 0.78) return 'angespannt';
-      return 'krise';
-    }
-
     function roundStep(val, step) {
       return Math.max(step, Math.round(val / step) * step);
     }
 
     function generateOpeningScenario(industryKey, requestedProfile = 'auto', customSeed = null) {
-      const base = BASE_BALANCES[industryKey] || BASE_BALANCES.hospitality;
+      const p = PRESETS[industryKey] || PRESETS.hospitality;
       const seed = customSeed || Math.floor(100000 + Math.random() * 899999);
       const rng = createRng(seed);
       const randRange = (min, max) => min + rng() * (max - min);
 
       if (requestedProfile === 'standard') {
-        const aktiva = base.aktiva.map(x => ({ ...x }));
-        const passiva = base.passiva.map(x => ({ ...x }));
+        const aktiva = p.aktiva.map(x => ({ ...x }));
+        const passiva = p.passiva.map(x => ({ ...x }));
         const totalSum = aktiva.reduce((s, a) => s + a.amount, 0);
         return {
-          isRandom: false,
-          seed: 0,
-          profile: 'standard',
-          label: SCENARIO_PROFILES.standard.label,
-          icon: SCENARIO_PROFILES.standard.icon,
-          industryKey,
-          generatedAt: new Date().toISOString(),
+          isRandom: false, seed: 0, profile: 'standard',
+          label: SCENARIO_PROFILES.standard.label, icon: SCENARIO_PROFILES.standard.icon,
+          industryKey: p.key, generatedAt: new Date().toISOString(),
           openingBalance: { aktiva, passiva, totalSum }
         };
       }
 
-      const profile = requestedProfile === 'auto' ? pickWeightedProfile(rng) : (SCENARIO_PROFILES[requestedProfile] ? requestedProfile : 'normal');
+      let profile = requestedProfile;
+      if (profile === 'auto') {
+        const r = rng();
+        profile = r < 0.24 ? 'boom' : (r < 0.54 ? 'normal' : (r < 0.78 ? 'angespannt' : 'krise'));
+      }
+      if (!SCENARIO_PROFILES[profile]) profile = 'normal';
+
       const cfg = {
         boom:       { ekMin: 0.38, ekMax: 0.47, liqMin: 1.15, liqMax: 1.55, rstMin: 0.60, rstMax: 0.90, vllMin: 0.65, vllMax: 0.95, fordMin: 0.85, fordMax: 1.15 },
         normal:     { ekMin: 0.27, ekMax: 0.36, liqMin: 0.80, liqMax: 1.20, rstMin: 0.85, rstMax: 1.25, vllMin: 0.85, vllMax: 1.15, fordMin: 0.90, fordMax: 1.20 },
@@ -734,7 +1154,7 @@
 
       const sizeScale = randRange(0.78, 1.32);
 
-      const aktiva = base.aktiva.map(item => {
+      const aktiva = p.aktiva.map(item => {
         const lower = item.name.toLowerCase();
         let mult = sizeScale * randRange(0.84, 1.18);
         let step = 1000;
@@ -757,27 +1177,21 @@
       const totalSum = aktiva.reduce((s, a) => s + a.amount, 0);
       const targetEkTotal = roundStep(totalSum * randRange(cfg.ekMin, cfg.ekMax), 1000);
 
-      // Eigenkapital aufteilen (Gez. Kapital, Gewinnrücklagen, Gewinnvortrag)
       const capShare = profile === 'krise' ? randRange(0.72, 0.85) : (profile === 'angespannt' ? randRange(0.66, 0.78) : randRange(0.56, 0.68));
       const pCap = roundStep(Math.max(25000, targetEkTotal * capShare), 5000);
-      let remEk = Math.max(4000, targetEkTotal - pCap);
+      const remEk = Math.max(4000, targetEkTotal - pCap);
       const pRueck = roundStep(remEk * randRange(0.60, 0.78), 1000);
-      let pVortrag = Math.max(1000, targetEkTotal - pCap - pRueck);
-      if (pCap + pRueck + pVortrag !== targetEkTotal) {
-        pVortrag = Math.max(1000, targetEkTotal - pCap - pRueck);
-      }
+      const pVortrag = Math.max(1000, targetEkTotal - pCap - pRueck);
 
-      // Fremdkapital & PRAP realistisch berechnen, Bankdarlehen gleicht auf den Euro genau aus
-      const baseRst = base.passiva[3].amount;
-      const baseVll = base.passiva[5].amount;
-      const basePrap = base.passiva[6].amount;
+      const baseRst = p.passiva[3].amount;
+      const baseVll = p.passiva[5].amount;
+      const basePrap = p.passiva[6].amount;
 
       let pPrap = roundStep(basePrap * sizeScale * randRange(0.7, 1.45), 500);
       let pRst = roundStep(baseRst * sizeScale * randRange(cfg.rstMin, cfg.rstMax), 1000);
       let pVll = roundStep(baseVll * sizeScale * randRange(cfg.vllMin, cfg.vllMax), 1000);
 
       const fkBudget = totalSum - (pCap + pRueck + pVortrag);
-      // Sicherstellen, dass Bankdarlehen realistisch positiv bleibt (>= 15 % des FK-Budgets)
       const minDarlehen = Math.max(20000, roundStep(fkBudget * 0.22, 1000));
       const maxOtherFk = fkBudget - minDarlehen;
       if (pRst + pVll + pPrap > maxOtherFk) {
@@ -789,102 +1203,57 @@
       const pDarlehen = totalSum - (pCap + pRueck + pVortrag + pRst + pVll + pPrap);
 
       const passiva = [
-        { ...base.passiva[0], amount: pCap },
-        { ...base.passiva[1], amount: pRueck },
-        { ...base.passiva[2], amount: pVortrag },
-        { ...base.passiva[3], amount: pRst },
-        { ...base.passiva[4], amount: pDarlehen },
-        { ...base.passiva[5], amount: pVll },
-        { ...base.passiva[6], amount: pPrap }
+        { ...p.passiva[0], amount: pCap },
+        { ...p.passiva[1], amount: pRueck },
+        { ...p.passiva[2], amount: pVortrag },
+        { ...p.passiva[3], amount: pRst },
+        { ...p.passiva[4], amount: pDarlehen },
+        { ...p.passiva[5], amount: pVll },
+        { ...p.passiva[6], amount: pPrap }
       ];
 
       return {
-        isRandom: true,
-        seed,
-        profile,
-        label: SCENARIO_PROFILES[profile].label,
-        icon: SCENARIO_PROFILES[profile].icon,
-        industryKey,
-        generatedAt: new Date().toISOString(),
+        isRandom: true, seed, profile,
+        label: SCENARIO_PROFILES[profile].label, icon: SCENARIO_PROFILES[profile].icon,
+        industryKey: p.key, generatedAt: new Date().toISOString(),
         openingBalance: { aktiva, passiva, totalSum }
       };
     }
 
-    const MODULE_FILES = {
-      m1: 'modul1.html',
-      m2: 'modul2.html',
-      m3: 'modul3.html',
-      m4: 'modul4.html',
-      m5: 'modul5.html',
-      m6: 'modul6.html',
-      m7: 'modul7.html'
-    };
-
-    let storageAvailable = true;
-
-    function safeLoadState() {
-      try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        return JSON.parse(raw);
-      } catch (err) {
-        storageAvailable = false;
-        return null;
-      }
-    }
-
-    function safeSaveState(obj) {
-      try {
-        obj.updatedAt = new Date().toISOString();
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
-        storageAvailable = true;
-        return true;
-      } catch (err) {
-        storageAvailable = false;
-        return false;
-      }
-    }
-
-    function createDefaultState(presetKey = 'hospitality') {
-      const p = PRESETS[presetKey] || PRESETS.hospitality;
-      return {
-        version: 2,
-        theme: 'dark',
-        mode: 'full-run',
-        completedStages: [],
-        updatedAt: new Date().toISOString(),
-        company: {
-          name: p.name,
-          industryKey: p.key,
-          industryLabel: p.industryLabel,
-          fiscalYear: 2026,
-          skr: p.skr
-        },
-        scenarioSelect: 'auto',
-        scenario: generateOpeningScenario(p.key, 'standard')
-      };
-    }
-
-    let state = null;
-
-    function fmtEur(v) {
+    // =========================================================================
+    // 2. HILFSFUNKTIONEN (DEUTSCHE ZAHLEN, TOASTS, MODALS)
+    // =========================================================================
+    const fmtEur = (v) => {
       const n = Number(v);
       if (!isFinite(n)) return '—';
       return new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' €';
+    };
+
+    function parseDE(str) {
+      if (str === null || str === undefined) return NaN;
+      let s = String(str).trim().replace(/[€\s]/g, '');
+      if (!s) return NaN;
+      if (s.includes('.') && s.includes(',')) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else if (s.includes(',')) {
+        s = s.replace(',', '.');
+      } else if (s.includes('.')) {
+        const parts = s.split('.');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+          s = s.replace(/\./g, '');
+        }
+      }
+      const n = Number(s);
+      return isFinite(n) ? n : NaN;
     }
 
-    function fmtPct(v) {
-      const n = Number(v);
-      if (!isFinite(n)) return '—';
-      return new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + ' %';
-    }
-
-    function escHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
     }
 
     function showToast(msg, type = 'info') {
@@ -900,690 +1269,1576 @@
       }, 3000);
     }
 
-    function getCurrentPreset() {
-      const key = (state && state.company && PRESETS[state.company.industryKey])
-        ? state.company.industryKey
-        : 'hospitality';
-      return PRESETS[key];
+    let scrollLocked = false;
+    let lockedScrollY = 0;
+
+    function updateBodyScrollLock() {
+      const shouldLock = !!document.querySelector('.modal-backdrop.open');
+
+      if (shouldLock && !scrollLocked) {
+        lockedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        const sbWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+        document.documentElement.classList.add('modal-open');
+        document.body.classList.add('modal-open');
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${lockedScrollY}px`;
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+        if (sbWidth > 0) document.body.style.paddingRight = `${sbWidth}px`;
+        scrollLocked = true;
+      } else if (!shouldLock && scrollLocked) {
+        const y = lockedScrollY;
+        document.documentElement.classList.remove('modal-open');
+        document.body.classList.remove('modal-open');
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.left = '';
+        document.body.style.right = '';
+        document.body.style.width = '';
+        document.body.style.paddingRight = '';
+        scrollLocked = false;
+        const prevBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+        window.scrollTo(0, y);
+        document.documentElement.style.scrollBehavior = prevBehavior;
+      }
     }
 
-    function getStatusSummary() {
-      const ebk = state.stage1Ebk || null;
-      const ebkDone = !!(ebk && ebk.completed);
-
-      const fibu = state.stage1Fibu || state.stage1Buchungen || state.stage1_fibu || null;
-      const fibuSolved = fibu
-        ? (Number(fibu.solvedCount) || (Array.isArray(fibu.solvedIds) ? fibu.solvedIds.length : (fibu.solved ? Object.keys(fibu.solved).length : 0)))
-        : 0;
-      const fibuTotal = fibu && Number(fibu.totalCases) ? Number(fibu.totalCases) : 62;
-      const fibuDone = !!(fibu && (fibu.completed || fibu.susaExported || (fibuSolved >= fibuTotal && fibuTotal > 0)));
-      const hasSusa = !!(state.susa || (fibu && (fibu.susa || fibu.susaExported)));
-      const st3 = state.stage3Bewertung || null;
-      const m3Solved = st3 ? (Number(st3.solvedCount) || (Array.isArray(st3.solvedIds) ? st3.solvedIds.length : 0)) : 0;
-      const m3Total = st3 && Number(st3.totalCases) ? Number(st3.totalCases) : 24;
-      const m3Done = !!(st3 && st3.completed);
-
-      const p = getCurrentPreset();
-
-      let balanceSum = p.startBalanceSum;
-      let ekVal = p.startEk;
-      let liquidVal = p.startLiquid;
-      let sourceAktiva = null;
-      let sourcePassiva = null;
-
-      if (ebkDone && Array.isArray(ebk.aktiva) && Array.isArray(ebk.passiva)) {
-        sourceAktiva = ebk.aktiva;
-        sourcePassiva = ebk.passiva;
-      } else if (state.scenario && state.scenario.openingBalance && state.scenario.industryKey === p.key) {
-        sourceAktiva = state.scenario.openingBalance.aktiva;
-        sourcePassiva = state.scenario.openingBalance.passiva;
-      }
-
-      if (sourceAktiva && sourcePassiva) {
-        balanceSum = sourceAktiva.reduce((s, a) => s + (Number(a.amount) || 0), 0);
-        const ekAccs = sourcePassiva.filter(x =>
-          /kapital|rücklag|gewinnvortrag|eigenkapital/i.test(x.name)
-        );
-        if (ekAccs.length) ekVal = ekAccs.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const liqAccs = sourceAktiva.filter(x => /bank|kasse/i.test(x.name));
-        if (liqAccs.length) liquidVal = liqAccs.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      }
-
-      const ekQuote = balanceSum > 0 ? (ekVal / balanceSum) * 100 : 0;
-
-      let completedSteps = 0;
-      if (ebkDone) completedSteps++;
-      if (fibuDone) completedSteps++;
-      const completedArr = Array.isArray(state.completedStages) ? state.completedStages : [];
-      if (m3Done) completedSteps++;
-      ['modul4', 'modul5', 'modul6', 'modul7'].forEach(k => {
-        if (completedArr.includes(k)) completedSteps++;
-      });
-
-      const pct = Math.round((completedSteps / 7) * 100);
-
-      let nextAction = {
-        badge: 'Start bereit · Modul 1',
-        title: 'Eröffnungsbilanzkonto (EBK) zum 01.01. erstellen',
-        desc: 'Übertrage das Vorjahres-SBK (inkl. ARAP & PRAP) per Buchungssatz ins EBK und eröffne alle Bestandskonten.',
-        ctaLabel: 'Modul 1 (EBK) starten →',
-        href: MODULE_FILES.m1
-      };
-
-      if (ebkDone && !fibuDone) {
-        nextAction = {
-          badge: fibuSolved > 0 ? `In Arbeit · ${fibuSolved}/${fibuTotal} Fälle gelöst` : 'Bereit · Modul 2',
-          title: 'Laufende Buchhaltung & Examens-Ketten buchen',
-          desc: 'Starte mit den Pflicht-Auflösungen zum Jahreswechsel (ARAP/PRAP, antizipative Posten) und meistere alle 62 prüfungsnahen Geschäftsvorfälle.',
-          ctaLabel: fibuSolved > 0 ? 'Modul 2 fortsetzen →' : 'Modul 2 starten →',
-          href: MODULE_FILES.m2
-        };
-      } else if (ebkDone && fibuDone && !m3Done) {
-        nextAction = {
-          badge: m3Solved > 0 ? `Modul 3 in Arbeit · ${m3Solved}/${m3Total} Fälle` : 'Bereit · Modul 3 (31.12.)',
-          title: 'Zeitliche Abgrenzung & Bewertung zum 31.12. durchführen',
-          desc: 'Inventur, Multi-Anlagen-AfA, neue ARAP/PRAP, EWB/PWB-Forderungskette, Rückstellungen & Fremdwährung buchen.',
-          ctaLabel: m3Solved > 0 ? 'Modul 3 fortsetzen →' : 'Modul 3 starten →',
-          href: MODULE_FILES.m3
-        };
-      } else if (m3Done) {
-        nextAction = {
-          badge: 'Module 1–3 komplett · Bereit für Modul 4',
-          title: 'Abschlussbewertung & bereinigte SuSa gespeichert!',
-          desc: 'Alle 31.12.-Bewertungen und der Anlagenspiegel sind bereit für GuV & SBK (Modul 4) und KLR (Modul 6).',
-          ctaLabel: 'Modul 3 ansehen / wiederholen →',
-          href: MODULE_FILES.m3
-        };
-      }
-
-      return {
-        ebkDone,
-        ebkMistakes: ebk ? Number(ebk.mistakes || 0) : 0,
-        fibuDone,
-        fibuSolved,
-        fibuTotal,
-        hasSusa,
-        m3Solved,
-        m3Total,
-        m3Done,
-        balanceSum,
-        ekVal,
-        ekQuote,
-        liquidVal,
-        completedSteps,
-        pct,
-        nextAction
-      };
+    function openModal(id) {
+      document.getElementById(id)?.classList.add('open');
+      updateBodyScrollLock();
+    }
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('open');
+      updateBodyScrollLock();
     }
 
+    function showRapInfo(nr, name) {
+      document.getElementById('info-modal-title').textContent = `${nr} · ${name}`;
+      document.getElementById('info-modal-body').innerHTML = `
+        <p style="margin-top:0;"><strong>Bestandskonto (zeitliche Abgrenzung)!</strong></p>
+        <p>Rechnungsabgrenzungsposten (<strong>ARAP</strong> auf der Aktivseite, <strong>PRAP</strong> auf der Passivseite) sind echte Bestandskonten nach § 250 HGB.</p>
+        <p style="margin-bottom:0;">Sie werden zum <strong>01.01. ganz normal über das EBK eröffnet</strong> und dann direkt zu Beginn von <strong>Modul 2</strong> (Auflösungen zum Jahreswechsel) wieder in die jeweiligen Aufwands- bzw. Ertragskonten aufgelöst.</p>
+      `;
+      openModal('info-modal');
+    }
+
+    function askConfirm(title, text, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-text').textContent = text;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        closeModal('confirm-modal');
+        onOk();
+      };
+      openModal('confirm-modal');
+    }
+
+    // =========================================================================
+    // 3. STATE & INTEGRATION MIT vcorp_sim_state_v2
+    // =========================================================================
+    let simState = null;
+
+    let app = {
+      theme: 'dark',
+      mode: 'examen', // 'examen' | 'sammel' | 'schnell'
+      step: 1,        // 1..4
+      sbkOpen: false,
+
+      companyName: '',
+      industryKey: 'hospitality',
+      industryLabel: '',
+      fiscalYear: 2026,
+      skr: 'SKR70',
+      skrLabel: 'DATEV SKR 70',
+      ebkAcc: null,
+      sbkAcc: null,
+      scenario: null,
+
+      aktiva: [],
+      passiva: [],
+      traps: [],
+      totalSum: 0,
+
+      saldoTestActive: true,
+      hiddenAccId: null,
+      saldoSolved: false,
+      saldoInput: '',
+      saldoFeedback: null,
+      includeTraps: true,
+
+      tasks: [],
+      activeTaskId: null,
+      bookedIds: {},
+      rejectedTrapIds: {},
+      formSoll: '',
+      formHaben: '',
+      formAmount: '',
+      formFeedback: null,
+      showTipForTask: false,
+
+      ebkSollEntries: [],
+      ebkHabenEntries: [],
+      activeTransferId: null,
+      transferSide: '',
+      transferAmount: '',
+      transferAutoFill: false,
+      transferFeedback: null,
+      sumSollInput: '',
+      sumHabenInput: '',
+      sumFeedback: null,
+      ebkFinalized: false,
+
+      sammel: {
+        aktivDir: '',
+        aktivChecked: {},
+        aktivSum: '',
+        aktivOk: false,
+        aktivFeedback: null,
+        passivDir: '',
+        passivChecked: {},
+        passivSum: '',
+        passivOk: false,
+        passivFeedback: null
+      },
+
+      mistakes: 0,
+      tKontenFilter: 'alle',
+      savedToSim: false
+    };
+
+    function loadSimStateFromStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveEbkToSimState(showFeedback = false) {
+      try {
+        const current = loadSimStateFromStorage() || {
+          version: 2,
+          theme: app.theme,
+          mode: 'full-run',
+          completedStages: [],
+          company: {
+            name: app.companyName,
+            industryKey: app.industryKey,
+            industryLabel: app.industryLabel,
+            fiscalYear: app.fiscalYear,
+            skr: app.skr
+          }
+        };
+
+        current.theme = app.theme;
+        current.updatedAt = new Date().toISOString();
+        current.company = {
+          name: app.companyName,
+          industryKey: app.industryKey,
+          industryLabel: app.industryLabel,
+          fiscalYear: app.fiscalYear,
+          skr: app.skr
+        };
+        if (app.scenario) current.scenario = app.scenario;
+        if (!Array.isArray(current.completedStages)) current.completedStages = [];
+        if (!current.completedStages.includes('modul1')) current.completedStages.push('modul1');
+
+        current.stage1Ebk = {
+          completed: true,
+          completedAt: new Date().toISOString(),
+          fiscalYear: app.fiscalYear,
+          skr: app.skr,
+          ebkAccount: app.ebkAcc,
+          totalSum: app.totalSum,
+          mistakes: app.mistakes,
+          aktiva: app.aktiva.map(a => ({ nr: a.nr, name: a.name, amount: a.amount, isRap: !!a.isRap })),
+          passiva: app.passiva.map(p => ({ nr: p.nr, name: p.name, amount: p.amount, isRap: !!p.isRap })),
+          journal: Object.values(app.bookedIds)
+        };
+
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+        app.savedToSim = true;
+        if (showFeedback) {
+          showToast('EBK erfolgreich in der Simulation (vcorp_sim_state_v2) gespeichert!', 'success');
+        }
+      } catch (e) {
+        if (showFeedback) {
+          showToast('Hinweis: Lokaler Speicher im Browser eingeschränkt (Sandbox).', 'warning');
+        }
+      }
+    }
+
+    function initFromPreset(presetKey, externalSim = null, customScenario = null) {
+      const p = PRESETS[presetKey] || PRESETS.hospitality;
+
+      app.industryKey = p.key;
+      app.companyName = (externalSim && externalSim.company && externalSim.company.name) ? externalSim.company.name : p.name;
+      app.industryLabel = p.industryLabel;
+      app.fiscalYear = (externalSim && externalSim.company && externalSim.company.fiscalYear) ? Number(externalSim.company.fiscalYear) : 2026;
+      app.skr = p.skr;
+      app.skrLabel = p.skrLabel;
+      app.ebkAcc = { ...p.ebkAcc };
+      app.sbkAcc = { ...p.sbkAcc };
+
+      let chosenScenario = customScenario;
+      if (!chosenScenario && externalSim && externalSim.scenario && externalSim.scenario.openingBalance && externalSim.scenario.industryKey === p.key) {
+        chosenScenario = externalSim.scenario;
+      }
+      if (!chosenScenario) {
+        chosenScenario = generateOpeningScenario(p.key, 'standard');
+      }
+      app.scenario = chosenScenario;
+
+      const srcAktiva = (chosenScenario.openingBalance && Array.isArray(chosenScenario.openingBalance.aktiva)) ? chosenScenario.openingBalance.aktiva : p.aktiva;
+      const srcPassiva = (chosenScenario.openingBalance && Array.isArray(chosenScenario.openingBalance.passiva)) ? chosenScenario.openingBalance.passiva : p.passiva;
+
+      app.aktiva = srcAktiva.map(x => ({ ...x, side: 'aktiv' }));
+      app.passiva = srcPassiva.map(x => ({ ...x, side: 'passiv' }));
+      app.traps = p.traps.slice(0, 2).map(x => ({ ...x, side: 'trap' }));
+
+      app.totalSum = app.aktiva.reduce((s, a) => s + a.amount, 0);
+
+      app.step = 1;
+      app.saldoSolved = false;
+      app.saldoInput = '';
+      app.saldoFeedback = null;
+      const candidates = [app.aktiva.find(a => a.name.toLowerCase().includes('bank')) || app.aktiva[0], app.passiva[1] || app.passiva[0]];
+      app.hiddenAccId = candidates[Math.floor(Math.random() * candidates.length)].id;
+
+      app.bookedIds = {};
+      app.rejectedTrapIds = {};
+      app.formSoll = '';
+      app.formHaben = '';
+      app.formAmount = '';
+      app.formFeedback = null;
+      app.showTipForTask = false;
+
+      app.ebkSollEntries = [];
+      app.ebkHabenEntries = [];
+      app.activeTransferId = null;
+      app.transferSide = '';
+      app.transferAmount = '';
+      app.transferFeedback = null;
+      app.sumSollInput = '';
+      app.sumHabenInput = '';
+      app.sumFeedback = null;
+      app.ebkFinalized = false;
+
+      app.sammel = {
+        aktivDir: '', aktivChecked: {}, aktivSum: '', aktivOk: false, aktivFeedback: null,
+        passivDir: '', passivChecked: {}, passivSum: '', passivOk: false, passivFeedback: null
+      };
+
+      app.mistakes = 0;
+      app.savedToSim = false;
+
+      rebuildTasks();
+    }
+
+    function rebuildTasks() {
+      const base = [...app.aktiva, ...app.passiva];
+      const list = app.includeTraps ? [...base, ...app.traps] : base;
+      app.tasks = shuffle(list);
+      const firstOpen = app.tasks.find(t => !isTaskResolved(t));
+      app.activeTaskId = firstOpen ? firstOpen.id : (app.tasks[0]?.id || null);
+    }
+
+    function isTaskResolved(t) {
+      return !!(app.bookedIds[t.id] || app.rejectedTrapIds[t.id]);
+    }
+
+    function getAllBalanceAccounts() {
+      return [...app.aktiva, ...app.passiva];
+    }
+
+    function getBookedCount() {
+      return Object.keys(app.bookedIds).length;
+    }
+
+    function isStep2Complete() {
+      return app.tasks.length > 0 && app.tasks.every(isTaskResolved);
+    }
+
+    function isStep3TransferredAll() {
+      const totalAccs = app.aktiva.length + app.passiva.length;
+      return (app.ebkSollEntries.length + app.ebkHabenEntries.length) === totalAccs;
+    }
+
+    // =========================================================================
+    // 4. HEADER, THEME & SBK-PANEL (SPLIT-VIEW / DRAWER)
+    // =========================================================================
     function applyTheme() {
-      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+      document.documentElement.setAttribute('data-theme', app.theme);
       const btn = document.getElementById('btn-theme');
-      if (btn) btn.textContent = state.theme === 'dark' ? '☀' : '☾';
+      if (btn) btn.textContent = app.theme === 'dark' ? '☀' : '☾';
+    }
+
+    function toggleTheme() {
+      app.theme = app.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      try {
+        const cur = loadSimStateFromStorage();
+        if (cur) { cur.theme = app.theme; window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cur)); }
+      } catch (e) {}
+    }
+
+    function toggleSbkPanel() {
+      app.sbkOpen = !app.sbkOpen;
+      updateSbkPanelVisibility();
+    }
+
+    function closeSbkPanel() {
+      app.sbkOpen = false;
+      updateSbkPanelVisibility();
+    }
+
+    function updateSbkPanelVisibility() {
+      const panel = document.getElementById('sbk-panel');
+      const backdrop = document.getElementById('sbk-backdrop');
+      const btn = document.getElementById('btn-sbk-toggle');
+      panel?.classList.toggle('open', app.sbkOpen);
+      backdrop?.classList.toggle('open', app.sbkOpen);
+      btn?.classList.toggle('active', app.sbkOpen);
+      if (app.sbkOpen) renderSbkPanel();
     }
 
     function renderHeader() {
       applyTheme();
-      const p = getCurrentPreset();
-      document.getElementById('hdr-skr-badge').textContent = p.skrLabel;
-      document.getElementById('hdr-meta').textContent = `${state.company.name} · GJ ${state.company.fiscalYear} · ${state.mode === 'sandbox' ? 'Trainingsmodus' : 'Simulationsmodus A–Z'}`;
+      document.getElementById('hdr-skr-badge').textContent = app.skrLabel;
+      const sc = app.scenario || SCENARIO_PROFILES.standard;
+      const ekSum = app.passiva.slice(0, 3).reduce((s, x) => s + x.amount, 0);
+      const ekPct = app.totalSum ? ((ekSum / app.totalSum) * 100).toFixed(1).replace('.', ',') : '0';
+      document.getElementById('hdr-meta').textContent = `${app.companyName} · GJ ${app.fiscalYear} · ${sc.icon} ${sc.label}${sc.isRandom ? ' #' + sc.seed : ''} · EKQ ${ekPct} %`;
+      const total = app.aktiva.length + app.passiva.length;
+      document.getElementById('hdr-sbk-counter').textContent = `${getBookedCount()}/${total} gebucht`;
+      document.getElementById('sbk-panel-date').textContent = `31.12.${app.fiscalYear - 1}`;
+      document.getElementById('sbk-panel-sub').textContent = `${app.companyName} · ${app.skrLabel}`;
     }
 
-    function renderHero(summary) {
-      const el = document.getElementById('sec-hero');
-      const a = summary.nextAction;
-      el.innerHTML = `
-        <div class="hero-banner">
-          <div>
-            <span class="badge badge-primary">${escHtml(a.badge)}</span>
-            <h2 class="hero-title">${escHtml(a.title)}</h2>
-            <p class="hero-sub">${escHtml(a.desc)}</p>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <a href="${a.href}" class="btn btn-primary">${escHtml(a.ctaLabel)}</a>
-            ${!summary.ebkDone ? `<a href="${MODULE_FILES.m2}" class="btn btn-secondary">Direkt zu Modul 2 (Buchungen)</a>` : ''}
-          </div>
-        </div>
-        ${!storageAvailable ? `
-          <div class="info-box info-warning">
-            <strong>Hinweis (Lokaler Speicher eingeschränkt):</strong> Dein Browser blockiert gerade den Zugriff auf <code>localStorage</code>. Nutze GitHub Pages (<code>https://</code>) oder die <strong>Savegame-Buttons</strong> oben rechts.
-          </div>
-        ` : ''}
-      `;
-    }
+    function buildSbkTKontoHtml(compact = false) {
+      const hideHidden = app.mode === 'examen' && app.saldoTestActive && !app.saldoSolved;
 
-    function renderKpis(summary) {
-      const el = document.getElementById('sec-kpis');
-      const liqQuote = summary.balanceSum > 0 ? (summary.liquidVal / summary.balanceSum) * 100 : 10;
-      let ratingLabel = 'B+ (Solide)';
-      let ratingColor = 'var(--primary)';
-      if (summary.ekQuote >= 36 && liqQuote >= 10) {
-        ratingLabel = 'A (Sehr solide)'; ratingColor = 'var(--success-text)';
-      } else if (summary.ekQuote >= 26) {
-        ratingLabel = 'B+ (Solide)'; ratingColor = 'var(--primary)';
-      } else if (summary.ekQuote >= 18) {
-        ratingLabel = 'B− (Angespannt)'; ratingColor = 'var(--warning-text)';
-      } else {
-        ratingLabel = 'C (Krisen-Alarm!)'; ratingColor = 'var(--danger-text)';
-      }
-      const sc = state.scenario || SCENARIO_PROFILES.standard;
+      const renderRow = (item) => {
+        const isHidden = hideHidden && item.id === app.hiddenAccId;
+        const isBooked = !!app.bookedIds[item.id];
+        return `
+          <div class="tkonto-row ${isBooked ? 'booked' : ''} ${isHidden ? 'hidden-saldo' : ''}">
+            <div class="tkonto-acc-name">
+              ${isBooked ? '<span style="color:var(--success); font-weight:800;" title="Bereits gebucht">✓</span>' : ''}
+              <span class="acc-nr">${item.nr}</span>
+              <span>${item.name}</span>
+              ${item.isRap ? `<button type="button" class="info-dot" title="Info zu ARAP/PRAP" onclick="showRapInfo('${item.nr}', '${item.name}')">i</button>` : ''}
+            </div>
+            <div class="num-mono" style="font-weight:700; ${isHidden ? 'color:var(--warning-text);' : ''}">
+              ${isHidden ? '? €' : fmtEur(item.amount)}
+            </div>
+          </div>
+        `;
+      };
 
-      el.innerHTML = `
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Bilanzsumme (01.01.)</span>
-            <span class="kpi-value num-mono">${fmtEur(summary.balanceSum)}</span>
-            <span class="kpi-note">${summary.ebkDone ? '✓ Aus gespeichertem EBK' : (sc.isRandom ? `🎲 Zufalls-SBK (#${sc.seed})` : '📚 Standard-SBK')}</span>
+      return `
+        <div class="tkonto-box">
+          <div class="tkonto-header">
+            <span class="tkonto-header-left">Soll</span>
+            <span class="tkonto-header-center">${app.sbkAcc.nr} SBK (31.12.${app.fiscalYear - 1})</span>
+            <span class="tkonto-header-right">Haben</span>
           </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Eigenkapital &amp; Quote</span>
-            <span class="kpi-value num-mono">${fmtEur(summary.ekVal)}</span>
-            <span class="kpi-note">EK-Quote: <strong class="num-mono">${fmtPct(summary.ekQuote)}</strong></span>
+          <div class="tkonto-grid ${compact ? 'stack-mobile' : ''}">
+            <div class="tkonto-side-left">
+              ${app.aktiva.map(renderRow).join('')}
+            </div>
+            <div class="tkonto-side-right">
+              ${app.passiva.map(renderRow).join('')}
+            </div>
           </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Liquide Mittel</span>
-            <span class="kpi-value num-mono">${fmtEur(summary.liquidVal)}</span>
-            <span class="kpi-note">Bank + Kasse (Startbestand)</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Modul 2 Fortschritt</span>
-            <span class="kpi-value num-mono">${summary.fibuSolved} / ${summary.fibuTotal}</span>
-            <span class="kpi-note">EBK: ${summary.ebkDone ? '✓ Erledigt' : 'Offen'} · SuSa: ${summary.hasSusa ? '✓ Bereit' : 'Offen'}</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Basis-Bonität</span>
-            <span class="kpi-value" style="font-size:17px; color:${ratingColor};">${ratingLabel}</span>
-            <span class="kpi-note">Lage: <strong>${escHtml(sc.icon || '📚')} ${escHtml(sc.label || 'Standard')}</strong></span>
+          <div class="tkonto-footer">
+            <div class="tkonto-footer-cell">
+              <span>Summe Soll</span>
+              <span class="num-mono">${fmtEur(app.totalSum)}</span>
+            </div>
+            <div class="tkonto-footer-cell">
+              <span>Summe Haben</span>
+              <span class="num-mono">${fmtEur(app.totalSum)}</span>
+            </div>
           </div>
         </div>
       `;
     }
 
-    function renderSetup() {
-      const el = document.getElementById('sec-setup');
-      const activeKey = state.company.industryKey || 'hospitality';
+    function renderSbkPanel() {
+      const body = document.getElementById('sbk-panel-body');
+      if (!body) return;
+      const total = app.aktiva.length + app.passiva.length;
+      body.innerHTML = `
+        <div class="info-box info-primary" style="margin-bottom:12px; font-size:12.5px;">
+          <strong>Merke (Spiegelbild-Prinzip):</strong> Im SBK stehen Aktivkonten <strong>links (Soll)</strong> und Passivkonten <strong>rechts (Haben)</strong>. Das EBK ist exakt spiegelbildlich!
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12px; color:var(--text-muted);">
+          <span>Grüne Häkchen (✓) = bereits gebucht</span>
+          <span class="badge badge-success num-mono">${getBookedCount()} / ${total}</span>
+        </div>
+        ${buildSbkTKontoHtml(true)}
+      `;
+    }
 
+    // =========================================================================
+    // 5. MODUS-AUSWAHL & STEPPER
+    // =========================================================================
+    function renderModes() {
+      const el = document.getElementById('sec-modes');
       el.innerHTML = `
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">🏢 Unternehmen, Branche &amp; Arbeitsmodus</h2>
-            <p class="card-sub">Alle Einstellungen werden sofort in <code class="num-mono">${STORAGE_KEY}</code> gesichert und automatisch von Modul 1 &amp; Modul 2 übernommen.</p>
-          </div>
-          <button type="button" class="btn btn-secondary btn-xs" data-action="open-confirm">
-            ↺ Simulation zurücksetzen
+        <div class="mode-grid">
+          <button type="button" class="mode-card ${app.mode === 'examen' ? 'active' : ''}" onclick="setMode('examen')">
+            <div class="mode-card-title">
+              <span>🎓 Lehrbuch-Examen (Manuell)</span>
+              ${app.mode === 'examen' ? '<span class="badge badge-primary">Aktiv</span>' : ''}
+            </div>
+            <div class="mode-card-desc">4 Schritte: Saldo-Test, einzelne Eröffnungsbuchungssätze inkl. Fallen, EBK T-Konto &amp; T-Konten.</div>
+          </button>
+
+          <button type="button" class="mode-card ${app.mode === 'sammel' ? 'active' : ''}" onclick="setMode('sammel')">
+            <div class="mode-card-title">
+              <span>⚡ Sammelbuchung (Kompakt)</span>
+              ${app.mode === 'sammel' ? '<span class="badge badge-primary">Aktiv</span>' : ''}
+            </div>
+            <div class="mode-card-desc">2 zusammengesetzte Buchungssätze (Aktivkonten an EBK &amp; EBK an Passivkonten) inkl. Summen-Check.</div>
+          </button>
+
+          <button type="button" class="mode-card ${app.mode === 'schnell' ? 'active' : ''}" onclick="setMode('schnell')">
+            <div class="mode-card-title">
+              <span>🚀 Schnellstart (1-Klick-EBK)</span>
+              ${app.mode === 'schnell' ? '<span class="badge badge-primary">Aktiv</span>' : ''}
+            </div>
+            <div class="mode-card-desc">Eröffnet alle Bestandskonten sofort, füllt das EBK T-Konto und zeigt das Endergebnis.</div>
           </button>
         </div>
-
-        <div class="setup-grid">
-          <div>
-            <div class="form-label" style="margin-bottom:8px;">Branche &amp; Kontenrahmen wählen</div>
-            <div class="preset-grid">
-              ${Object.values(PRESETS).map(p => `
-                <button type="button" class="preset-card ${activeKey === p.key ? 'active' : ''}" data-action="select-preset" data-preset="${p.key}">
-                  <div class="preset-top">
-                    <span>${p.icon} ${escHtml(p.name)}</span>
-                    <span class="badge ${activeKey === p.key ? 'badge-primary' : ''}">${escHtml(p.skrLabel)}</span>
-                  </div>
-                  <div class="preset-meta">${escHtml(p.industryLabel)} · Bilanzsumme <span class="num-mono">${fmtEur(p.startBalanceSum)}</span></div>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-
-          <div style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-            <div>
-              <div class="form-row">
-                <div>
-                  <label class="form-label" for="inp-company-name">Firmenname (individuell anpassbar)</label>
-                  <input id="inp-company-name" type="text" class="form-control" value="${escHtml(state.company.name)}" />
-                </div>
-                <div>
-                  <label class="form-label" for="inp-fiscal-year">Geschäftsjahr</label>
-                  <input id="inp-fiscal-year" type="number" min="2020" max="2035" class="form-control num-mono" value="${escHtml(state.company.fiscalYear)}" />
-                </div>
-              </div>
-
-              <div class="form-label" style="margin-bottom:6px;">Arbeitsmodus</div>
-              <div class="mode-switch">
-                <button type="button" class="mode-pill ${state.mode === 'full-run' ? 'active' : ''}" data-action="set-mode" data-mode="full-run">
-                  <div class="mode-pill-title">🧭 Simulation (A–Z)</div>
-                  <div class="mode-pill-desc">Schrittweise von Modul 1 bis Modul 7.</div>
-                </button>
-                <button type="button" class="mode-pill ${state.mode === 'sandbox' ? 'active' : ''}" data-action="set-mode" data-mode="sandbox">
-                  <div class="mode-pill-title">⚡ Trainingsmodus</div>
-                  <div class="mode-pill-desc">Alle verfügbaren Module direkt &amp; frei anspringbar.</div>
-                </button>
-              </div>
-            </div>
-
-            <div style="font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <span>Letzte Speicherung: <strong class="num-mono">${formatTimestamp(state.updatedAt)}</strong></span>
-              <span class="badge badge-success">Synchronisiert</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Zufallsgenerator & Konjunktur-Szenario -->
-        <div style="margin-top:16px; padding:14px 16px; border-radius:var(--radius-md); background:var(--surface-elevated); border:1.5px solid var(--primary-border);">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-            <div>
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <strong style="font-size:14px;">🎲 Realistischer Zufallsgenerator (gegen Routine!)</strong>
-                <span class="badge ${(SCENARIO_PROFILES[state.scenario?.profile] || SCENARIO_PROFILES.standard).badgeClass}">
-                  ${escHtml(state.scenario?.icon || '📚')} ${escHtml(state.scenario?.label || 'Standard-Lehrbuch')}${state.scenario?.isRandom ? ' · #' + state.scenario.seed : ''}
-                </span>
-              </div>
-              <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">
-                Würfelt neue, exakt ausgeglichene Bilanzen &amp; 31.12.-Bewertungsfälle (inkl. schlechter Jahre mit Krisen-EKQ, knapper Kasse &amp; hohen Ausfällen) für Modul 1 &amp; Modul 3.
-              </div>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-              <select id="sel-scenario-profile" class="form-control" style="width:auto; min-height:36px; font-size:12.5px;" data-action="change-scenario-select">
-                <option value="auto" ${(state.scenarioSelect || 'auto') === 'auto' ? 'selected' : ''}>🎲 Zufällige Wirtschaftslage (inkl. Krise)</option>
-                <option value="boom" ${state.scenarioSelect === 'boom' ? 'selected' : ''}>📈 Starkes Jahr / Aufschwung</option>
-                <option value="normal" ${state.scenarioSelect === 'normal' ? 'selected' : ''}>⚖️ Solides Normaljahr</option>
-                <option value="angespannt" ${state.scenarioSelect === 'angespannt' ? 'selected' : ''}>⚠️ Kosten- &amp; Liquiditätsdruck</option>
-                <option value="krise" ${state.scenarioSelect === 'krise' ? 'selected' : ''}>📉 Krise / Schlechtes Jahr</option>
-              </select>
-              <button type="button" class="btn btn-primary btn-sm" data-action="roll-scenario">🎲 Neue Zahlen würfeln</button>
-              <button type="button" class="btn btn-secondary btn-xs" data-action="reset-standard-scenario" title="Zurück zu den festen Lehrbuchzahlen">📚 Standard</button>
-            </div>
-          </div>
-        </div>
       `;
     }
 
-    function formatTimestamp(iso) {
-      if (!iso) return '—';
-      try {
-        const d = new Date(iso);
-        return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
-      } catch (e) {
-        return '—';
+    function setMode(mode) {
+      app.mode = mode;
+      if (mode === 'schnell') {
+        executeQuickStart();
+        return;
       }
+      if (mode === 'examen' && app.step < 1) app.step = 1;
+      renderAll();
     }
 
-    function renderPipeline(summary) {
-      const el = document.getElementById('sec-pipeline');
-      const isSandbox = state.mode === 'sandbox';
+    function renderStepper() {
+      const el = document.getElementById('sec-stepper');
+      if (app.mode !== 'examen') {
+        el.innerHTML = '';
+        return;
+      }
+      const step1Done = !app.saldoTestActive || app.saldoSolved;
+      const step2Done = isStep2Complete();
+      const step3Done = app.ebkFinalized;
 
-      const stages = [
-        {
-          code: 'Modul 1',
-          title: 'EBK-Eröffnung (01.01.)',
-          desc: 'Vorjahres-SBK prüfen (Saldo-Test), Eröffnungsbuchungssätze inkl. ARAP/PRAP & Erfolgskonten-Fallen bilden und EBK T-Konto erstellen.',
-          status: summary.ebkDone ? 'done' : 'active',
-          badgeText: summary.ebkDone ? '✓ Abgeschlossen' : '● Startbereit',
-          badgeClass: summary.ebkDone ? 'badge-success' : 'badge-primary',
-          meta: summary.ebkDone
-            ? `Datei: ${MODULE_FILES.m1} · Bilanzsumme ${fmtEur(summary.balanceSum)} · Fehler: ${summary.ebkMistakes}`
-            : `Datei: ${MODULE_FILES.m1} · 3 Modi (Examen, Sammel, Schnellstart)`,
-          href: MODULE_FILES.m1,
-          btnLabel: summary.ebkDone ? 'Modul 1 ansehen / wiederholen' : 'Modul 1 (EBK) öffnen →',
-          btnClass: summary.ebkDone ? 'btn-secondary' : 'btn-primary',
-          locked: false
-        },
-        {
-          code: 'Modul 2',
-          title: 'Laufende Buchhaltung (62 Examens-Fälle)',
-          desc: 'Auflösung ARAP/PRAP, 8 mehrteilige Ketten (Anzahlungen, Angebotsvergleich, Lohn+Sachbezüge, 4 Dienstwagen-Varianten, Anlagenabgang, Voucher, EU-Erwerb) & Live-T-Konten.',
-          status: summary.fibuDone ? 'done' : (summary.ebkDone || isSandbox ? 'active' : 'locked'),
-          badgeText: summary.fibuDone
-            ? '✓ Abgeschlossen'
-            : (summary.fibuSolved > 0 ? `⏳ ${summary.fibuSolved}/${summary.fibuTotal} gelöst` : (summary.ebkDone || isSandbox ? '● Bereit' : '🔒 Nach Modul 1')),
-          badgeClass: summary.fibuDone ? 'badge-success' : (summary.fibuSolved > 0 ? 'badge-warning' : (summary.ebkDone || isSandbox ? 'badge-primary' : '')),
-          meta: `Datei: ${MODULE_FILES.m2} · Live-T-Konten, ?-Erklärungen & SuSa-Export`,
-          href: MODULE_FILES.m2,
-          btnLabel: summary.fibuSolved > 0 ? 'Modul 2 fortsetzen →' : 'Modul 2 (Buchungen) öffnen →',
-          btnClass: summary.ebkDone ? 'btn-primary' : 'btn-soft',
-          locked: !summary.ebkDone && !isSandbox
-        },
-        {
-          code: 'Modul 3',
-          title: 'Zeitliche Abgrenzung & Bewertung (31.12.)',
-          desc: '24 Examens-Fälle + 3 Rechner: Inventur & Niederstwert, Multi-Anlagen-AfA (inkl. KLR-Brücke), ARAP/PRAP, EWB/PWB-Kette, Rückstellungen & Fremdwährung.',
-          status: summary.m3Done ? 'done' : (summary.fibuDone || isSandbox ? 'active' : 'locked'),
-          badgeText: summary.m3Done ? '✓ Abgeschlossen' : (summary.m3Solved > 0 ? `⏳ ${summary.m3Solved}/${summary.m3Total} gelöst` : (summary.fibuDone || isSandbox ? '● Bereit' : '🔒 Nach Modul 2')),
-          badgeClass: summary.m3Done ? 'badge-success' : (summary.m3Solved > 0 ? 'badge-warning' : (summary.fibuDone || isSandbox ? 'badge-primary' : '')),
-          meta: `Datei: ${MODULE_FILES.m3} · AfA-Spiegel, EWB/PWB-Rechner & SuSa-Export`,
-          href: MODULE_FILES.m3,
-          btnLabel: summary.m3Solved > 0 ? 'Modul 3 fortsetzen →' : 'Modul 3 (31.12.) öffnen →',
-          btnClass: summary.m3Done ? 'btn-secondary' : 'btn-primary',
-          locked: !summary.fibuDone && !isSandbox
-        },
-        {
-          code: 'Modul 4',
-          title: 'GuV, Steuern & Schlussbilanz (SBK)',
-          desc: 'Saldieren aller T-Konten, Abschluss über GuV, Berechnung von Gewerbesteuer & Gewinnverwendung sowie Erstellung des fertigen SBK zum 31.12.',
-          status: 'planned',
-          badgeText: 'Geplant',
-          badgeClass: '',
-          meta: `Geplante Datei: ${MODULE_FILES.m4}`,
-          href: null,
-          btnLabel: 'In Vorbereitung',
-          btnClass: 'btn-secondary',
-          locked: true
-        },
-        {
-          code: 'Modul 5',
-          title: 'Bilanzanalyse, Cashflow & Kennzahlen',
-          desc: 'Vorjahresvergleich, Strukturbilanz, Bewegungsbilanz, operativer Cashflow, Statik- & Rentabilitätskennzahlen (ROS, GKR, EKR, Leverage-Check).',
-          status: 'active',
-          badgeText: 'Verknüpft',
-          badgeClass: 'badge-primary',
-          meta: `Datei: ${MODULE_FILES.m5} (deine Bilanzanalyse-App)`,
-          href: MODULE_FILES.m5,
-          btnLabel: 'Modul 5 (Analyse) öffnen →',
-          btnClass: 'btn-secondary',
-          locked: false
-        },
-        {
-          code: 'Modul 6',
-          title: 'Sachliche Abgrenzung & KLR-Werkstatt',
-          desc: '8-Spalten-Ergebnistabelle (RK I → RK II inkl. kalkulatorischer Kosten), BAB, Zuschlagskalkulation, mehrstufiger Deckungsbeitrag & Break-Even.',
-          status: 'planned',
-          badgeText: 'Geplant',
-          badgeClass: '',
-          meta: `Geplante Datei: ${MODULE_FILES.m6}`,
-          href: null,
-          btnLabel: 'In Vorbereitung',
-          btnClass: 'btn-secondary',
-          locked: true
-        },
-        {
-          code: 'Modul 7',
-          title: 'Controlling, Investition & Jahreswechsel',
-          desc: 'Investitionsrechnung (NPV/Kostenvergleich), Darlehens-/Tilgungspläne, Skonto vs. Kontokorrent, Liquiditätsplan & Übergabe ins Folgejahr.',
-          status: 'planned',
-          badgeText: 'Geplant',
-          badgeClass: '',
-          meta: `Geplante Datei: ${MODULE_FILES.m7}`,
-          href: null,
-          btnLabel: 'In Vorbereitung',
-          btnClass: 'btn-secondary',
-          locked: true
-        }
+      const steps = [
+        { id: 1, label: '1. SBK & Saldo-Test', done: step1Done && app.step > 1, unlocked: true },
+        { id: 2, label: '2. Buchungssätze', done: step2Done, unlocked: step1Done },
+        { id: 3, label: '3. EBK T-Konto', done: step3Done, unlocked: step2Done },
+        { id: 4, label: '4. T-Konten & Abschluss', done: step3Done && app.step === 4, unlocked: step3Done }
       ];
 
       el.innerHTML = `
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">🗺️ Master-Ablauf des Geschäftsjahres (Module 1–7)</h2>
-            <p class="card-sub">Vom Vorjahres-SBK über Buchführung und HGB-Jahresabschluss bis zu Bilanzanalyse, KLR und strategischem Controlling.</p>
-          </div>
-          <span class="badge badge-primary num-mono">${summary.completedSteps} / 7 Module abgeschlossen (${summary.pct} %)</span>
-        </div>
-
-        <div class="progress-bar-wrap">
-          <div class="progress-track"><div class="progress-fill" style="width:${Math.max(summary.pct, summary.ebkDone ? 14 : 4)}%;"></div></div>
-        </div>
-
-        <div class="pipeline-grid">
-          ${stages.map(st => `
-            <article class="stage-card ${st.status === 'done' ? 'is-done' : ''} ${st.status === 'active' ? 'is-active' : ''} ${st.status === 'planned' ? 'is-planned' : ''}">
-              <div>
-                <div class="stage-top">
-                  <span class="stage-num">${escHtml(st.code)}</span>
-                  <span class="badge ${st.badgeClass}">${escHtml(st.badgeText)}</span>
-                </div>
-                <h3 class="stage-title">${escHtml(st.title)}</h3>
-                <p class="stage-desc">${escHtml(st.desc)}</p>
-              </div>
-
-              <div style="display:flex; flex-direction:column; gap:10px;">
-                <div class="stage-meta-box">${escHtml(st.meta)}</div>
-                <div class="stage-actions">
-                  ${st.href && !st.locked
-                    ? `<a href="${st.href}" class="btn ${st.btnClass} btn-sm" style="width:100%;">${escHtml(st.btnLabel)}</a>`
-                    : `<button type="button" class="btn ${st.btnClass} btn-sm" style="width:100%;" disabled>${escHtml(st.locked && st.href ? 'Vorheriges Modul abschließen (oder Trainingsmodus wählen)' : st.btnLabel)}</button>`
-                  }
-                </div>
-              </div>
-            </article>
+        <div class="stepper">
+          ${steps.map(s => `
+            <button type="button" class="step-item ${app.step === s.id ? 'active' : ''} ${s.done ? 'done' : ''}"
+              ${!s.unlocked ? 'disabled' : ''} onclick="goToStep(${s.id})">
+              <span class="step-circle">${s.done ? '✓' : s.id}</span>
+              <span>${s.label}</span>
+            </button>
           `).join('')}
         </div>
       `;
     }
 
-    function renderDrawer() {
-      const body = document.getElementById('drawer-body');
-      const summary = getStatusSummary();
-      const p = getCurrentPreset();
+    function goToStep(id) {
+      app.step = id;
+      if (id === 3 && !app.activeTransferId) selectNextTransferItem();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-      body.innerHTML = `
-        <div class="info-box info-primary">
-          <strong>GitHub-Pages Dateistruktur (exakte Schreibweise!):</strong><br/>
-          Lege alle HTML-Dateien kleingeschrieben ohne Leerzeichen direkt ins Hauptverzeichnis (<code>root</code>) deines GitHub-Repositories:
-        </div>
+    // =========================================================================
+    // 6. SCHRITT 1: SBK PRÜFEN & SALDO-TEST
+    // =========================================================================
+    function renderStep1() {
+      const hiddenAcc = getAllBalanceAccounts().find(a => a.id === app.hiddenAccId);
+      const canProceed = !app.saldoTestActive || app.saldoSolved;
 
-        <div class="code-list">
-          / (Repository-Hauptordner)<br/>
-          ├── <strong>index.html</strong> &nbsp;← Startmodul (Cockpit)<br/>
-          ├── <strong>modul1.html</strong> &nbsp;← EBK-Eröffnung (01.01.)<br/>
-          ├── <strong>modul2.html</strong> &nbsp;← Laufende Buchhaltung (62 Fälle)<br/>
-          ├── <strong>modul3.html</strong> &nbsp;← Abgrenzung &amp; Bewertung (31.12.)<br/>
-          ├── <strong>modul4.html</strong> &nbsp;← GuV, Steuern &amp; SBK<br/>
-          ├── <strong>modul5.html</strong> &nbsp;← Bilanzanalyse &amp; Cashflow<br/>
-          ├── <strong>modul6.html</strong> &nbsp;← KLR-Werkstatt<br/>
-          └── <strong>modul7.html</strong> &nbsp;← Controlling &amp; Jahreswechsel
-        </div>
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Schritt 1: Vorjahres-SBK prüfen &amp; Saldo-Test (§ 252 Abs. 1 Nr. 1 HGB)</h2>
+              <p class="card-sub">Grundsatz der Bilanzidentität: Alle Endbestände des SBK (31.12.${app.fiscalYear - 1}) werden 1:1 als Anfangsbestände zum 01.01.${app.fiscalYear} eröffnet.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <label class="switch-label">
+                <input type="checkbox" ${app.saldoTestActive ? 'checked' : ''} onchange="toggleSaldoTest(this.checked)" />
+                <span>Saldo-Test aktiv (1 fehlender Wert)</span>
+              </label>
+              <label class="switch-label">
+                <input type="checkbox" ${app.includeTraps ? 'checked' : ''} onchange="toggleIncludeTraps(this.checked)" />
+                <span>Erfolgskonten-Fallen (+${app.traps.length})</span>
+              </label>
+            </div>
+          </div>
 
-        <h4 style="margin:14px 0 8px; font-size:13.5px;">💾 Live-Speicherstatus (<code class="num-mono">${STORAGE_KEY}</code>)</h4>
-        <div class="stage-meta-box" style="margin-bottom:14px; line-height:1.7;">
-          <div>Speicher-Zugriff: <strong>${storageAvailable ? '✅ Aktiv (localStorage)' : '⚠️ Eingeschränkt'}</strong></div>
-          <div>Aktives Unternehmen: <strong>${escHtml(state.company.name)}</strong></div>
-          <div>Kontenrahmen: <strong>${escHtml(p.skrLabel)} (EBK ${p.ebkNr})</strong></div>
-          <div>Modul 1 (EBK): <strong>${summary.ebkDone ? '✅ Gespeichert (' + fmtEur(summary.balanceSum) + ')' : '⬜ Noch offen'}</strong></div>
-          <div>Modul 2 (Buchungen): <strong>${summary.fibuSolved} / ${summary.fibuTotal} gelöst</strong></div>
-          <div>SuSa für Modul 3: <strong>${summary.hasSusa ? '✅ Übergeben' : '⬜ Noch offen'}</strong></div>
-        </div>
+          <details class="merkbox">
+            <summary>💡 Lehrbuch-Merkbox: Bilanzidentität, Spiegelbild-Prinzip &amp; ARAP/PRAP</summary>
+            <ul style="margin:8px 0 0; padding-left:18px; color:var(--text-secondary);">
+              <li><strong>Spiegelbild-Prinzip:</strong> Aktivkonten werden über <code>Aktivkonto an EBK</code> eröffnet (AB steht im Soll des Aktivkontos, Gegenbuchung im <strong>Haben des EBK</strong>). Passivkonten über <code>EBK an Passivkonto</code> (AB im Haben des Passivkontos, Gegenbuchung im <strong>Soll des EBK</strong>).</li>
+              <li><strong>Nur Bestandskonten:</strong> Aufwand- und Ertragskonten wurden am 31.12. über die GuV abgeschlossen und starten am 01.01. bei 0,00 € – sie gehören <strong>nicht</strong> ins EBK!</li>
+              <li><strong>ARAP &amp; PRAP:</strong> Zeitliche Abgrenzungsposten sind echte Bestandskonten und werden hier ganz normal über das EBK eröffnet. Ihre Auflösung erfolgt direkt am Anfang von Modul 2 (laufende Buchhaltung).</li>
+            </ul>
+          </details>
 
-        <h4 style="margin:14px 0 8px; font-size:13.5px;">📱 Tipp für Desktop ↔ Tablet / Android</h4>
-        <p style="margin:0 0 12px; color:var(--text-secondary);">
-          Klicke oben auf <strong>⬇ Savegame</strong>, um deinen gesamten Stand als <code>.json</code>-Datei zu exportieren. Auf einem anderen Gerät kannst du sie über <strong>⬆ Laden</strong> wieder einlesen.
-        </p>
+          ${buildSbkTKontoHtml(false)}
 
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" data-action="export-json">⬇ Savegame exportieren</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-action="trigger-import">⬆ Savegame importieren</button>
+          ${app.saldoTestActive && hiddenAcc ? `
+            <div style="margin-top:16px; padding:14px; border-radius:var(--radius-md); background:var(--surface-elevated); border:1px solid var(--border-strong);">
+              <div style="font-size:13.5px; font-weight:700; margin-bottom:6px;">
+                🔎 Saldo-Test: Ermittle den fehlenden Betrag für <span class="acc-nr">${hiddenAcc.nr}</span> ${hiddenAcc.name}
+              </div>
+              <p style="margin:0 0 10px; font-size:12.5px; color:var(--text-muted);">
+                Nutze die Bilanzgleichung (<code>Summe Soll = Summe Haben = ${fmtEur(app.totalSum)}</code>) und subtrahiere alle übrigen Posten derselben Seite.
+              </p>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <input type="text" inputmode="numeric" class="form-control num-mono" style="max-width:220px;"
+                  placeholder="Fehlender Betrag in €" value="${app.saldoInput}"
+                  ${app.saldoSolved ? 'disabled' : ''}
+                  oninput="app.saldoInput = this.value"
+                  onkeydown="if(event.key==='Enter') checkSaldoTest()" />
+                <button type="button" class="btn btn-primary btn-sm" ${app.saldoSolved ? 'disabled' : ''} onclick="checkSaldoTest()">Prüfen</button>
+                ${!app.saldoSolved ? `<button type="button" class="btn btn-secondary btn-sm" onclick="solveSaldoTest()">Lösung zeigen</button>` : ''}
+              </div>
+              ${app.saldoFeedback ? `
+                <div class="info-box ${app.saldoFeedback.ok ? 'info-success' : 'info-danger'}" style="margin-top:10px; margin-bottom:0;">
+                  ${app.saldoFeedback.msg}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <div style="margin-top:18px; display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-primary" ${!canProceed ? 'disabled' : ''} onclick="goToStep(2)">
+              Weiter zu Schritt 2: Eröffnungsbuchungssätze →
+            </button>
+          </div>
         </div>
       `;
     }
 
-    function renderAll() {
-      const summary = getStatusSummary();
-      renderHeader();
-      renderHero(summary);
-      renderKpis(summary);
-      renderSetup();
-      renderPipeline(summary);
-      if (document.getElementById('ref-drawer').classList.contains('open')) {
-        renderDrawer();
-      }
+    function toggleSaldoTest(checked) {
+      app.saldoTestActive = checked;
+      renderAll();
     }
 
-    function exportSavegame() {
-      try {
-        const json = JSON.stringify(state, null, 2);
-        const blob = new Blob([json], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const safeName = (state.company.industryKey || 'sim') + '_' + (state.company.fiscalYear || 2026);
-        a.href = url;
-        a.download = `vcorp_savegame_${safeName}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Savegame als JSON heruntergeladen!', 'success');
-      } catch (err) {
-        showToast('Export fehlgeschlagen.', 'danger');
-      }
+    function toggleIncludeTraps(checked) {
+      app.includeTraps = checked;
+      rebuildTasks();
+      renderAll();
     }
 
-    function handleImportFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(String(e.target.result || ''));
-          if (!parsed || typeof parsed !== 'object' || !parsed.company) {
-            throw new Error('Ungültiges Savegame-Format');
-          }
-          state = parsed;
-          safeSaveState(state);
-          renderAll();
-          showToast('Savegame erfolgreich geladen!', 'success');
-        } catch (err) {
-          showToast('Datei ist kein gültiges vcorp-Savegame.', 'danger');
-        }
+    function checkSaldoTest() {
+      const hiddenAcc = getAllBalanceAccounts().find(a => a.id === app.hiddenAccId);
+      if (!hiddenAcc) return;
+      const val = parseDE(app.saldoInput);
+      if (!isNaN(val) && Math.abs(val - hiddenAcc.amount) <= 0.01) {
+        app.saldoSolved = true;
+        app.saldoFeedback = { ok: true, msg: `✓ Perfekt! ${hiddenAcc.nr} ${hiddenAcc.name} beträgt exakt ${fmtEur(hiddenAcc.amount)}. Das SBK ist vollständig!` };
+        showToast('Saldo-Test gelöst!', 'success');
+      } else {
+        app.mistakes++;
+        const sideList = hiddenAcc.side === 'aktiv' ? app.aktiva : app.passiva;
+        const otherSum = sideList.filter(x => x.id !== hiddenAcc.id).reduce((s, x) => s + x.amount, 0);
+        app.saldoFeedback = {
+          ok: false,
+          msg: `✗ Noch nicht ganz richtig. Rechne: Gesamtsumme (${fmtEur(app.totalSum)}) − Summe der übrigen Posten dieser Seite (${fmtEur(otherSum)}).`
+        };
+      }
+      renderAll();
+    }
+
+    function solveSaldoTest() {
+      const hiddenAcc = getAllBalanceAccounts().find(a => a.id === app.hiddenAccId);
+      if (!hiddenAcc) return;
+      app.saldoInput = String(hiddenAcc.amount);
+      app.saldoSolved = true;
+      app.saldoFeedback = { ok: true, msg: `Lösung eingetragen: ${hiddenAcc.nr} ${hiddenAcc.name} = ${fmtEur(hiddenAcc.amount)}.` };
+      renderAll();
+    }
+
+    // =========================================================================
+    // 7. SCHRITT 2: ERÖFFNUNGSBUCHUNGSSÄTZE BILDEN
+    // =========================================================================
+    function renderStep2() {
+      const resolvedCount = app.tasks.filter(isTaskResolved).length;
+      const totalTasks = app.tasks.length;
+      const pct = totalTasks ? Math.round((resolvedCount / totalTasks) * 100) : 0;
+      const activeTask = app.tasks.find(t => t.id === app.activeTaskId);
+      const allDone = isStep2Complete();
+
+      const dropdownOpts = activeTask
+        ? [
+            { value: app.ebkAcc.nr, label: `${app.ebkAcc.nr} ${app.ebkAcc.name}` },
+            { value: activeTask.nr, label: `${activeTask.nr} ${activeTask.name}` }
+          ]
+        : [];
+
+      const journalEntries = Object.values(app.bookedIds);
+
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Schritt 2: Eröffnungsbuchungssätze bilden (01.01.${app.fiscalYear})</h2>
+              <p class="card-sub">Prüfe jedes Konto: Bestandskonten über das EBK (<code>${app.ebkAcc.nr}</code>) eröffnen, eingeschmuggelte Erfolgskonten ablehnen!</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="toggleSbkPanel()">
+                📋 Vorjahres-SBK ${app.sbkOpen ? 'ausblenden' : 'einblenden'}
+              </button>
+              ${!allDone ? `
+                <button type="button" class="btn btn-secondary btn-sm" onclick="confirmAutoBookRest()">
+                  Restliche automatisch buchen
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:600;">
+            <span>Fortschritt: ${resolvedCount} von ${totalTasks} Konten geprüft</span>
+            <span class="num-mono">${pct} %</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+
+          <div class="queue-grid">
+            ${app.tasks.map(t => {
+              const booked = !!app.bookedIds[t.id];
+              const rejected = !!app.rejectedTrapIds[t.id];
+              const cls = t.id === app.activeTaskId ? 'active' : (booked ? 'done' : (rejected ? 'rejected' : ''));
+              const icon = booked ? '✓' : (rejected ? '🚫' : '');
+              return `
+                <button type="button" class="queue-chip ${cls}" onclick="selectTask('${t.id}')">
+                  ${icon ? `<span>${icon}</span>` : ''}
+                  <span class="acc-nr">${t.nr}</span>
+                  <span>${t.name}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${!allDone && activeTask ? `
+            <div style="padding:16px; border-radius:var(--radius-md); background:var(--surface-elevated); border:1.5px solid var(--primary-border);">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+                <div>
+                  <span class="badge badge-primary">Aktuelle Position</span>
+                  <div style="font-size:15.5px; font-weight:700; margin-top:4px;">
+                    <span class="acc-nr">${activeTask.nr}</span> ${activeTask.name}
+                    ${activeTask.isRap ? `<button type="button" class="info-dot" onclick="showRapInfo('${activeTask.nr}', '${activeTask.name}')">i</button>` : ''}
+                  </div>
+                  <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                    ${activeTask.side === 'trap'
+                      ? `Hinweis: Im Vorjahresabschluss (GuV) wies dieses Konto einen Saldo von <strong class="num-mono">${fmtEur(activeTask.baitAmount)}</strong> aus.`
+                      : `Schlage den exakten Betrag im <strong>Vorjahres-SBK</strong> (Button oben rechts) nach.`}
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-xs" onclick="toggleTaskTip()">
+                  💡 ${app.showTipForTask ? 'Tipp ausblenden' : 'Tipp'}
+                </button>
+              </div>
+
+              ${app.showTipForTask ? `
+                <div class="info-box info-warning" style="font-size:12.5px; margin-bottom:12px;">
+                  ${activeTask.side === 'trap'
+                    ? `<strong>Tipp:</strong> Achte auf die Kontenklasse und Bezeichnung – ist <em>${activeTask.name}</em> wirklich ein Bestandskonto aus dem SBK oder ein Erfolgskonto (${activeTask.art})?`
+                    : `<strong>Tipp:</strong> <em>${activeTask.name}</em> ist ein <strong>${activeTask.side === 'aktiv' ? 'Aktivkonto (steht im SBK links)' : 'Passivkonto (steht im SBK rechts)'}</strong>. Betrag laut SBK: <strong class="num-mono">${fmtEur(activeTask.amount)}</strong>.`}
+                </div>
+              ` : ''}
+
+              <div class="booking-form-grid">
+                <div>
+                  <label class="form-label" for="sel-soll">Soll-Konto</label>
+                  <select id="sel-soll" class="form-control" onchange="app.formSoll = this.value">
+                    <option value="">— Soll-Konto wählen —</option>
+                    ${dropdownOpts.map(o => `<option value="${o.value}" ${app.formSoll === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="form-label" for="sel-haben">an Haben-Konto</label>
+                  <select id="sel-haben" class="form-control" onchange="app.formHaben = this.value">
+                    <option value="">— Haben-Konto wählen —</option>
+                    ${dropdownOpts.map(o => `<option value="${o.value}" ${app.formHaben === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="form-label" for="inp-amount">Betrag (€)</label>
+                  <input id="inp-amount" type="text" inputmode="numeric" class="form-control num-mono"
+                    placeholder="z. B. 5.000" value="${app.formAmount}"
+                    oninput="app.formAmount = this.value"
+                    onkeydown="if(event.key==='Enter') submitBooking()" />
+                </div>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+                <button type="button" class="btn btn-primary" onclick="submitBooking()">
+                  ✓ Buchungssatz prüfen &amp; ins Journal übernehmen
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="rejectAsSuccessAccount()">
+                  🚫 Erfolgskonto – Nicht über EBK eröffnen!
+                </button>
+              </div>
+
+              ${app.formFeedback ? `
+                <div class="info-box ${app.formFeedback.ok ? 'info-success' : 'info-danger'}" style="margin-top:12px; margin-bottom:0;">
+                  ${app.formFeedback.msg}
+                </div>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="info-box info-success" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+              <div><strong>🎉 Alle Konten aus Schritt 2 wurden fehlerfrei geprüft und gebucht!</strong></div>
+              <button type="button" class="btn btn-success" onclick="goToStep(3)">Weiter zu Schritt 3: EBK T-Konto →</button>
+            </div>
+          `}
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">📖 Eröffnungsjournal (01.01.${app.fiscalYear})</h3>
+              <p class="card-sub">${journalEntries.length} von ${app.aktiva.length + app.passiva.length} Eröffnungsbuchungssätzen erfasst.</p>
+            </div>
+          </div>
+          ${buildJournalTableHtml(journalEntries)}
+        </div>
+      `;
+    }
+
+    function buildJournalTableHtml(entries) {
+      if (!entries.length) {
+        return `<div style="font-size:13px; color:var(--text-muted); padding:10px 0;">Noch keine Eröffnungsbuchungen im Journal.</div>`;
+      }
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Soll-Konto</th>
+                <th>an Haben-Konto</th>
+                <th class="num">Betrag (€)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${entries.map((e, i) => `
+                <tr>
+                  <td class="num-mono" style="color:var(--text-muted);">${i + 1}</td>
+                  <td><span class="acc-nr">${e.sollNr}</span> ${e.sollName}</td>
+                  <td><span class="acc-nr">${e.habenNr}</span> ${e.habenName}</td>
+                  <td class="num num-mono" style="font-weight:700;">${fmtEur(e.amount)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function selectTask(id) {
+      app.activeTaskId = id;
+      app.formSoll = '';
+      app.formHaben = '';
+      app.formAmount = '';
+      app.formFeedback = null;
+      app.showTipForTask = false;
+      renderAll();
+    }
+
+    function toggleTaskTip() {
+      app.showTipForTask = !app.showTipForTask;
+      renderAll();
+    }
+
+    function advanceToNextOpenTask() {
+      const next = app.tasks.find(t => !isTaskResolved(t));
+      app.activeTaskId = next ? next.id : null;
+      app.formSoll = '';
+      app.formHaben = '';
+      app.formAmount = '';
+      app.showTipForTask = false;
+    }
+
+    function submitBooking() {
+      const t = app.tasks.find(x => x.id === app.activeTaskId);
+      if (!t) return;
+
+      if (t.side === 'trap') {
+        app.mistakes++;
+        app.formFeedback = {
+          ok: false,
+          msg: `✗ Prüfungsfalle! <strong>${t.nr} ${t.name}</strong> ist ein <strong>Erfolgskonto (${t.art})</strong>. Aufwand- und Ertragskonten wurden am 31.12. über die GuV abgeschlossen und starten am 01.01. immer bei 0,00 € – nutze den Button <em>„🚫 Erfolgskonto – Nicht über EBK eröffnen!“</em>.`
+        };
+        renderAll();
+        return;
+      }
+
+      if (!app.formSoll || !app.formHaben || app.formSoll === app.formHaben) {
+        app.formFeedback = { ok: false, msg: 'Bitte wähle zwei verschiedene Konten für Soll und Haben aus.' };
+        renderAll();
+        return;
+      }
+
+      const expectedSoll = t.side === 'aktiv' ? t.nr : app.ebkAcc.nr;
+      const expectedHaben = t.side === 'aktiv' ? app.ebkAcc.nr : t.nr;
+
+      if (app.formSoll !== expectedSoll || app.formHaben !== expectedHaben) {
+        app.mistakes++;
+        app.formFeedback = {
+          ok: false,
+          msg: t.side === 'aktiv'
+            ? `✗ Buchungsrichtung vertauscht! <strong>${t.name}</strong> ist ein <strong>Aktivkonto</strong>. Da der Anfangsbestand (AB) bei Aktivkonten im <strong>Soll</strong> stehen muss, lautet der Eröffnungsbuchungssatz: <code>${t.nr} ${t.name} an ${app.ebkAcc.nr} EBK</code>.`
+            : `✗ Buchungsrichtung vertauscht! <strong>${t.name}</strong> ist ein <strong>Passivkonto</strong>. Da der Anfangsbestand (AB) bei Passivkonten im <strong>Haben</strong> stehen muss, lautet der Eröffnungsbuchungssatz: <code>${app.ebkAcc.nr} EBK an ${t.nr} ${t.name}</code>.`
+        };
+        renderAll();
+        return;
+      }
+
+      const val = parseDE(app.formAmount);
+      if (isNaN(val) || Math.abs(val - t.amount) > 0.01) {
+        app.mistakes++;
+        app.formFeedback = {
+          ok: false,
+          msg: `✗ Der Betrag stimmt nicht mit dem Vorjahres-SBK überein. Klicke oben rechts auf <strong>📋 Vorjahres-SBK einblenden</strong>, um den exakten Wert für ${t.nr} ${t.name} nachzuschlagen.`
+        };
+        renderAll();
+        return;
+      }
+
+      app.bookedIds[t.id] = {
+        id: t.id,
+        side: t.side,
+        sollNr: t.side === 'aktiv' ? t.nr : app.ebkAcc.nr,
+        sollName: t.side === 'aktiv' ? t.name : app.ebkAcc.name,
+        habenNr: t.side === 'aktiv' ? app.ebkAcc.nr : t.nr,
+        habenName: t.side === 'aktiv' ? app.ebkAcc.name : t.name,
+        amount: t.amount
       };
-      reader.readAsText(file);
+      app.formFeedback = { ok: true, msg: `✓ Korrekt gebucht: ${t.nr} ${t.name} (${fmtEur(t.amount)}) ins Eröffnungsjournal übernommen.` };
+      showToast(`Gebucht: ${t.nr} ${t.name}`, 'success');
+      advanceToNextOpenTask();
+      renderAll();
     }
 
-    function openDrawer() {
-      renderDrawer();
-      document.getElementById('ref-drawer').classList.add('open');
-      document.getElementById('drawer-backdrop').classList.add('open');
-    }
+    function rejectAsSuccessAccount() {
+      const t = app.tasks.find(x => x.id === app.activeTaskId);
+      if (!t) return;
 
-    function closeDrawer() {
-      document.getElementById('ref-drawer').classList.remove('open');
-      document.getElementById('drawer-backdrop').classList.remove('open');
-    }
-
-    function openConfirmModal() { document.getElementById('confirm-modal').classList.add('open'); }
-    function closeConfirmModal() { document.getElementById('confirm-modal').classList.remove('open'); }
-
-    document.addEventListener('click', (e) => {
-      const target = e.target.closest('[data-action]');
-      if (!target) return;
-      const action = target.getAttribute('data-action');
-
-      if (action === 'toggle-theme') {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        safeSaveState(state);
-        renderHeader();
-      } else if (action === 'open-drawer') {
-        openDrawer();
-      } else if (action === 'close-drawer') {
-        closeDrawer();
-      } else if (action === 'export-json') {
-        exportSavegame();
-      } else if (action === 'trigger-import') {
-        document.getElementById('inp-import-json')?.click();
-      } else if (action === 'select-preset') {
-        const key = target.getAttribute('data-preset');
-        const p = PRESETS[key];
-        if (!p) return;
-        state.company.industryKey = p.key;
-        state.company.industryLabel = p.industryLabel;
-        state.company.name = p.name;
-        state.company.skr = p.skr;
-        const prof = (state.scenario && state.scenario.isRandom) ? state.scenario.profile : 'standard';
-        state.scenario = generateOpeningScenario(p.key, prof);
-        delete state.stage1Ebk;
-        safeSaveState(state);
-        showToast(`Unternehmen gewechselt: ${p.name} (${p.skrLabel})`, 'success');
-        renderAll();
-      } else if (action === 'roll-scenario') {
-        const prof = state.scenarioSelect || 'auto';
-        const indKey = state.company.industryKey || 'hospitality';
-        state.scenario = generateOpeningScenario(indKey, prof);
-        delete state.stage1Ebk;
-        delete state.stage3Bewertung;
-        state.completedStages = (state.completedStages || []).filter(s => s !== 'modul1' && s !== 'modul3');
-        safeSaveState(state);
-        showToast(`Neu gewürfelt: ${state.scenario.icon} ${state.scenario.label} (Seed #${state.scenario.seed})!`, state.scenario.profile === 'krise' ? 'warning' : 'success');
-        renderAll();
-      } else if (action === 'reset-standard-scenario') {
-        const indKey = state.company.industryKey || 'hospitality';
-        state.scenario = generateOpeningScenario(indKey, 'standard');
-        delete state.stage1Ebk;
-        delete state.stage3Bewertung;
-        state.completedStages = (state.completedStages || []).filter(s => s !== 'modul1' && s !== 'modul3');
-        safeSaveState(state);
-        showToast('Standard-Lehrbuchzahlen wiederhergestellt.', 'info');
-        renderAll();
-      } else if (action === 'set-mode') {
-        const mode = target.getAttribute('data-mode');
-        state.mode = mode === 'sandbox' ? 'sandbox' : 'full-run';
-        safeSaveState(state);
-        showToast(state.mode === 'sandbox' ? 'Trainingsmodus aktiviert: Alle Module freigeschaltet!' : 'Simulationsmodus (A–Z) aktiv.', 'info');
-        renderAll();
-      } else if (action === 'open-confirm') {
-        openConfirmModal();
-      } else if (action === 'close-confirm') {
-        closeConfirmModal();
-      } else if (action === 'close-confirm-backdrop') {
-        if (e.target === target) closeConfirmModal();
-      } else if (action === 'confirm-reset') {
-        const keepTheme = state.theme || 'dark';
-        const keepKey = (state.company && state.company.industryKey) || 'hospitality';
-        state = createDefaultState(keepKey);
-        state.theme = keepTheme;
-        safeSaveState(state);
-        closeConfirmModal();
-        showToast('Simulation komplett zurückgesetzt.', 'warning');
-        renderAll();
+      if (t.side === 'trap') {
+        app.rejectedTrapIds[t.id] = true;
+        app.formFeedback = { ok: true, msg: `✓ Falle erkannt! ${t.nr} ${t.name} (${t.art}) ist ein Erfolgskonto und wird nicht über das EBK eröffnet.` };
+        showToast(`Erfolgskonto ${t.nr} korrekt abgelehnt!`, 'success');
+        advanceToNextOpenTask();
+      } else {
+        app.mistakes++;
+        app.formFeedback = {
+          ok: false,
+          msg: t.isRap
+            ? `✗ Achtung! <strong>${t.nr} ${t.name}</strong> ist <strong>kein</strong> Erfolgskonto, sondern ein echtes <strong>Bestandskonto (zeitliche Abgrenzung)</strong>! Es muss zum 01.01. über das EBK eröffnet werden und wird erst danach in Modul 2 aufgelöst.`
+            : `✗ Nicht ablehnen! <strong>${t.nr} ${t.name}</strong> steht im Vorjahres-SBK und ist ein echtes <strong>Bestandskonto</strong> (${t.side === 'aktiv' ? 'Aktivkonto' : 'Passivkonto'}). Bitte über das EBK eröffnen!`
+        };
       }
-    });
+      renderAll();
+    }
 
-    document.addEventListener('input', (e) => {
-      if (e.target && e.target.id === 'inp-company-name') {
-        state.company.name = e.target.value.trim() || getCurrentPreset().name;
-        safeSaveState(state);
-        renderHeader();
-      } else if (e.target && e.target.id === 'inp-fiscal-year') {
-        const y = parseInt(e.target.value, 10);
-        if (y >= 2020 && y <= 2035) {
-          state.company.fiscalYear = y;
-          safeSaveState(state);
-          renderHeader();
+    function confirmAutoBookRest() {
+      askConfirm(
+        'Restliche Buchungssätze vervollständigen?',
+        'Alle noch offenen Bestandskonten werden korrekt ins Eröffnungsjournal gebucht und offene Erfolgskonten-Fallen als abgelehnt markiert.',
+        () => {
+          for (const t of app.tasks) {
+            if (isTaskResolved(t)) continue;
+            if (t.side === 'trap') {
+              app.rejectedTrapIds[t.id] = true;
+            } else {
+              app.bookedIds[t.id] = {
+                id: t.id,
+                side: t.side,
+                sollNr: t.side === 'aktiv' ? t.nr : app.ebkAcc.nr,
+                sollName: t.side === 'aktiv' ? t.name : app.ebkAcc.name,
+                habenNr: t.side === 'aktiv' ? app.ebkAcc.nr : t.nr,
+                habenName: t.side === 'aktiv' ? app.ebkAcc.name : t.name,
+                amount: t.amount
+              };
+            }
+          }
+          app.activeTaskId = null;
+          app.formFeedback = null;
+          showToast('Alle restlichen Eröffnungsbuchungen vervollständigt!', 'success');
+          renderAll();
         }
-      }
-    });
+      );
+    }
 
-    document.addEventListener('change', (e) => {
-      if (e.target && e.target.id === 'inp-import-json') {
-        const file = e.target.files && e.target.files[0];
-        handleImportFile(file);
-        e.target.value = '';
-      } else if (e.target && e.target.id === 'sel-scenario-profile') {
-        state.scenarioSelect = e.target.value;
-        safeSaveState(state);
+    // =========================================================================
+    // 8. SCHRITT 3: ÜBERTRAGUNG INS EBK T-KONTO & SUMMENKONTROLLE
+    // =========================================================================
+    function getTransferredIds() {
+      return new Set([...app.ebkSollEntries.map(e => e.id), ...app.ebkHabenEntries.map(e => e.id)]);
+    }
+
+    function selectNextTransferItem() {
+      const done = getTransferredIds();
+      const all = getAllBalanceAccounts();
+      const next = all.find(a => !done.has(a.id));
+      app.activeTransferId = next ? next.id : null;
+      app.transferSide = '';
+      app.transferAmount = (next && app.transferAutoFill) ? String(next.amount) : '';
+    }
+
+    function renderStep3() {
+      const allAccs = getAllBalanceAccounts();
+      const doneSet = getTransferredIds();
+      const transferredCount = doneSet.size;
+      const pct = allAccs.length ? Math.round((transferredCount / allAccs.length) * 100) : 0;
+      const allTransferred = transferredCount === allAccs.length;
+
+      if (!app.activeTransferId && !allTransferred) selectNextTransferItem();
+      const activeAcc = allAccs.find(a => a.id === app.activeTransferId);
+
+      const renderEbkSide = (list) => {
+        if (!list.length) return `<div style="padding:14px 10px; font-size:12px; color:var(--text-muted); font-style:italic;">Noch keine Einträge...</div>`;
+        return list.map(e => `
+          <div class="tkonto-row">
+            <div class="tkonto-acc-name"><span class="acc-nr">${e.nr}</span> <span>${e.name}</span></div>
+            <div class="num-mono" style="font-weight:700;">${fmtEur(e.amount)}</div>
+          </div>
+        `).join('');
+      };
+
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Schritt 3: Übertragung ins EBK T-Konto (${app.ebkAcc.nr}) &amp; Summenkontrolle</h2>
+              <p class="card-sub">Übertrage alle Eröffnungsbuchungen seitenrichtig ins T-Konto <strong>${app.ebkAcc.nr} ${app.ebkAcc.name}</strong> (Spiegelbild zum SBK!).</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="toggleSbkPanel()">📋 Vorjahres-SBK</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openJournalModal()">📖 Mein Journal</button>
+              ${!allTransferred ? `
+                <button type="button" class="btn btn-secondary btn-sm" onclick="autoTransferRestToEbk()">Restliche übertragen</button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:12.5px; font-weight:600;">
+            <span>Übertragen: ${transferredCount} von ${allAccs.length} Konten (${pct} %)</span>
+            <label class="switch-label" style="font-size:12px;">
+              <input type="checkbox" ${app.transferAutoFill ? 'checked' : ''} onchange="toggleTransferAutoFill(this.checked)" />
+              <span>Betrag aus Journal vorfüllen</span>
+            </label>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+
+          ${!allTransferred ? `
+            <div class="queue-grid">
+              ${allAccs.map(a => {
+                const isDone = doneSet.has(a.id);
+                const cls = a.id === app.activeTransferId ? 'active' : (isDone ? 'done' : '');
+                return `
+                  <button type="button" class="queue-chip ${cls}" ${isDone ? 'disabled' : ''} onclick="selectTransferItem('${a.id}')">
+                    ${isDone ? '✓' : ''} <span class="acc-nr">${a.nr}</span> <span>${a.name}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${activeAcc ? `
+              <div style="padding:14px; border-radius:var(--radius-md); background:var(--surface-elevated); border:1.5px solid var(--primary-border); margin-bottom:18px;">
+                <div style="font-size:14px; font-weight:700; margin-bottom:10px;">
+                  Konto ins EBK übertragen: <span class="acc-nr">${activeAcc.nr}</span> ${activeAcc.name}
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                  <button type="button" class="btn ${app.transferSide === 'soll' ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="setTransferSide('soll')">
+                    ← Ins Soll (links)
+                  </button>
+                  <button type="button" class="btn ${app.transferSide === 'haben' ? 'btn-success' : 'btn-secondary'} btn-sm" onclick="setTransferSide('haben')">
+                    Ins Haben (rechts) →
+                  </button>
+                  <input type="text" inputmode="numeric" class="form-control num-mono" style="max-width:170px;"
+                    placeholder="Betrag (€)" value="${app.transferAmount}"
+                    oninput="app.transferAmount = this.value"
+                    onkeydown="if(event.key==='Enter') submitTransferToEbk()" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="submitTransferToEbk()">Eintragen ✓</button>
+                </div>
+                ${app.transferFeedback ? `
+                  <div class="info-box ${app.transferFeedback.ok ? 'info-success' : 'info-danger'}" style="margin-top:10px; margin-bottom:0;">
+                    ${app.transferFeedback.msg}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          ` : ''}
+
+          <div class="tkonto-box">
+            <div class="tkonto-header">
+              <span class="tkonto-header-left">Soll (Passivkonten)</span>
+              <span class="tkonto-header-center">${app.ebkAcc.nr} ${app.ebkAcc.name}</span>
+              <span class="tkonto-header-right">Haben (Aktivkonten)</span>
+            </div>
+            <div class="tkonto-grid stack-mobile">
+              <div class="tkonto-side-left">${renderEbkSide(app.ebkSollEntries)}</div>
+              <div class="tkonto-side-right">${renderEbkSide(app.ebkHabenEntries)}</div>
+            </div>
+            <div class="tkonto-footer">
+              <div class="tkonto-footer-cell">
+                <span>Summe Soll</span>
+                ${allTransferred && !app.ebkFinalized ? `
+                  <input type="text" inputmode="numeric" class="form-control num-mono" style="max-width:155px; min-height:34px; padding:4px 8px;"
+                    placeholder="Summe Soll €" value="${app.sumSollInput}" oninput="app.sumSollInput = this.value" />
+                ` : `<span class="num-mono">${app.ebkFinalized ? fmtEur(app.totalSum) : '—'}</span>`}
+              </div>
+              <div class="tkonto-footer-cell">
+                <span>Summe Haben</span>
+                ${allTransferred && !app.ebkFinalized ? `
+                  <input type="text" inputmode="numeric" class="form-control num-mono" style="max-width:155px; min-height:34px; padding:4px 8px;"
+                    placeholder="Summe Haben €" value="${app.sumHabenInput}" oninput="app.sumHabenInput = this.value"
+                    onkeydown="if(event.key==='Enter') checkEbkSums()" />
+                ` : `<span class="num-mono">${app.ebkFinalized ? fmtEur(app.totalSum) : '—'}</span>`}
+              </div>
+            </div>
+          </div>
+
+          ${allTransferred && !app.ebkFinalized ? `
+            <div style="margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+              <span style="font-size:13px; color:var(--text-secondary);">Alle Konten sind eingetragen! Bilde jetzt die Summenkontrolle (Soll = Haben):</span>
+              <button type="button" class="btn btn-success" onclick="checkEbkSums()">Summen prüfen &amp; EBK abschließen ✓</button>
+            </div>
+            ${app.sumFeedback ? `
+              <div class="info-box ${app.sumFeedback.ok ? 'info-success' : 'info-danger'}" style="margin-top:10px; margin-bottom:0;">
+                ${app.sumFeedback.msg}
+              </div>
+            ` : ''}
+          ` : ''}
+
+          ${app.ebkFinalized ? `
+            <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="goToStep(4)">Weiter zu Schritt 4: Eröffnete T-Konten →</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function openJournalModal() {
+      const bodyEl = document.getElementById('journal-modal-body');
+      bodyEl.innerHTML = buildJournalTableHtml(Object.values(app.bookedIds));
+      bodyEl.scrollTop = 0;
+      openModal('journal-modal');
+    }
+
+    function selectTransferItem(id) {
+      app.activeTransferId = id;
+      app.transferSide = '';
+      const acc = getAllBalanceAccounts().find(a => a.id === id);
+      app.transferAmount = (acc && app.transferAutoFill) ? String(acc.amount) : '';
+      app.transferFeedback = null;
+      renderAll();
+    }
+
+    function toggleTransferAutoFill(checked) {
+      app.transferAutoFill = checked;
+      const acc = getAllBalanceAccounts().find(a => a.id === app.activeTransferId);
+      if (checked && acc) app.transferAmount = String(acc.amount);
+      renderAll();
+    }
+
+    function setTransferSide(side) {
+      app.transferSide = side;
+      renderAll();
+    }
+
+    function submitTransferToEbk() {
+      const acc = getAllBalanceAccounts().find(a => a.id === app.activeTransferId);
+      if (!acc) return;
+      if (!app.transferSide) {
+        app.transferFeedback = { ok: false, msg: 'Bitte wähle zuerst Soll (links) oder Haben (rechts) im EBK.' };
+        renderAll();
+        return;
       }
-    });
+
+      const expectedSide = acc.side === 'aktiv' ? 'haben' : 'soll';
+      if (app.transferSide !== expectedSide) {
+        app.mistakes++;
+        app.transferFeedback = {
+          ok: false,
+          msg: acc.side === 'aktiv'
+            ? `✗ Spiegelbild-Warnung! <strong>${acc.nr} ${acc.name}</strong> ist ein <strong>Aktivkonto</strong>. Im Buchungssatz <code>${acc.nr} an EBK</code> steht das EBK im <strong>Haben (rechts)</strong>!`
+            : `✗ Spiegelbild-Warnung! <strong>${acc.nr} ${acc.name}</strong> ist ein <strong>Passivkonto</strong>. Im Buchungssatz <code>EBK an ${acc.nr}</code> steht das EBK im <strong>Soll (links)</strong>!`
+        };
+        renderAll();
+        return;
+      }
+
+      const val = parseDE(app.transferAmount);
+      if (isNaN(val) || Math.abs(val - acc.amount) > 0.01) {
+        app.mistakes++;
+        app.transferFeedback = { ok: false, msg: `✗ Betrag stimmt nicht. Prüfe ihn im Vorjahres-SBK oder in deinem Eröffnungsjournal.` };
+        renderAll();
+        return;
+      }
+
+      if (expectedSide === 'soll') app.ebkSollEntries.push(acc);
+      else app.ebkHabenEntries.push(acc);
+
+      app.transferFeedback = { ok: true, msg: `✓ ${acc.nr} ${acc.name} (${fmtEur(acc.amount)}) ins EBK ${expectedSide === 'soll' ? 'Soll' : 'Haben'} übertragen.` };
+      selectNextTransferItem();
+      renderAll();
+    }
+
+    function autoTransferRestToEbk() {
+      const done = getTransferredIds();
+      for (const a of app.aktiva) if (!done.has(a.id)) app.ebkHabenEntries.push(a);
+      for (const p of app.passiva) if (!done.has(p.id)) app.ebkSollEntries.push(p);
+      app.activeTransferId = null;
+      app.transferFeedback = null;
+      showToast('Restliche Konten seitenrichtig ins EBK übertragen.', 'success');
+      renderAll();
+    }
+
+    function checkEbkSums() {
+      const s = parseDE(app.sumSollInput);
+      const h = parseDE(app.sumHabenInput);
+      if (!isNaN(s) && !isNaN(h) && Math.abs(s - app.totalSum) <= 0.01 && Math.abs(h - app.totalSum) <= 0.01) {
+        app.ebkFinalized = true;
+        app.sumFeedback = { ok: true, msg: `✓ Summenkontrolle bestanden: Soll = Haben = ${fmtEur(app.totalSum)}!` };
+        saveEbkToSimState(false);
+        showToast('EBK vollständig abgeschlossen & gespeichert!', 'success');
+        app.step = 4;
+      } else {
+        app.mistakes++;
+        app.sumFeedback = { ok: false, msg: `✗ Mindestens eine Summe stimmt nicht. Beide Seiten des EBK müssen exakt ${fmtEur(app.totalSum)} ergeben.` };
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 9. SCHRITT 4: ERÖFFNETE T-KONTEN & ABSCHLUSS
+    // =========================================================================
+    function renderStep4() {
+      const filter = app.tKontenFilter;
+      const showAktiva = filter === 'alle' || filter === 'aktiv';
+      const showPassiva = filter === 'alle' || filter === 'passiv';
+
+      const renderMiniT = (acc) => {
+        const isAktiv = acc.side === 'aktiv';
+        return `
+          <div class="mini-tkonto">
+            <div class="mini-tkonto-head">
+              <span><span class="acc-nr">${acc.nr}</span> ${acc.name}</span>
+              <span class="badge ${isAktiv ? 'badge-primary' : 'badge-success'}">${isAktiv ? 'Aktiv' : 'Passiv'}</span>
+            </div>
+            <div class="mini-tkonto-body">
+              <div class="mini-tkonto-cell">
+                <div style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">Soll</div>
+                ${isAktiv ? `<div class="num-mono" style="font-weight:700; color:var(--primary);">AB ${fmtEur(acc.amount)}</div>` : ''}
+              </div>
+              <div class="mini-tkonto-cell">
+                <div style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">Haben</div>
+                ${!isAktiv ? `<div class="num-mono" style="font-weight:700; color:var(--success-text);">AB ${fmtEur(acc.amount)}</div>` : ''}
+              </div>
+            </div>
+            ${acc.isRap ? `
+              <div style="padding:5px 9px; background:var(--warning-soft); border-top:1px solid var(--warning-border); font-size:11px; color:var(--warning-text); font-weight:600;">
+                ⏳ Nächster Schritt: Auflösung in Modul 2 (Fälle A1/A2)
+              </div>
+            ` : ''}
+          </div>
+        `;
+      };
+
+      const renderEbkPreview = () => `
+        <div class="tkonto-box">
+          <div class="tkonto-header">
+            <span class="tkonto-header-left">Soll</span>
+            <span class="tkonto-header-center">${app.ebkAcc.nr} EBK (01.01.${app.fiscalYear})</span>
+            <span class="tkonto-header-right">Haben</span>
+          </div>
+          <div class="tkonto-grid stack-mobile">
+            <div class="tkonto-side-left">
+              ${app.passiva.map(p => `<div class="tkonto-row"><span><span class="acc-nr">${p.nr}</span> ${p.name}</span><span class="num-mono">${fmtEur(p.amount)}</span></div>`).join('')}
+            </div>
+            <div class="tkonto-side-right">
+              ${app.aktiva.map(a => `<div class="tkonto-row"><span><span class="acc-nr">${a.nr}</span> ${a.name}</span><span class="num-mono">${fmtEur(a.amount)}</span></div>`).join('')}
+            </div>
+          </div>
+          <div class="tkonto-footer">
+            <div class="tkonto-footer-cell"><span>Summe Soll</span><span class="num-mono">${fmtEur(app.totalSum)}</span></div>
+            <div class="tkonto-footer-cell"><span>Summe Haben</span><span class="num-mono">${fmtEur(app.totalSum)}</span></div>
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="info-box info-success" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+          <div>
+            <div style="font-size:16px; font-weight:800;">🎉 EBK vollständig und fehlerfrei erstellt!</div>
+            <div style="font-size:13px; margin-top:2px;">
+              Alle <strong>${app.aktiva.length + app.passiva.length} Bestandskonten</strong> (Summe: <strong class="num-mono">${fmtEur(app.totalSum)}</strong>) sind zum 01.01.${app.fiscalYear} eröffnet.
+              Fehlversuche in diesem Durchlauf: <strong>${app.mistakes}</strong>.
+            </div>
+          </div>
+          <button type="button" class="btn btn-success btn-sm" onclick="saveEbkToSimState(true)">
+            💾 EBK in Simulation speichern
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Eröffnete Bestandskonten (Live-T-Konten zum 01.01.${app.fiscalYear})</h2>
+              <p class="card-sub">Aktivkonten tragen ihren Anfangsbestand (AB) im <strong>Soll</strong>, Passivkonten im <strong>Haben</strong>.</p>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-xs ${filter === 'alle' ? 'btn-primary' : 'btn-secondary'}" onclick="app.tKontenFilter='alle'; renderAll()">Alle (${app.aktiva.length + app.passiva.length})</button>
+              <button type="button" class="btn btn-xs ${filter === 'aktiv' ? 'btn-primary' : 'btn-secondary'}" onclick="app.tKontenFilter='aktiv'; renderAll()">Aktivkonten (${app.aktiva.length})</button>
+              <button type="button" class="btn btn-xs ${filter === 'passiv' ? 'btn-primary' : 'btn-secondary'}" onclick="app.tKontenFilter='passiv'; renderAll()">Passivkonten (${app.passiva.length})</button>
+            </div>
+          </div>
+
+          ${showAktiva ? `
+            <h4 style="margin:0 0 8px; font-size:12.5px; text-transform:uppercase; color:var(--primary); letter-spacing:0.04em;">Aktivkonten (AB im Soll)</h4>
+            <div class="mini-tkonten-grid" style="margin-bottom:18px;">
+              ${app.aktiva.map(renderMiniT).join('')}
+            </div>
+          ` : ''}
+
+          ${showPassiva ? `
+            <h4 style="margin:0 0 8px; font-size:12.5px; text-transform:uppercase; color:var(--success-text); letter-spacing:0.04em;">Passivkonten (AB im Haben)</h4>
+            <div class="mini-tkonten-grid">
+              ${app.passiva.map(renderMiniT).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Spiegelbild-Vergleich: SBK (31.12.${app.fiscalYear - 1}) ↔ EBK (01.01.${app.fiscalYear})</h3>
+              <p class="card-sub">Alle Aktiv- und Passivseiten stehen im EBK exakt spiegelverkehrt zum Vorjahres-SBK.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            ${buildSbkTKontoHtml(true)}
+            ${renderEbkPreview()}
+          </div>
+        </div>
+
+        <!-- Direkter Übergang zu Modul 2 -->
+        <div class="card" style="border-color:var(--primary-border); background:var(--primary-soft);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <span class="badge badge-primary">Nächster Schritt · Modul 2</span>
+              <h3 style="margin:6px 0 4px; font-size:16px;">Laufende Buchhaltung (62 Examens-Fälle &amp; 8 Themenketten)</h3>
+              <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+                Deine eröffneten T-Konten inkl. <strong>ARAP</strong> und <strong>PRAP</strong> sind in <code>vcorp_sim_state_v2</code> gesichert – bereit für die Pflicht-Auflösungen zum Jahreswechsel in <code>modul2.html</code>!
+              </p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <a href="index.html" class="btn btn-secondary">← Cockpit</a>
+              <a href="modul2.html" class="btn btn-primary" onclick="saveEbkToSimState(false)">Weiter zu Modul 2: Buchungssätze →</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. MODUS 2: SAMMELBUCHUNG (KOMPAKT) & MODUS 3: SCHNELLSTART
+    // =========================================================================
+    function renderSammelMode() {
+      const sm = app.sammel;
+      const allOptions = [...app.aktiva, ...app.passiva, ...app.traps];
+      const bothOk = sm.aktivOk && sm.passivOk;
+
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">⚡ Sammelbuchung (Kompakt-Modus)</h2>
+              <p class="card-sub">Fasse alle Aktivkonten (inkl. ARAP) und alle Passivkonten (inkl. PRAP) in zwei zusammengesetzten Eröffnungsbuchungen zusammen – ohne Erfolgskonten!</p>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="toggleSbkPanel()">📋 Vorjahres-SBK einblenden</button>
+          </div>
+
+          <div class="grid-2">
+            <div style="padding:14px; border-radius:var(--radius-md); background:var(--surface-elevated); border:1px solid var(--border-strong);">
+              <h3 style="margin:0 0 8px; font-size:15px;">1. Sammelbuchung: Aktivkonten</h3>
+              <label class="form-label">Buchungsrichtung</label>
+              <select class="form-control" style="margin-bottom:10px;" onchange="app.sammel.aktivDir = this.value">
+                <option value="">— Richtung wählen —</option>
+                <option value="aktiv_an_ebk" ${sm.aktivDir === 'aktiv_an_ebk' ? 'selected' : ''}>Diverse Aktivkonten an ${app.ebkAcc.nr} EBK</option>
+                <option value="ebk_an_aktiv" ${sm.aktivDir === 'ebk_an_aktiv' ? 'selected' : ''}>${app.ebkAcc.nr} EBK an diverse Aktivkonten</option>
+              </select>
+
+              <label class="form-label">Welche Konten gehören in diese Sammelbuchung?</label>
+              <div style="max-height:210px; overflow-y:auto; padding:8px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; display:grid; gap:6px;">
+                ${allOptions.map(o => `
+                  <label class="switch-label" style="font-size:12.5px; font-weight:500;">
+                    <input type="checkbox" ${sm.aktivChecked[o.id] ? 'checked' : ''} onchange="app.sammel.aktivChecked['${o.id}'] = this.checked" />
+                    <span><span class="acc-nr">${o.nr}</span> ${o.name}</span>
+                  </label>
+                `).join('')}
+              </div>
+
+              <label class="form-label">Gesamtsumme Aktiva (€)</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" inputmode="numeric" class="form-control num-mono" placeholder="Summe €" value="${sm.aktivSum}" oninput="app.sammel.aktivSum = this.value" />
+                <button type="button" class="btn btn-primary btn-sm" onclick="checkSammel('aktiv')">Prüfen</button>
+              </div>
+              ${sm.aktivFeedback ? `<div class="info-box ${sm.aktivOk ? 'info-success' : 'info-danger'}" style="margin-top:10px; margin-bottom:0;">${sm.aktivFeedback}</div>` : ''}
+            </div>
+
+            <div style="padding:14px; border-radius:var(--radius-md); background:var(--surface-elevated); border:1px solid var(--border-strong);">
+              <h3 style="margin:0 0 8px; font-size:15px;">2. Sammelbuchung: Passivkonten</h3>
+              <label class="form-label">Buchungsrichtung</label>
+              <select class="form-control" style="margin-bottom:10px;" onchange="app.sammel.passivDir = this.value">
+                <option value="">— Richtung wählen —</option>
+                <option value="ebk_an_passiv" ${sm.passivDir === 'ebk_an_passiv' ? 'selected' : ''}>${app.ebkAcc.nr} EBK an diverse Passivkonten</option>
+                <option value="passiv_an_ebk" ${sm.passivDir === 'passiv_an_ebk' ? 'selected' : ''}>Diverse Passivkonten an ${app.ebkAcc.nr} EBK</option>
+              </select>
+
+              <label class="form-label">Welche Konten gehören in diese Sammelbuchung?</label>
+              <div style="max-height:210px; overflow-y:auto; padding:8px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; display:grid; gap:6px;">
+                ${allOptions.map(o => `
+                  <label class="switch-label" style="font-size:12.5px; font-weight:500;">
+                    <input type="checkbox" ${sm.passivChecked[o.id] ? 'checked' : ''} onchange="app.sammel.passivChecked['${o.id}'] = this.checked" />
+                    <span><span class="acc-nr">${o.nr}</span> ${o.name}</span>
+                  </label>
+                `).join('')}
+              </div>
+
+              <label class="form-label">Gesamtsumme Passiva (€)</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" inputmode="numeric" class="form-control num-mono" placeholder="Summe €" value="${sm.passivSum}" oninput="app.sammel.passivSum = this.value" />
+                <button type="button" class="btn btn-primary btn-sm" onclick="checkSammel('passiv')">Prüfen</button>
+              </div>
+              ${sm.passivFeedback ? `<div class="info-box ${sm.passivOk ? 'info-success' : 'info-danger'}" style="margin-top:10px; margin-bottom:0;">${sm.passivFeedback}</div>` : ''}
+            </div>
+          </div>
+
+          ${bothOk ? `
+            <div class="info-box info-success" style="margin-top:16px; margin-bottom:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+              <strong>✓ Beide Sammelbuchungen sind korrekt!</strong>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="finishSammelToStep(3)">Weiter zu EBK T-Konto (Schritt 3)</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="finishSammelToStep(4)">Direkt zu den fertigen T-Konten (Schritt 4) →</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function checkSammel(side) {
+      const sm = app.sammel;
+      const isAktiv = side === 'aktiv';
+      const dir = isAktiv ? sm.aktivDir : sm.passivDir;
+      const expectedDir = isAktiv ? 'aktiv_an_ebk' : 'ebk_an_passiv';
+      const checkedMap = isAktiv ? sm.aktivChecked : sm.passivChecked;
+      const expectedList = isAktiv ? app.aktiva : app.passiva;
+      const sumVal = parseDE(isAktiv ? sm.aktivSum : sm.passivSum);
+
+      if (dir !== expectedDir) {
+        app.mistakes++;
+        const msg = isAktiv ? '✗ Falsche Richtung! Aktivkonten werden per „Diverse Aktivkonten an EBK“ eröffnet.' : '✗ Falsche Richtung! Passivkonten werden per „EBK an diverse Passivkonten“ eröffnet.';
+        if (isAktiv) { sm.aktivOk = false; sm.aktivFeedback = msg; } else { sm.passivOk = false; sm.passivFeedback = msg; }
+        renderAll(); return;
+      }
+
+      const checkedIds = Object.keys(checkedMap).filter(k => checkedMap[k]);
+      const expectedIds = expectedList.map(x => x.id);
+      const exactMatch = checkedIds.length === expectedIds.length && expectedIds.every(id => checkedMap[id]);
+
+      if (!exactMatch) {
+        app.mistakes++;
+        const msg = `✗ Kontenauswahl prüfen! Es müssen genau alle ${expectedIds.length} ${isAktiv ? 'Aktivkonten (inkl. ARAP)' : 'Passivkonten (inkl. PRAP)'} angehakt sein – keine Erfolgskonten und keine Konten der Gegenseite.`;
+        if (isAktiv) { sm.aktivOk = false; sm.aktivFeedback = msg; } else { sm.passivOk = false; sm.passivFeedback = msg; }
+        renderAll(); return;
+      }
+
+      if (isNaN(sumVal) || Math.abs(sumVal - app.totalSum) > 0.01) {
+        app.mistakes++;
+        const msg = `✗ Gesamtsumme stimmt nicht mit dem Vorjahres-SBK überein.`;
+        if (isAktiv) { sm.aktivOk = false; sm.aktivFeedback = msg; } else { sm.passivOk = false; sm.passivFeedback = msg; }
+        renderAll(); return;
+      }
+
+      if (isAktiv) { sm.aktivOk = true; sm.aktivFeedback = `✓ Sammelbuchung Aktiva (${fmtEur(app.totalSum)}) korrekt!`; }
+      else { sm.passivOk = true; sm.passivFeedback = `✓ Sammelbuchung Passiva (${fmtEur(app.totalSum)}) korrekt!`; }
+      renderAll();
+    }
+
+    function finishSammelToStep(targetStep) {
+      for (const a of app.aktiva) {
+        app.bookedIds[a.id] = { id: a.id, side: 'aktiv', sollNr: a.nr, sollName: a.name, habenNr: app.ebkAcc.nr, habenName: app.ebkAcc.name, amount: a.amount };
+      }
+      for (const p of app.passiva) {
+        app.bookedIds[p.id] = { id: p.id, side: 'passiv', sollNr: app.ebkAcc.nr, sollName: app.ebkAcc.name, habenNr: p.nr, habenName: p.name, amount: p.amount };
+      }
+      for (const t of app.traps) app.rejectedTrapIds[t.id] = true;
+      app.saldoSolved = true;
+      app.mode = 'examen';
+
+      if (targetStep === 4) {
+        app.ebkSollEntries = [...app.passiva];
+        app.ebkHabenEntries = [...app.aktiva];
+        app.ebkFinalized = true;
+        saveEbkToSimState(false);
+        app.step = 4;
+      } else {
+        app.step = 3;
+        selectNextTransferItem();
+      }
+      renderAll();
+    }
+
+    function executeQuickStart() {
+      finishSammelToStep(4);
+      app.mode = 'schnell';
+      showToast('Schnellstart: Alle Bestandskonten über das EBK eröffnet & gespeichert!', 'success');
+      renderAll();
+    }
+
+    // =========================================================================
+    // 11. UNTERNEHMENSWECHSEL-MODAL & HAUPT-RENDER
+    // =========================================================================
+    function openCompanyModal() {
+      const list = document.getElementById('company-modal-list');
+      list.innerHTML = Object.values(PRESETS).map(p => `
+        <button type="button" class="mode-card ${app.industryKey === p.key ? 'active' : ''}" onclick="switchCompanyPreset('${p.key}')">
+          <div class="mode-card-title">
+            <span>${p.icon} ${p.name}</span>
+            <span class="badge badge-primary">${p.skrLabel}</span>
+          </div>
+          <div class="mode-card-desc">${p.industryLabel} · ${p.aktiva.length + p.passiva.length} Bestandskonten (inkl. ARAP/PRAP) · EBK ${p.ebkAcc.nr}</div>
+        </button>
+      `).join('');
+      openModal('company-modal');
+    }
+
+    function switchCompanyPreset(key) {
+      const keepProf = (app.scenario && app.scenario.isRandom) ? app.scenario.profile : 'standard';
+      const newSc = generateOpeningScenario(key, keepProf);
+      initFromPreset(key, null, newSc);
+      persistScenarioOnly(newSc);
+      closeModal('company-modal');
+      showToast(`Gewechselt auf ${app.companyName} (${app.skrLabel})`, 'info');
+      renderAll();
+    }
+
+    function persistScenarioOnly(sc) {
+      try {
+        const cur = loadSimStateFromStorage() || {
+          version: 2, theme: app.theme, mode: 'full-run', completedStages: [],
+          company: { name: app.companyName, industryKey: app.industryKey, industryLabel: app.industryLabel, fiscalYear: app.fiscalYear, skr: app.skr }
+        };
+        cur.company = { name: app.companyName, industryKey: app.industryKey, industryLabel: app.industryLabel, fiscalYear: app.fiscalYear, skr: app.skr };
+        cur.scenario = sc;
+        delete cur.stage1Ebk;
+        delete cur.stage3Bewertung;
+        cur.completedStages = (cur.completedStages || []).filter(s => s !== 'modul1' && s !== 'modul3');
+        cur.updatedAt = new Date().toISOString();
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+      } catch (e) {}
+    }
+
+    function openRandomModal() {
+      const list = document.getElementById('random-modal-list');
+      const curProf = app.scenario ? app.scenario.profile : 'standard';
+      const items = [
+        { key: 'auto', icon: '🎲', label: 'Überraschung (Zufällige Wirtschaftslage)', desc: 'Würfelt zufällig zwischen Aufschwung, Normaljahr, Druck und Krise (45 % Chance auf schwieriges Jahr!).', badge: 'Empfohlen' },
+        { key: 'krise', icon: '📉', label: 'Krise / Schlechtes Jahr', desc: 'Kritische EK-Quote (11–17 %), sehr knappe Liquidität, hohe Rückstellungen & Verbindlichkeiten.', badge: 'Hart' },
+        { key: 'angespannt', icon: '⚠️', label: 'Kosten- & Liquiditätsdruck', desc: 'Angespannte EK-Quote (18–25 %), knappe Kasse und erhöhte Risiken.', badge: 'Anspruchsvoll' },
+        { key: 'normal', icon: '⚖️', label: 'Solides Normaljahr', desc: 'Ausgewogene Bilanzstruktur (27–36 % EK-Quote) mit komplett frischen Zahlen.', badge: 'Ausgewogen' },
+        { key: 'boom', icon: '📈', label: 'Starkes Jahr / Aufschwung', desc: 'Hohe EK-Quote (38–47 %), starkes Bankpolster und niedrige Rückstellungen.', badge: 'Stark' },
+        { key: 'standard', icon: '📚', label: 'Standard-Lehrbuchzahlen wiederherstellen', desc: 'Setzt die Vorjahresbilanz auf die ursprünglichen festen Lehrbuchwerte zurück.', badge: 'Standard' }
+      ];
+      list.innerHTML = items.map(it => `
+        <button type="button" class="mode-card ${curProf === it.key ? 'active' : ''}" onclick="rollRandomScenario('${it.key}')">
+          <div class="mode-card-title">
+            <span>${it.icon} ${it.label}</span>
+            <span class="badge ${it.key === 'krise' ? 'badge-danger' : (it.key === 'angespannt' ? 'badge-warning' : 'badge-primary')}">${it.badge}</span>
+          </div>
+          <div class="mode-card-desc">${it.desc}</div>
+        </button>
+      `).join('');
+      openModal('random-modal');
+    }
+
+    function rollRandomScenario(profileKey) {
+      const sc = generateOpeningScenario(app.industryKey, profileKey);
+      initFromPreset(app.industryKey, { company: { name: app.companyName, fiscalYear: app.fiscalYear } }, sc);
+      persistScenarioOnly(sc);
+      closeModal('random-modal');
+      showToast(`Neu gewürfelt: ${sc.icon} ${sc.label}${sc.isRandom ? ' (Bilanzsumme ' + fmtEur(sc.openingBalance.totalSum) + ')' : ''}`, sc.profile === 'krise' ? 'warning' : 'success');
+      renderAll();
+    }
+
+    function renderContent() {
+      const el = document.getElementById('sec-content');
+      if (app.mode === 'sammel') {
+        el.innerHTML = renderSammelMode();
+      } else if (app.mode === 'schnell') {
+        el.innerHTML = renderStep4();
+      } else {
+        if (app.step === 1) el.innerHTML = renderStep1();
+        else if (app.step === 2) el.innerHTML = renderStep2();
+        else if (app.step === 3) el.innerHTML = renderStep3();
+        else el.innerHTML = renderStep4();
+      }
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderModes();
+      renderStepper();
+      renderContent();
+      if (app.sbkOpen) renderSbkPanel();
+    }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        closeDrawer();
-        closeConfirmModal();
+        closeSbkPanel();
+        closeModal('journal-modal');
+        closeModal('company-modal');
+        closeModal('random-modal');
+        closeModal('info-modal');
+        closeModal('confirm-modal');
       }
     });
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY) {
-        const reloaded = safeLoadState();
-        if (reloaded && reloaded.company) {
-          state = reloaded;
-          renderAll();
-        }
-      }
-    });
-
+    // =========================================================================
+    // 12. ANDROID-SICHERE INITIALISIERUNG
+    // =========================================================================
     function initApp() {
-      const loaded = safeLoadState();
-      if (loaded && loaded.company) {
-        state = loaded;
-        if (!state.theme) state.theme = 'dark';
-        if (!state.mode) state.mode = 'full-run';
-        if (!state.scenarioSelect) state.scenarioSelect = 'auto';
-        if (!state.scenario) state.scenario = generateOpeningScenario(state.company.industryKey || 'hospitality', 'standard');
-      } else {
-        state = createDefaultState('hospitality');
-        safeSaveState(state);
-      }
+      simState = loadSimStateFromStorage();
+      if (simState && simState.theme) app.theme = simState.theme;
+      const indKey = (simState && simState.company && PRESETS[simState.company.industryKey])
+        ? simState.company.industryKey
+        : 'hospitality';
+      initFromPreset(indKey, simState);
       renderAll();
     }
 
@@ -1595,3 +2850,5 @@
   </script>
 </body>
 </html>
+modul1.html
+modul1.html wird angezeigt.
