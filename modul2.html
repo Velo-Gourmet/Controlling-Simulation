@@ -901,6 +901,80 @@
     .toast.success { background: var(--success); }
     .toast.warning { background: var(--warning); }
     .toast.danger { background: var(--danger); }
+
+    /* =========================================================================
+       SHARED AUTO-SAVE UI (FILE SYSTEM ACCESS API + INDEXEDDB HANDLE + FALLBACK)
+       ========================================================================= */
+    .btn-autosave-ok {
+      background: rgba(16, 185, 129, 0.22) !important;
+      color: #6ee7b7 !important;
+      border-color: rgba(16, 185, 129, 0.55) !important;
+    }
+    .btn-autosave-ok:hover { background: rgba(16, 185, 129, 0.34) !important; }
+    .btn-autosave-prompt {
+      background: rgba(245, 158, 11, 0.24) !important;
+      color: #fcd34d !important;
+      border-color: rgba(245, 158, 11, 0.6) !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+    .btn-autosave-prompt:hover { background: rgba(245, 158, 11, 0.36) !important; }
+    .btn-autosave-flash {
+      background: #10b981 !important;
+      color: #ffffff !important;
+      border-color: #10b981 !important;
+    }
+    .as-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(2px);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .as-modal-backdrop.open { display: flex; }
+    .as-modal-dialog {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+    }
+    .as-status-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .as-status-box.ok { border-color: var(--success-border); background: var(--success-soft); }
+    .as-status-box.warn { border-color: var(--warning-border); background: var(--warning-soft); }
+    .as-btn-stack { display: grid; gap: 8px; margin-bottom: 12px; }
+    .as-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 480px) { .as-btn-row { grid-template-columns: 1fr; } }
+    .as-toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .as-toggle-row input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
   </style>
 </head>
 <body>
@@ -926,6 +1000,7 @@
         <button id="btn-panel-tkonten" type="button" class="btn btn-ghost-dark btn-sm" data-action="toggle-panel" data-val="tkonten">📊 Live-T-Konten &amp; EBK</button>
         <button id="btn-panel-calc" type="button" class="btn btn-ghost-dark btn-sm" data-action="toggle-panel" data-val="calc">🧮 Rechner</button>
         <button type="button" class="btn btn-ghost-dark btn-sm" data-action="open-company">🏢 Unternehmen</button>
+        <button id="btn-autosave" type="button" class="btn btn-ghost-dark btn-sm" title="Automatisches Savegame verbinden oder laden">💾 Auto-Save</button>
         <button id="btn-theme" type="button" class="btn btn-ghost-dark btn-sm" data-action="toggle-theme" title="Hell/Dunkel umschalten">☀</button>
       </div>
     </div>
@@ -989,6 +1064,19 @@
         <button type="button" class="btn btn-secondary btn-sm" data-action="close-modal-btn" data-val="confirm-modal">Abbrechen</button>
         <button type="button" class="btn btn-primary btn-sm" data-action="confirm-pending">Ja, ausführen</button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Gemeinsames Auto-Save & Savegame-Modal (synchron über alle Module) -->
+  <div id="autosave-modal" class="as-modal-backdrop">
+    <div class="as-modal-dialog" role="dialog" aria-modal="true" aria-label="Auto-Save & Savegame-Verwaltung">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16.5px;">💾 Auto-Save &amp; Savegame-Datei</h3>
+        <button id="as-close-btn" type="button" class="btn btn-secondary btn-xs">Schließen ✕</button>
+      </div>
+      <div id="as-modal-content"></div>
+      <input id="as-fallback-import" type="file" accept=".json,application/json" style="display:none;" />
     </div>
   </div>
 
@@ -2716,7 +2804,7 @@
       }).sort((a, b) => a.nr.localeCompare(b.nr));
     }
 
-    function saveProgressToSim(includeSusa = false) {
+    function saveProgressToSim(includeSusa = false, triggerFileSave = true) {
       const cur = safeGetStorage(STORAGE_KEY) || { version: 2, completedStages: [] };
       const prevFibu = cur.stage1Fibu || cur.stage1Bookings || null;
       const sameCompany = !!(prevFibu && prevFibu.industryKey === app.industryKey);
@@ -2770,7 +2858,11 @@
         cur.completedStages = cur.completedStages.filter(s => s !== 'modul2');
       }
 
-      return safeSetStorage(STORAGE_KEY, cur);
+      const ok = safeSetStorage(STORAGE_KEY, cur);
+      if (triggerFileSave && window.VCorpAutoSave) {
+        window.VCorpAutoSave.triggerSave(includeSusa ? 'SuSa' : 'Modul 2');
+      }
+      return ok;
     }
 
     function applyCompanySetup(presetKey, simData) {
@@ -2810,7 +2902,6 @@
 
       app.cases = buildAllCases(app.amountSeed);
       rebuildOrder();
-      app.currentCaseId = app.order[0];
 
       if (hasSameSavedFibu) {
         app.solvedIds = savedFibu.solvedIds || {};
@@ -2821,6 +2912,8 @@
         app.postings = {};
         app.mistakes = 0;
       }
+      const firstOpenId = app.order.find(id => !app.solvedIds[id]);
+      app.currentCaseId = firstOpenId !== undefined ? firstOpenId : app.order[0];
       resetMatrix();
     }
 
@@ -4039,18 +4132,27 @@
     // =========================================================================
     // 9. SICHERE INITIALISIERUNG (ANDROID WEBVIEW & DESKTOP)
     // =========================================================================
+    function loadModul2FromSim(externalObj = null) {
+      const simData = externalObj || safeGetStorage(STORAGE_KEY);
+      if (simData && simData.theme) app.theme = simData.theme;
+      const indKey = (simData && simData.company && PRESETS[simData.company.industryKey])
+        ? simData.company.industryKey
+        : 'hospitality';
+      applyCompanySetup(indKey, simData);
+      if (simData && simData.stage1Bookings && !simData.stage1Fibu) {
+        saveProgressToSim(false, false);
+      }
+      renderAll();
+    }
+
     function initApp() {
       try {
-        const simData = safeGetStorage(STORAGE_KEY);
-        if (simData && simData.theme) app.theme = simData.theme;
-        const indKey = (simData && simData.company && PRESETS[simData.company.industryKey])
-          ? simData.company.industryKey
-          : 'hospitality';
-        applyCompanySetup(indKey, simData);
-        if (simData && simData.stage1Bookings && !simData.stage1Fibu) {
-          saveProgressToSim(false);
+        loadModul2FromSim(null);
+        if (window.VCorpAutoSave) {
+          window.VCorpAutoSave.init({
+            onStateImported: (imported) => loadModul2FromSim(imported)
+          });
         }
-        renderAll();
       } catch (err) {
         const sec = document.getElementById('sec-case');
         if (sec) sec.innerHTML = '<div class="info-box info-danger">Initialisierungsfehler. Bitte Seite neu laden.</div>';
@@ -4062,8 +4164,546 @@
     } else {
       initApp();
     }
+
+    // =========================================================================
+    // SHARED AUTO-SAVE ENGINE (FILE SYSTEM ACCESS API + INDEXEDDB + FALLBACK)
+    // =========================================================================
+    (function () {
+      const DB_NAME = 'vcorp_autosave_db';
+      const STORE_NAME = 'handles';
+      const HANDLE_KEY = 'savegame';
+      const ENABLED_KEY = 'vcorp_autosave_enabled';
+      const SIM_KEY = 'vcorp_sim_state_v2';
+
+      const supportsFs = (typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function');
+      const state = {
+        handle: null,
+        permission: 'none',
+        enabled: true,
+        dirty: false,
+        writing: false,
+        pendingWrite: false,
+        lastSavedAt: null,
+        lastReason: '',
+        onImportCb: null,
+        debounceTimer: null
+      };
+
+      try {
+        const pref = window.localStorage.getItem(ENABLED_KEY);
+        if (pref === '0') state.enabled = false;
+      } catch (e) {}
+
+      function escAs(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function openDb() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+          const req = window.indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbGetHandle() {
+        try {
+          const db = await openDb();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(HANDLE_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (e) { return null; }
+      }
+
+      async function idbSetHandle(handle) {
+        try {
+          const db = await openDb();
+          await new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            if (handle) tx.objectStore(STORE_NAME).put(handle, HANDLE_KEY);
+            else tx.objectStore(STORE_NAME).delete(HANDLE_KEY);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        } catch (e) {}
+      }
+
+      function safeReadLocal() {
+        try {
+          const raw = window.localStorage.getItem(SIM_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+
+      function safeWriteLocal(obj) {
+        try {
+          window.localStorage.setItem(SIM_KEY, JSON.stringify(obj));
+          return true;
+        } catch (e) { return false; }
+      }
+
+      function computeProgressScore(s) {
+        if (!s || typeof s !== 'object') return 0;
+        let score = 0;
+        if (s.stage1Ebk && s.stage1Ebk.completed) score += 25;
+        if (s.stage1EbkProgress) {
+          if (s.stage1EbkProgress.saldoSolved) score += 1;
+          if (s.stage1EbkProgress.bookedIds) score += Object.keys(s.stage1EbkProgress.bookedIds).length;
+          if (Array.isArray(s.stage1EbkProgress.ebkSollIds)) score += s.stage1EbkProgress.ebkSollIds.length;
+          if (Array.isArray(s.stage1EbkProgress.ebkHabenIds)) score += s.stage1EbkProgress.ebkHabenIds.length;
+        }
+        const fibu = s.stage1Fibu || s.stage1Bookings;
+        if (fibu) {
+          const cnt = Number(fibu.solvedCount) || (fibu.solvedIds ? Object.keys(fibu.solvedIds).length : 0);
+          score += cnt * 2;
+          if (fibu.susaExported) score += 15;
+        }
+        if (s.stage3Bewertung) {
+          const cnt3 = Number(s.stage3Bewertung.solvedCount) || (Array.isArray(s.stage3Bewertung.solvedIds) ? s.stage3Bewertung.solvedIds.length : 0);
+          score += cnt3 * 2;
+          if (s.stage3Bewertung.completed) score += 15;
+        }
+        return score;
+      }
+
+      function parseTime(iso) {
+        const t = Date.parse(iso || '');
+        return isFinite(t) ? t : 0;
+      }
+
+      function fmtTime(d) {
+        if (!d) return '—';
+        try {
+          return new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' Uhr';
+        } catch (e) { return '—'; }
+      }
+
+      function notifyToast(msg, type) {
+        if (typeof showToast === 'function') showToast(msg, type || 'info');
+      }
+
+      function updateButtonUI(flashSaved = false) {
+        const btn = document.getElementById('btn-autosave');
+        if (!btn) return;
+        btn.classList.remove('btn-autosave-ok', 'btn-autosave-prompt', 'btn-autosave-flash');
+
+        if (flashSaved) {
+          btn.classList.add('btn-autosave-flash');
+          btn.textContent = '💾 Gespeichert ✓';
+          setTimeout(() => updateButtonUI(false), 1300);
+          return;
+        }
+
+        if (state.handle && state.permission === 'granted' && state.enabled) {
+          btn.classList.add('btn-autosave-ok');
+          btn.textContent = '💾 Auto-Save ✓';
+          btn.title = `Verbunden mit „${state.handle.name}“ · Zuletzt gespeichert: ${fmtTime(state.lastSavedAt)} (Klick für Details)`;
+        } else if (state.handle && state.permission === 'prompt') {
+          btn.classList.add('btn-autosave-prompt');
+          btn.textContent = '💾 Reaktivieren';
+          btn.title = `1-Klick zum Verbinden & Abgleichen mit „${state.handle.name}“`;
+        } else if (state.handle && state.permission === 'granted' && !state.enabled) {
+          btn.textContent = '💾 Auto-Save (Aus)';
+          btn.title = `Verbunden mit „${state.handle.name}“, aber Auto-Save pausiert`;
+        } else {
+          btn.textContent = '💾 Auto-Save';
+          btn.title = 'Savegame-Datei für automatisches Überschreiben verbinden oder laden';
+        }
+      }
+
+      async function writeNow(silent = true) {
+        if (!state.handle || state.permission !== 'granted') return false;
+        if (state.writing) {
+          state.pendingWrite = true;
+          return true;
+        }
+        const data = safeReadLocal();
+        if (!data) return false;
+
+        state.writing = true;
+        try {
+          const writable = await state.handle.createWritable();
+          await writable.write(JSON.stringify(data, null, 2));
+          await writable.close();
+          state.dirty = false;
+          state.lastSavedAt = new Date().toISOString();
+          updateButtonUI(true);
+          if (!silent) notifyToast(`Savegame „${state.handle.name}“ direkt überschrieben!`, 'success');
+          if (document.getElementById('autosave-modal')?.classList.contains('open')) renderModal();
+          return true;
+        } catch (err) {
+          try {
+            const p = await state.handle.queryPermission({ mode: 'readwrite' });
+            state.permission = p || 'prompt';
+          } catch (e) {
+            state.permission = 'prompt';
+          }
+          updateButtonUI(false);
+          if (!silent) notifyToast('Schreiben fehlgeschlagen – bitte Auto-Save neu verbinden.', 'warning');
+          return false;
+        } finally {
+          state.writing = false;
+          if (state.pendingWrite) {
+            state.pendingWrite = false;
+            setTimeout(() => writeNow(true), 80);
+          }
+        }
+      }
+
+      function triggerSave(reason = '', debounceMs = 0) {
+        state.dirty = true;
+        state.lastReason = reason || '';
+        if (!state.handle || state.permission !== 'granted' || !state.enabled) return;
+        if (state.debounceTimer) {
+          clearTimeout(state.debounceTimer);
+          state.debounceTimer = null;
+        }
+        if (debounceMs > 0) {
+          state.debounceTimer = setTimeout(() => {
+            state.debounceTimer = null;
+            writeNow(true);
+          }, debounceMs);
+        } else {
+          writeNow(true);
+        }
+      }
+
+      async function readJsonFromHandle(handle) {
+        try {
+          const file = await handle.getFile();
+          const txt = await file.text();
+          if (!txt || !txt.trim()) return null;
+          const parsed = JSON.parse(txt);
+          return (parsed && typeof parsed === 'object' && parsed.company) ? parsed : null;
+        } catch (e) { return null; }
+      }
+
+      async function syncAfterGrant(handle, preferFile = false) {
+        const fileObj = await readJsonFromHandle(handle);
+        const localObj = safeReadLocal();
+        const fileScore = computeProgressScore(fileObj);
+        const localScore = computeProgressScore(localObj);
+        const fileTime = parseTime(fileObj && fileObj.updatedAt);
+        const localTime = parseTime(localObj && localObj.updatedAt);
+
+        const shouldLoadFile = !!fileObj && (
+          preferFile ||
+          !localObj ||
+          fileScore > localScore ||
+          (fileScore === localScore && fileTime > localTime + 1000)
+        );
+
+        if (shouldLoadFile) {
+          safeWriteLocal(fileObj);
+          state.dirty = false;
+          state.lastSavedAt = fileObj.updatedAt || new Date().toISOString();
+          if (typeof state.onImportCb === 'function') state.onImportCb(fileObj);
+          notifyToast(`📂 Stand aus „${handle.name}“ geladen & Auto-Save aktiv!`, 'success');
+        } else {
+          await writeNow(true);
+          notifyToast(`💾 Auto-Save aktiv: überschreibt jetzt automatisch „${handle.name}“!`, 'success');
+        }
+        updateButtonUI(false);
+        if (document.getElementById('autosave-modal')?.classList.contains('open')) renderModal();
+      }
+
+      async function reconnectExisting() {
+        if (!state.handle) { openModal(); return; }
+        try {
+          const res = await state.handle.requestPermission({ mode: 'readwrite' });
+          state.permission = res;
+          if (res === 'granted') {
+            await syncAfterGrant(state.handle, false);
+          } else {
+            notifyToast('Berechtigung nicht erteilt – Auto-Save bleibt inaktiv.', 'warning');
+            updateButtonUI(false);
+          }
+        } catch (err) {
+          notifyToast('Datei nicht mehr gefunden – bitte neu auswählen.', 'warning');
+          state.handle = null;
+          state.permission = 'none';
+          await idbSetHandle(null);
+          updateButtonUI(false);
+          openModal();
+        }
+      }
+
+      async function connectNewFile() {
+        if (!supportsFs) { fallbackDownload(); return; }
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: 'vcorp_savegame.json',
+            types: [{ description: 'Unternehmenssimulation Savegame (JSON)', accept: { 'application/json': ['.json'] } }]
+          });
+          state.handle = handle;
+          state.permission = 'granted';
+          state.enabled = true;
+          try { window.localStorage.setItem(ENABLED_KEY, '1'); } catch (e) {}
+          await idbSetHandle(handle);
+          await writeNow(false);
+          updateButtonUI(false);
+          renderModal();
+        } catch (err) {
+          if (err && err.name !== 'AbortError') notifyToast('Auto-Save-Datei konnte nicht verbunden werden.', 'danger');
+        }
+      }
+
+      async function loadAndConnectFile() {
+        if (!supportsFs) {
+          document.getElementById('as-fallback-import')?.click();
+          return;
+        }
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{ description: 'Unternehmenssimulation Savegame (JSON)', accept: { 'application/json': ['.json'] } }]
+          });
+          if (!handle) return;
+          const perm = await handle.requestPermission({ mode: 'readwrite' });
+          state.handle = handle;
+          state.permission = perm;
+          state.enabled = true;
+          try { window.localStorage.setItem(ENABLED_KEY, '1'); } catch (e) {}
+          if (perm === 'granted') await idbSetHandle(handle);
+          await syncAfterGrant(handle, true);
+          closeModal();
+        } catch (err) {
+          if (err && err.name !== 'AbortError') notifyToast('Savegame konnte nicht geladen werden.', 'danger');
+        }
+      }
+
+      async function disconnectFile() {
+        state.handle = null;
+        state.permission = 'none';
+        await idbSetHandle(null);
+        updateButtonUI(false);
+        renderModal();
+        notifyToast('Verbindung zur Auto-Save-Datei getrennt.', 'info');
+      }
+
+      function fallbackDownload() {
+        try {
+          const data = safeReadLocal();
+          if (!data) { notifyToast('Kein Spielstand vorhanden.', 'warning'); return; }
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const ind = (data.company && data.company.industryKey) || 'sim';
+          const fy = (data.company && data.company.fiscalYear) || 2026;
+          a.href = url;
+          a.download = `vcorp_savegame_${ind}_${fy}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          notifyToast('Savegame heruntergeladen!', 'success');
+        } catch (e) {
+          notifyToast('Download fehlgeschlagen.', 'danger');
+        }
+      }
+
+      function handleFallbackImport(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            if (!parsed || typeof parsed !== 'object' || !parsed.company) throw new Error('Invalid');
+            safeWriteLocal(parsed);
+            if (typeof state.onImportCb === 'function') state.onImportCb(parsed);
+            closeModal();
+            notifyToast('Savegame erfolgreich geladen!', 'success');
+          } catch (err) {
+            notifyToast('Ungültige Savegame-Datei.', 'danger');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function renderModal() {
+        const box = document.getElementById('as-modal-content');
+        if (!box) return;
+        const fn = escAs(state.handle ? state.handle.name : '');
+
+        let statusHtml = '';
+        if (state.handle && state.permission === 'granted') {
+          statusHtml = `
+            <div class="as-status-box ok">
+              <div style="font-weight:700; margin-bottom:3px;">✅ Verbunden mit: <code class="num-mono">${fn}</code></div>
+              <div style="font-size:12px;">Diese Datei wird <strong>automatisch nach jedem fertigen Fall</strong> (und alle 5 Min. als Backup) direkt überschrieben – auch über Cockpit, Modul 1, 2 &amp; 3 hinweg!</div>
+              <div style="font-size:11.5px; margin-top:5px; opacity:0.85;">Letzte Speicherung: <strong class="num-mono">${fmtTime(state.lastSavedAt)}</strong></div>
+            </div>
+          `;
+        } else if (state.handle && state.permission === 'prompt') {
+          statusHtml = `
+            <div class="as-status-box warn">
+              <div style="font-weight:700; margin-bottom:3px;">⏳ Gemerkte Datei: <code class="num-mono">${fn}</code></div>
+              <div style="font-size:12px;">Nach einem Browser-/PC-Neustart braucht der Browser aus Sicherheitsgründen <strong>einen Klick</strong> zur Freigabe. Dabei wird automatisch geprüft, ob dein gespeicherter Stand neuer ist und direkt geladen!</div>
+            </div>
+          `;
+        } else if (supportsFs) {
+          statusHtml = `
+            <div class="as-status-box">
+              <div style="font-weight:700; margin-bottom:3px;">🔌 Noch keine Auto-Save-Datei verbunden</div>
+              <div style="font-size:12px; color:var(--text-secondary);">Verbinde einmalig eine JSON-Datei auf deinem PC. Ab dann wird <strong>immer exakt dieselbe Datei nach jedem fertigen Fall automatisch überschrieben</strong> – quer durch alle Module!</div>
+            </div>
+          `;
+        } else {
+          statusHtml = `
+            <div class="as-status-box warn">
+              <div style="font-weight:700; margin-bottom:3px;">📱 Klassischer Savegame-Modus (Browser ohne Direkt-Überschreiben)</div>
+              <div style="font-size:12px;">Direktes Datei-Überschreiben unterstützen Chrome, Edge &amp; Brave am Desktop. Hier speichert die App weiterhin automatisch im Browser (<code>localStorage</code>) – zusätzlich kannst du jederzeit per Klick sichern oder laden.</div>
+            </div>
+          `;
+        }
+
+        const reconnectBtn = (state.handle && state.permission === 'prompt')
+          ? `<button type="button" class="btn btn-success" id="as-btn-reconnect">⚡ Mit „${fn}“ verbinden &amp; Stand abgleichen</button>`
+          : '';
+        const saveNowBtn = (state.handle && state.permission === 'granted')
+          ? `<button type="button" class="btn btn-success" id="as-btn-save-now">💾 Jetzt sofort in „${fn}“ speichern</button>`
+          : '';
+        const disconnectBtn = state.handle
+          ? `<button type="button" class="btn btn-secondary btn-xs" id="as-btn-disconnect">🔌 Dateiverbindung trennen</button>`
+          : '';
+
+        const fsControls = supportsFs ? `
+            <label class="as-toggle-row">
+              <input id="as-chk-enabled" type="checkbox" ${state.enabled ? 'checked' : ''} />
+              <span>Nach jedem fertigen Fall &amp; alle 5 Min. automatisch überschreiben</span>
+            </label>
+            <div class="as-btn-stack">
+              ${reconnectBtn}
+              ${saveNowBtn}
+              <div class="as-btn-row">
+                <button type="button" class="btn btn-primary btn-sm" id="as-btn-new">💾 Neue Datei verbinden</button>
+                <button type="button" class="btn btn-soft btn-sm" id="as-btn-load">📂 Savegame laden &amp; verbinden</button>
+              </div>
+              ${disconnectBtn}
+            </div>
+        ` : '';
+
+        box.innerHTML = `
+          ${statusHtml}
+          ${fsControls}
+          <div style="padding-top:10px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="font-size:11.5px; color:var(--text-muted);">Klassischer Export / Import:</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-xs" id="as-btn-dl">⬇ JSON herunterladen</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="as-btn-up">⬆ JSON importieren</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('as-chk-enabled')?.addEventListener('change', (ev) => {
+          state.enabled = !!ev.target.checked;
+          try { window.localStorage.setItem(ENABLED_KEY, state.enabled ? '1' : '0'); } catch (e) {}
+          updateButtonUI(false);
+        });
+        document.getElementById('as-btn-reconnect')?.addEventListener('click', reconnectExisting);
+        document.getElementById('as-btn-save-now')?.addEventListener('click', () => writeNow(false));
+        document.getElementById('as-btn-new')?.addEventListener('click', connectNewFile);
+        document.getElementById('as-btn-load')?.addEventListener('click', loadAndConnectFile);
+        document.getElementById('as-btn-disconnect')?.addEventListener('click', disconnectFile);
+        document.getElementById('as-btn-dl')?.addEventListener('click', fallbackDownload);
+        document.getElementById('as-btn-up')?.addEventListener('click', () => document.getElementById('as-fallback-import')?.click());
+      }
+
+      function openModal() {
+        renderModal();
+        document.getElementById('autosave-modal')?.classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('autosave-modal')?.classList.remove('open');
+      }
+
+      async function init(opts = {}) {
+        state.onImportCb = opts.onStateImported || null;
+
+        document.getElementById('btn-autosave')?.addEventListener('click', () => {
+          if (state.handle && state.permission === 'prompt') {
+            reconnectExisting();
+          } else {
+            openModal();
+          }
+        });
+        document.getElementById('as-close-btn')?.addEventListener('click', closeModal);
+        document.getElementById('autosave-modal')?.addEventListener('click', (e) => {
+          if (e.target && e.target.id === 'autosave-modal') closeModal();
+        });
+        document.getElementById('as-fallback-import')?.addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          handleFallbackImport(f);
+          e.target.value = '';
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeModal();
+        });
+
+        setInterval(() => {
+          if (state.handle && state.permission === 'granted' && state.enabled && state.dirty) {
+            writeNow(true);
+          }
+        }, 5 * 60 * 1000);
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden' && state.handle && state.permission === 'granted' && state.enabled && state.dirty) {
+            writeNow(true);
+          }
+        });
+
+        if (supportsFs) {
+          const stored = await idbGetHandle();
+          if (stored) {
+            state.handle = stored;
+            try {
+              const p = await stored.queryPermission({ mode: 'readwrite' });
+              state.permission = p || 'prompt';
+              if (state.permission === 'granted') {
+                const fileObj = await readJsonFromHandle(stored);
+                const localObj = safeReadLocal();
+                if (fileObj && (!localObj || computeProgressScore(fileObj) > computeProgressScore(localObj))) {
+                  safeWriteLocal(fileObj);
+                  if (typeof state.onImportCb === 'function') state.onImportCb(fileObj);
+                }
+                state.lastSavedAt = (localObj && localObj.updatedAt) || (fileObj && fileObj.updatedAt) || null;
+              }
+            } catch (e) {
+              state.permission = 'prompt';
+            }
+          }
+        }
+        updateButtonUI(false);
+      }
+
+      window.VCorpAutoSave = {
+        init,
+        triggerSave,
+        openModal,
+        closeModal,
+        loadAndConnectFile,
+        connectNewFile,
+        fallbackDownload,
+        getStatus: () => ({
+          supported: supportsFs,
+          connected: !!(state.handle && state.permission === 'granted'),
+          hasHandle: !!state.handle,
+          fileName: state.handle ? state.handle.name : null,
+          permission: state.permission,
+          lastSavedAt: state.lastSavedAt
+        })
+      };
+    })();
+
   </script>
 </body>
 </html>
-modul2.html
-modul2.html wird angezeigt.
